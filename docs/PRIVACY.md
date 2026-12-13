@@ -2,7 +2,7 @@
 
 ## 首次运行
 
-复制 `.env.example` 为 `.env.local`，根据本机安装目录设置 `HEARTHSTONE_LOG_ROOT` 和 `BATTLENET_EXE`。需要识别对局胜负时，在本地填写游戏日志中的 `JEV_ACCOUNT`。虚拟机示例中的主机地址需要替换为自己的宿主机地址。每个账号都应在自己的客户端里导入并登记套牌。
+复制 `.env.example` 为 `.env.local`，根据本机安装目录设置 `HEARTHSTONE_LOG_ROOT` 和 `BATTLENET_EXE`。需要识别对局胜负时，在本地填写游戏日志中的 `JEV_ACCOUNT`。请把示例中的主机地址换成主电脑的实际地址。每个账号都应在自己的客户端里导入并登记套牌。
 
 ## 数据去向
 

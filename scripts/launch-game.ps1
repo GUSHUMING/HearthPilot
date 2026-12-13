@@ -175,7 +175,7 @@ try{
     $receipt=Join-Path $area "connection\launch-$id.json"
     [IO.File]::WriteAllText($receipt,'{}')
     & $exe (Join-Path $PSScriptRoot 'request-game.mjs') $id
-    if($LASTEXITCODE -ne 0){throw "$environment 无法接收游戏请求。请检查控制台的来宾连接。"}
+    if($LASTEXITCODE -ne 0){throw "$environment 无法接收游戏请求。请在控制台检查连接状态。"}
     $until=(Get-Date).AddSeconds(35)
     $previous=''
     while((Get-Date) -lt $until){

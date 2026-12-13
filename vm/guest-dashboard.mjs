@@ -80,7 +80,7 @@ export function guestDesktop({exchange,tokenFile,runtime,resolveService,accelera
 
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const {LUSHI_GUEST_KIND:kind,LUSHI_EXCHANGE:exchange,LUSHI_TOKEN_FILE:tokenFile}=process.env;
-  if(kind!=='vmware'||!exchange||!tokenFile)throw Error('需要 VMware 来宾启动环境。');
+  if(kind!=='vmware'||!exchange||!tokenFile)throw Error('请在 VMware 虚拟机中启动控制台。');
   const server=createDashboard({mirror:mirrorClient(exchange,tokenFile)});
   server.listen(17844,'127.0.0.1',()=>console.log('炉石对战台 http://127.0.0.1:17844'));
 }

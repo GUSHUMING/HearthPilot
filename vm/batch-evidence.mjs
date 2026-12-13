@@ -32,7 +32,7 @@ function stopMessage(state){
     ranked_workarea:'游戏窗口工作区校验失败',workarea_blocked:'游戏窗口工作区校验失败',
     settlement_pending:'本局终局待核实，已暂停续局',repeated_game_failure:'连续对局执行异常，已停止续局',
     unverified_recovery_game:'无法确认当前对局属于本批，已停止自动操作',
-    deck_picture_mismatch:'游戏画面与登记的套牌不符，请在当前来宾选中该套牌并重新登记',
+    deck_picture_mismatch:'游戏画面与登记的套牌不符，请在炉石中选中这副套牌并重新登记',
     deck_selection_mismatch:'匹配回执与所选套牌 ID 未能核对'
   };
   let reason=Object.hasOwn(reasons,state.stopReason)?reasons[state.stopReason]:'控制器已停止';

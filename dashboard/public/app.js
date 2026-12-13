@@ -14,7 +14,12 @@ const date=iso=>new Intl.DateTimeFormat('zh-CN',{month:'2-digit',day:'2-digit',h
 const element=(tag,value,cls)=>{const el=document.createElement(tag);if(value!==null&&value!==undefined)el.textContent=value;if(cls)el.className=cls;return el};
 const fill=(id,...children)=>$(id).replaceChildren(...children);
 let state=null,busy='',refreshing=false,readVersion=0,connected=false,guideVersion=null,batchOptions=null;
-const sandboxText=text=>String(text??'').replace(/(?:隔离)?来宾|沙盒/g,state?.guest?.label==='炉石虚拟机'?'虚拟机':'沙盒');
+// Older services and archived batches can still use the original desktop names.
+const sandboxText=text=>String(text??'')
+  .replace(/显示(?:沙盒|虚拟机)窗口/g,state?.guest?.label==='炉石虚拟机'?'显示虚拟机':'显示沙盒窗口')
+  .replace(/宿主机?语言模型/g,'主电脑上的语言模型').replace(/宿主机?/g,'主电脑')
+  .replace(/(?:隔离)?来宾机?服务|沙盒服务/g,'沙盒控制服务')
+  .replace(/(?:隔离)?来宾机?|沙盒/g,state?.guest?.label==='炉石虚拟机'?'虚拟机':'沙盒');
 function message(id,text){
   const el=$(id);el.hidden=!text;
   if(el.textContent!==text)el.textContent=text;
@@ -49,7 +54,7 @@ function openingReview(games){
   return sample+observed+selectionText(selection)+'复盘时可对照下一回合的法力，检查留下的牌能否按计划打出。';
 }
 function details(g){
-  const items=[['结果',labels[g.result]],['套牌',g.deckName??deckLabels[g.deck]??'未记录'],['结算时间',new Date(g.finishedAt).toLocaleString('zh-CN',{hour12:false})],['对手职业',className(g.opponent)],['结束回合',g.turn],['完成动作',g.actions],['模型决策',g.modelCalls],['规则回退',g.fallbacks],['决策模型',g.model],['来源',g.environment==='guest'?'沙盒':'本地批次归档']];
+  const items=[['结果',labels[g.result]],['套牌',g.deckName??deckLabels[g.deck]??'未记录'],['结算时间',new Date(g.finishedAt).toLocaleString('zh-CN',{hour12:false})],['对手职业',className(g.opponent)],['结束回合',g.turn],['完成动作',g.actions],['模型决策',g.modelCalls],['规则回退',g.fallbacks],['决策模型',g.model],['来源',g.environment==='guest'?sandboxText('沙盒'):'主电脑']];
   fill('detail-body',...items.filter(([,v])=>v!=null).map(([k,v])=>{const el=element('div',null,'detail-line');el.append(element('span',k),element('strong',v));return el}));
   const opening=element('section',null,'opening-review'),m=g.mulligan;
   opening.append(element('h3','起手复盘'));
@@ -80,21 +85,21 @@ function renderGuide(markdown){
 }
 function recovery(g,reason){
   if(state.guestLocal&&!state.consoleMirrorVersion){
-    if(!g.isolated)return '正在等待本机控制服务。连接后将自动刷新。';
+    if(!g.isolated)return '正在等待虚拟机控制服务启动。连接后将自动刷新。';
     if(g.readinessCode==='game_window')return '请在战网窗口完成账号验证。';
     if(g.readinessCode==='window_capture')return '请还原炉石窗口，将控制台移到游戏旁边。';
     return '';
   }
   if(!g.isolated&&g.label==='炉石虚拟机'&&g.configured)
-    return '如果虚拟机已打开，请在虚拟机内重启 Windows 并登录，控制服务会随登录启动。';
+    return '请先确认已登录虚拟机里的 Windows。若仍未连接，请在虚拟机内重启 Windows 并重新登录。';
   if(g.running||g.ready)return '';
   if(!g.isolated)return /重启/.test(reason)?'完成重启后，点击“启动沙盒”。':'点击“启动沙盒”连接游戏环境。';
-  if(/显示沙盒窗口|模型设置/.test(reason)||g.readinessCode&&g.readinessCode!=='unknown'&&reason.includes('请'))return '';
+  if(/显示(?:沙盒|虚拟机)|模型设置/.test(reason)||g.readinessCode&&g.readinessCode!=='unknown'&&reason.includes('请'))return '';
   const cause=reason.split('：').pop();
   if(/model|ollama|模型/i.test(cause)||g.readinessCode==='model')
     return '在启动器底栏打开“模型设置”，检查服务后点击“验证并应用兜底模型”。';
   return Array.isArray(g.decks)?'进入狂野天梯套牌选择页后，在控制台选择套牌并开始对战。':
-    '点击启动器的“显示沙盒窗口”，进入狂野天梯，选中“自定义 牧师2”，再点击“开始对战”。';
+    '点击启动器的“显示沙盒窗口”，进入狂野天梯，选中要使用的套牌，再点击“开始对战”。';
 }
 function deckName(d){
   const name=(d.name||deckLabels[d.profile]||String(d.id)).trim(),id=String(d.id);
@@ -145,7 +150,7 @@ function renderDriver(g){
   $('driver-field').hidden=!g.isolated||g.running;
   auto.disabled=!(g.decisionDriverVersion===2||g.legacyDriver===2);
   const fallback=state?.model;
-  const fallbackName=state.guestLocal&&!state.consoleMirrorVersion?'宿主机语言模型':/deepseek/i.test(fallback?.name??'')?'DeepSeek':'语言模型';
+  const fallbackName=state.guestLocal&&!state.consoleMirrorVersion?'主电脑上的语言模型':/deepseek/i.test(fallback?.name??'')?'DeepSeek':'语言模型';
   $('fallback-option').textContent='只用'+fallbackName+(fallback?.hasApiKey===false?'（未保存密钥）':'');
   auto.textContent='自动匹配策略网络'+(fallback?.hasApiKey===false?'（兜底缺密钥）':'');
   option.disabled=!model;
@@ -156,7 +161,7 @@ function renderDriver(g){
   const driver=g.running?g.batch?.driver??g.batchDriver:select.value;
   const network=g.running?g.batch?.decisionModel:driver==='candidate'?trial:driver!=='language'&&model;
   const label=network?'策略网络 · '+network:driver==='auto'&&(!profile||g.running)?'自动匹配策略网络':
-    driver==='selfplay'?'指定套牌网络':fallback?.name?'语言模型 · '+fallback.name:state.guestLocal?'宿主机语言模型':'请在启动器中选择模型';
+    driver==='selfplay'?'指定套牌网络':fallback?.name?'语言模型 · '+fallback.name:state.guestLocal?'主电脑上的语言模型':'请在启动器中选择模型';
   message('active-model',g.isolated?label:'');
   $('active-model').title=network&&fallback?.name?'兜底模型 · '+fallback.name:label;
 }
@@ -229,7 +234,7 @@ function renderBatch(g){
   $('battle-fields').hidden=!!g.running||!g.isolated;
   let reason=sandboxText(g.reason);
   if(state.guestLocal&&!state.consoleMirrorVersion&&g.readinessCode==='game_window')reason='正在等待炉石窗口。';
-  if(reason===sandboxText(g.lastBatch)||/^(?:沙盒)?批次提前停止|^控制器提前退出/.test(reason))reason='';
+  if(reason===sandboxText(g.lastBatch)||/^(?:沙盒|虚拟机)?批次提前停止|^控制器提前退出/.test(reason))reason='';
   if(!reason)reason=g.running?'当前批次正在进行。':g.ready?'已进入套牌选择界面，可以匹配。':
     reconnect?'炉石已断开连接。':g.isolated?'沙盒已连接，尚未确认游戏就绪。':'尚未连接沙盒。';
   if(reconnect)reason='炉石已断线。重新连接后将核对套牌并开始匹配。';
@@ -284,10 +289,10 @@ function render(){
   $('review-batch').disabled=!connected||!!busy||!batches.length||review?.running===true;
   $('review-apply').disabled=$('review-batch').disabled;
   $('guide-deck').disabled=busy==='review';
-  $('review-info').textContent=(review&&(review.profile??'priest-shadow')===profile?review.message:null)??(batches.length
+  $('review-info').textContent=(review&&(review.profile??'priest-shadow')===profile&&review.message!=null?sandboxText(review.message):null)??(batches.length
     ?'复盘只使用所选批次的'+deckLabels[profile]+'对局，更新后的提示词从下一批生效。'
     :'暂无包含至少两局已结算'+deckLabels[profile]+'的批次。');
-  if(localOnly)$('review-info').textContent='请在宿主机控制台提交 Codex 复盘。';
+  if(localOnly)$('review-info').textContent='请在主电脑的控制台发起 Codex 复盘。';
   renderBatch(g);
   fill('rate',document.createTextNode(s.winRate??'—'),element('span',s.winRate==null?'':'%'));fill('total',document.createTextNode(s.games),element('span','场'));
   fill('avg',document.createTextNode(s.averageTurns??'—'),element('span','回合'));$('wl').textContent=s.wins+' 胜 · '+s.losses+' 负 · '+s.ties+' 平';

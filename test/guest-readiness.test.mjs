@@ -34,7 +34,7 @@ test('VMware without the host relay can run a verified fixed deck using local po
   const status=await control.status();
   assert.equal(status.ready,true);
   assert.equal(status.networkOnly,true);
-  await assert.rejects(control.start(1,undefined,undefined,'1',undefined,'language'),/宿主语言模型/);
+  await assert.rejects(control.start(1,undefined,undefined,'1',undefined,'language'),/主电脑上的语言模型/);
   await assert.rejects(control.start(1,undefined,undefined,'random',undefined,'auto'),/固定套牌/);
   await control.start(1,undefined,undefined,'1',undefined,'auto');
   assert.equal(started.driver,'selfplay');

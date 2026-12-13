@@ -102,7 +102,7 @@ public static class LushiVmWindow {
                 if($reply.state -eq 'error'){throw $reply.message}
                 Start-Sleep -Seconds 1
             }
-            throw '来宾尚未完成关机。请查看 VMware 窗口内的 Windows 提示。'
+            throw '虚拟机尚未完成关机。请查看 VMware 窗口内的 Windows 提示。'
         }finally{if(Test-Path -LiteralPath $receipt){Remove-Item -LiteralPath $receipt -ErrorAction SilentlyContinue}}
     }
     & (Join-Path $PSScriptRoot 'start-isolated.ps1') -NoBrowser:($NoBrowser -or $LoginBattleNet -or $RestartGame -or $SelectModel -or $LaunchGame)

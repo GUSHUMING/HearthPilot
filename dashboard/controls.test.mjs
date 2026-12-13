@@ -48,6 +48,18 @@ async function dashboard(guest){
   return page;
 }
 
+test('legacy messages use the active environment and identify the main computer',async()=>{
+  for(const [label,name] of [['炉石虚拟机','虚拟机'],['游戏沙盒','沙盒']]){
+    const app=await dashboard({label,isolated:true,ready:false,running:false,
+      reason:'来宾服务未连接，请检查宿主机语言模型。',lastBatch:'隔离来宾机已连接宿主。'});
+    assert.equal(app.get('guest-info').textContent,name+'控制服务未连接，请检查主电脑上的语言模型。');
+    assert.equal(app.get('batch-result').textContent,name+'已连接主电脑。');
+    app.data.guest.reason='来宾批次提前停止';
+    await app.poll();await tick();
+    assert.doesNotMatch(app.get('guest-info').textContent,/提前停止/);
+  }
+});
+
 test('offline VMware explains how to restart its guest service',async()=>{
   const app=await dashboard({isolated:false,configured:true,label:'炉石虚拟机',running:false});
   assert.equal(app.get('decktitle').textContent,'等待连接虚拟机');
@@ -224,7 +236,7 @@ test('offline dashboard can start the sandbox and keeps manual setup instruction
   assert.deepEqual(app.requests.map(r=>r.url),['/api/sandbox/start']);
   assert.equal(app.get('sandbox').hidden,true);
   assert.equal(app.get('start').disabled,false);
-  assert.match(app.get('guest-help').textContent,/显示沙盒窗口.*牧师2/);
+  assert.match(app.get('guest-help').textContent,/显示沙盒.*选中要使用的套牌/);
   app.data.guest.reason='模型不可用';
   app.poll();await tick();
   assert.match(app.get('guest-help').textContent,/模型设置/);

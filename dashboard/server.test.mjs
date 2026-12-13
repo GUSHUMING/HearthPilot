@@ -170,7 +170,9 @@ test('start checks the live sandbox and only lets a supported reconnect dialog t
   assert.equal(first.guest.readinessCode,'unknown');
   assert.doesNotMatch(first.guest.reason,/来宾|旧日志|提前停止/);
   assert.equal((await start()).status,409);
-  live={...live,readinessVersion:1,readinessCode:'menu_required',reason:'打开沙盒窗口并选中狂野暗牧套牌。'};
+  live={...live,readinessVersion:1,readinessCode:'model',reason:'来宾服务未连接宿主语言模型。'};
+  assert.equal((await overview()).guest.reason,'沙盒控制服务未连接主电脑上的语言模型。');
+  live={...live,readinessCode:'menu_required',reason:'打开沙盒窗口并选中狂野暗牧套牌。'};
   assert.equal((await (await start()).json()).error,live.reason);
   live={...live,readinessCode:'reconnect',reason:'炉石已断线，可以重新连接。'};
   assert.equal((await overview()).guest.readinessCode,'reconnect');

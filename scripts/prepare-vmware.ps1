@@ -8,7 +8,7 @@ $prepare=Join-Path $PSScriptRoot 'prepare-sandbox.ps1'
 $needsGame=-not (Test-Path -LiteralPath (Join-Path $game 'Hearthstone.exe') -PathType Leaf)
 $nat = @(Get-NetIPAddress -AddressFamily IPv4 -InterfaceAlias '*VMnet8*' -ErrorAction SilentlyContinue |
     Where-Object { $_.AddressState -eq 'Preferred' -and $_.IPAddress -match '^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)' })
-if ($nat.Count -ne 1) { throw '未找到唯一的 VMware NAT 宿主地址。' }
+if ($nat.Count -ne 1) { throw '未找到唯一的 主电脑的 VMware NAT 地址。' }
 $state = Join-Path $root '.local\vmware'
 $exchange = Join-Path $state 'connection'
 $secret = Join-Path $state 'secret'

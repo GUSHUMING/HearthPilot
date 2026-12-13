@@ -58,10 +58,10 @@ async function runCodex(strategy,evidence,draft) {
       child.on('close',(code,signal)=>{
         if (code===0) return ok();
         if (signal) return fail(Error('Codex 复盘超时或已终止。'));
-        if (/os error 5\b|access (?:is )?denied|拒绝访问/i.test(stderr)) return fail(Error('Windows 拒绝 Codex 访问用户目录。请使用用户级安装的炉石启动器，并确认控制台使用宿主安装的 Node。'));
+        if (/os error 5\b|access (?:is )?denied|拒绝访问/i.test(stderr)) return fail(Error('Windows 拒绝 Codex 访问用户目录。请使用用户级安装的炉石启动器，并确认控制台使用主电脑上安装的 Node.js。'));
         if (/401|not logged in|authentication|sign in/i.test(stderr)) return fail(Error('Codex 登录已失效，请执行 codex login 后重试。'));
         if (/429|usage limit|quota/i.test(stderr)) return fail(Error('Codex 额度已用尽或请求受限，请稍后重试。'));
-        fail(Error('Codex 复盘失败（退出码 '+code+'），请检查宿主 Codex CLI 的连接与登录。'));
+        fail(Error('Codex 复盘失败（退出码 '+code+'），请检查主电脑上的 Codex CLI 的连接与登录。'));
       });
       child.stdin.end(prompt,'utf8');
     });

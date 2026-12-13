@@ -155,24 +155,24 @@ function Complete-DeckRecovery([switch]$RestartGame) {
     Report 'deck_ready' '已进入炉石套牌页。'
 }
 function Update-GuestService([string]$SupervisorSource) {
-    if (Runner-IsActive) { throw '请在对局批次结束后更新来宾控制服务。' }
+    if (Runner-IsActive) { throw '请等本批对战结束后再更新控制服务。' }
     $node='C:\Lushi\node.exe'
     $nic=Get-NetIPConfiguration | Where-Object {$_.IPv4DefaultGateway -and $_.IPv4Address} | Select-Object -First 1
-    if (-not $nic) { throw '来宾尚未取得 IPv4 地址。' }
+    if (-not $nic) { throw '尚未获取 IPv4 地址。' }
     $env:LUSHI_BIND=@($nic.IPv4Address)[0].IPAddress
     $env:LUSHI_EXCHANGE=$exchange
     $env:LUSHI_SEED=$seed
     $secretPath=if($vmware){'\\vmware-host\Shared Folders\LushiSecret'}else{'C:\LushiSecret'}
     $env:LUSHI_TOKEN_FILE=Join-Path $secretPath 'token.txt'
     $listeners=@(Get-NetTCPConnection -State Listen -LocalAddress $env:LUSHI_BIND -LocalPort 19761 -ErrorAction SilentlyContinue)
-    if ($listeners.Count -gt 1) { throw '无法识别来宾控制进程。' }
+    if ($listeners.Count -gt 1) { throw '无法识别控制服务进程。' }
     if ($listeners.Count -eq 1) {
         $service=Get-Process -Id $listeners[0].OwningProcess
         $null=$service.Handle
         $record=Get-CimInstance Win32_Process -Filter "ProcessId=$($service.Id)"
         $serviceEntry='\s+"?(?:C:[/\\]Lushi[/\\])?vm[/\\]guest-service\.mjs"?\s*$'
         if ($record.ExecutablePath -ne $node -or $record.CommandLine -notmatch $serviceEntry) {
-            throw '端口上的进程与来宾控制命令不一致。'
+            throw '端口上的进程与控制服务的启动命令不一致。'
         }
     }
     $sourceRoot=if($SupervisorSource){$SupervisorSource}else{$seed}
@@ -185,13 +185,13 @@ function Update-GuestService([string]$SupervisorSource) {
         $target=Join-Path 'C:\Lushi' $part
         Install-LushiGuestFile -Source $source -Destination $target
         if ((Get-FileHash -LiteralPath $source).Hash -ne (Get-FileHash -LiteralPath $target).Hash) {
-            throw '来宾模型中继文件校验失败。'
+            throw '模型转发服务文件校验失败。'
         }
     }
     if ($SupervisorSource) { return }
     if ($service) {
         $service.Kill()
-        if (-not $service.WaitForExit(5000)) { throw '旧版来宾控制进程尚未退出。' }
+        if (-not $service.WaitForExit(5000)) { throw '旧版控制服务进程尚未退出。' }
     }
     $next=Start-Process -FilePath $node -ArgumentList '--env-file-if-exists=.env.local','vm/guest-service.mjs' `
         -WorkingDirectory 'C:\Lushi' -WindowStyle Hidden -PassThru `
@@ -202,7 +202,7 @@ function Update-GuestService([string]$SupervisorSource) {
         if (Get-NetTCPConnection -State Listen -LocalAddress $env:LUSHI_BIND -LocalPort 19761 -OwningProcess $next.Id -ErrorAction SilentlyContinue) { return }
         Start-Sleep -Milliseconds 250
     }
-    throw '来宾控制服务未能重新监听，请查看来宾控制日志。'
+    throw '控制服务未能恢复连接，请查看控制服务日志。'
 }
 function Sync-Networks([string]$SourceRoot=$seed) {
     $seed=$SourceRoot
@@ -237,7 +237,7 @@ try{
     . (Join-Path $seed 'vm\install-guest-file.ps1')
     $requestData = [IO.File]::ReadAllText($receipt) | ConvertFrom-Json
     if ($requestData.checkGuestDesktop -eq $true) {
-        if (-not $vmware -or (Runner-IsActive)) { throw '只能在空闲来宾中检查控制台。' }
+        if (-not $vmware -or (Runner-IsActive)) { throw '请在虚拟机空闲时检查控制台。' }
         $desktop=@{
             startup=Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('Startup')) '炉石控制台.lnk')
             shortcut=Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) '炉石控制台.lnk')
@@ -288,8 +288,8 @@ try{
         exit 0
     }
     if ($requestData.installGuestDesktop -eq $true) {
-        if (-not $vmware -or (Runner-IsActive)) { throw '请在 VMware 来宾空闲时安装控制台。' }
-        Report 'installing' '正在准备来宾控制台。'
+        if (-not $vmware -or (Runner-IsActive)) { throw '请在 VMware 虚拟机空闲时安装控制台。' }
+        Report 'installing' '正在准备虚拟机控制台。'
         $desktopFiles=@('vm\guest-autostart.ps1','vm\guest-dashboard.mjs','dashboard\server.mjs','dashboard\mirror.mjs',
             'dashboard\deck-reviews.mjs','dashboard\history.mjs','dashboard\public\index.html',
             'dashboard\public\app.css','dashboard\public\app.js','dashboard\public\benedictus.png',
@@ -302,7 +302,7 @@ try{
         foreach ($part in $desktopFiles) {
             Install-LushiGuestFile -Source (Join-Path $sourceRoot $part) -Destination (Join-Path 'C:\Lushi' $part)
         }
-        if (Runner-IsActive) { throw '来宾已开始运行批次。' }
+        if (Runner-IsActive) { throw '虚拟机已开始对战。' }
         # Only a previous instance of this loopback dashboard can be replaced.
         $listeners=@(Get-NetTCPConnection -State Listen -LocalAddress '127.0.0.1' -LocalPort 17844 -ErrorAction SilentlyContinue)
         if ($listeners.Count -gt 1) { throw '控制台端口冲突。' }
@@ -316,21 +316,21 @@ try{
             }
             if (Runner-IsActive) { throw '请等待批次结束。' }
             $worker.Kill()
-            if (!$worker.WaitForExit(8000)) { throw '原来宾控制台仍在运行。' }
+            if (!$worker.WaitForExit(8000)) { throw '旧版虚拟机控制台仍在运行。' }
         }
         $result=& 'C:\Lushi\vm\guest-autostart.ps1' -Install -AtLogon
         if (!$result.registered) { throw '未能确认登录启动项。' }
-        Report 'desktop_ready' '已安装来宾控制台并启用登录时启动炉石。' $result
+        Report 'desktop_ready' '已安装虚拟机控制台并启用登录时启动炉石。' $result
         exit 0
     }
     if ($requestData.guestPerformance -eq $true) {
-        if (-not $vmware -or (Runner-IsActive)) { throw '仅可在空闲来宾中测量性能。' }
+        if (-not $vmware -or (Runner-IsActive)) { throw '请在虚拟机空闲时测试性能。' }
         $sample = & (Join-Path $seed 'vm\guest-performance.ps1')
-        Report 'performance' '已完成来宾性能采样。' $sample
+        Report 'performance' '已完成虚拟机性能采样。' $sample
         exit 0
     }
     if ($requestData.checkPointer -eq $true) {
-        if (-not $vmware -or (Test-Path -LiteralPath 'C:\Lushi\runtime\runner.lock')) { throw '只能在 VMware 来宾空闲时检查指针。' }
+        if (-not $vmware -or (Test-Path -LiteralPath 'C:\Lushi\runtime\runner.lock')) { throw '只能在 VMware 虚拟机空闲时检查指针。' }
         foreach ($part in 'src\input-worker.ps1','src\win.mjs') {
             Install-LushiGuestFile -Source (Join-Path $seed $part) -Destination (Join-Path 'C:\Lushi' $part)
         }
@@ -345,7 +345,7 @@ try{
     }
     if ($requestData.readBatchFailure -is [string]) {
         $tag = $requestData.readBatchFailure
-        if (-not $vmware -or $tag -notmatch '^ranked-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$') { throw '无效的来宾批次标识。' }
+        if (-not $vmware -or $tag -notmatch '^ranked-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$') { throw '对战批次编号无效。' }
         $batch = [IO.File]::ReadAllText((Join-Path 'C:\Lushi\runtime' "$tag\status.json")) | ConvertFrom-Json
         if ($batch.phase -ne 'stopped' -and (Get-Process -Id $batch.pid -ErrorAction SilentlyContinue)) { throw '只可读取已结束批次的退出原因。' }
         $batches = @(Select-String -LiteralPath 'C:\Lushi\runtime\batch.txt' -SimpleMatch " | $tag | " -ErrorAction SilentlyContinue | Select-Object -Last 8 | ForEach-Object { $_.Line })
@@ -373,7 +373,7 @@ try{
     if ($requestData.recoverInterruptedBatch -is [string]) {
         $tag = $requestData.recoverInterruptedBatch
         if (-not $vmware -or $tag -notmatch '^ranked-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$' -or (Runner-IsActive)) {
-            throw '只能在 VMware 来宾空闲时补归档已中断的批次。'
+            throw '只能在 VMware 虚拟机空闲时补归档已中断的批次。'
         }
         Push-Location -LiteralPath 'C:\Lushi'
         try {
@@ -382,13 +382,13 @@ try{
                 Install-LushiGuestFile -Source (Join-Path $seed $part) -Destination (Join-Path 'C:\Lushi' $part)
             }
             $result = & 'C:\Lushi\node.exe' '--input-type=module' '-e' $recover $tag
-            if ($LASTEXITCODE -ne 0) { throw '未能补归档该批次，请检查来宾的批次证据。' }
+            if ($LASTEXITCODE -ne 0) { throw '未能补归档该批次，请检查虚拟机里的对局记录。' }
             Report 'batch_archived' '已补归档中断批次的已结算对局。' ($result | ConvertFrom-Json)
         } finally { Pop-Location }
         exit 0
     }
     if ($requestData.checkWriteAccess -eq $true) {
-        if (-not $vmware) { throw '此诊断适用于 VMware 来宾。' }
+        if (-not $vmware) { throw '此诊断适用于 VMware 虚拟机。' }
         $report = [ordered]@{FreeGiB=[math]::Round(([IO.DriveInfo]::new('C:\')).AvailableFreeSpace/1GB,1)}
         $report.bootHash=(Get-FileHash -LiteralPath 'C:\Lushi\vm\vmware-boot.ps1').Hash
         $report.serviceHash=(Get-FileHash -LiteralPath 'C:\Lushi\vm\guest-service.mjs').Hash
@@ -404,11 +404,11 @@ try{
             $strategy = Get-Item -LiteralPath (Join-Path $dir 'strategy.md') -ErrorAction SilentlyContinue
             $report[$folder] = @{write=$write;strategyReadOnly=$strategy.IsReadOnly}
         }
-        Report 'diagnostic' '已检查来宾写入权限。' $report
+        Report 'diagnostic' '已检查虚拟机写入权限。' $report
         exit 0
     }
     if ($requestData.repairStrategies -eq $true) {
-        if (-not $vmware -or (Test-Path -LiteralPath 'C:\Lushi\runtime\runner.lock')) { throw '请在 VMware 来宾空闲时修复攻略文件。' }
+        if (-not $vmware -or (Test-Path -LiteralPath 'C:\Lushi\runtime\runner.lock')) { throw '请在 VMware 虚拟机空闲时修复攻略文件。' }
         foreach ($profile in 'priest-shadow','warrior-control','warrior-pirate','warrior-pirate-rage') {
             $strategy = Join-Path "C:\Lushi\decks\$profile" 'strategy.md'
             foreach ($path in $strategy,($strategy+'.tmp')) {
@@ -418,7 +418,7 @@ try{
                 }
             }
         }
-        Report 'strategies_writable' '来宾已清除已安装攻略的只读属性。'
+        Report 'strategies_writable' '已取消虚拟机中攻略文件的只读属性。'
         exit 0
     }
     if ($requestData.shutdown -eq $true) {
@@ -436,7 +436,7 @@ try{
         exit 0
     }
     if ($requestData.widescreen -eq $true) {
-        if (-not $vmware -or (Test-Path -LiteralPath 'C:\Lushi\runtime\runner.lock')) { throw '请在 VMware 来宾空闲时调整分辨率。' }
+        if (-not $vmware -or (Test-Path -LiteralPath 'C:\Lushi\runtime\runner.lock')) { throw '请在 VMware 虚拟机空闲时调整分辨率。' }
         $resolution = Join-Path $env:ProgramFiles 'VMware\VMware Tools\VMwareResolutionSet.exe'
         if (-not (Test-Path -LiteralPath $resolution -PathType Leaf)) { throw '未找到 VMware Tools 的分辨率工具。' }
         Add-Type -AssemblyName System.Windows.Forms
@@ -446,17 +446,17 @@ try{
         if ($job.ExitCode -ne 0 -or [math]::Abs($screen.Width * 9 - $screen.Height * 16) -gt 16) {
             throw "VMware 分辨率工具返回 $($job.ExitCode)，当前屏幕 $($screen.Width)×$($screen.Height)。"
         }
-        Report 'display_ready' "来宾屏幕已设为 $($screen.Width)×$($screen.Height)。"
+        Report 'display_ready' "虚拟机屏幕已设为 $($screen.Width)×$($screen.Height)。"
         exit 0
     }
     if ($requestData.installCandidates) {
         $version=[guid]::Empty
         if (-not $vmware -or -not [guid]::TryParseExact($requestData.installCandidates,'D',[ref]$version) -or (Runner-IsActive)) {
-            throw '只能在空闲的 VMware 来宾安装候选网络。'
+            throw '请在虚拟机空闲时安装候选网络。'
         }
         $root=Join-Path $seed "candidates-$version"
         $listeners=@(Get-NetTCPConnection -State Listen -LocalPort 19761 -ErrorAction Stop)
-        if ($listeners.Count -ne 1) { throw '无法确定唯一的来宾控制进程。' }
+        if ($listeners.Count -ne 1) { throw '无法确定唯一的控制服务进程。' }
         $ownerId=$listeners[0].OwningProcess
         $worker=Get-Process -Id $ownerId
         $null=$worker.Handle
@@ -464,7 +464,7 @@ try{
         $parent=Get-CimInstance Win32_Process -Filter "ProcessId=$($record.ParentProcessId)"
         if ($record.ExecutablePath -ne 'C:\Lushi\node.exe' -or $record.CommandLine -notmatch '\s+"?(?:C:[/\\]Lushi[/\\])?vm[/\\]guest-service\.mjs"?\s*$' -or
             $parent.Name -ne 'powershell.exe' -or $parent.CommandLine -notmatch 'vmware-boot\.ps1"?\s+-Start\b') {
-            throw '未确认来宾服务由 VMware 启动任务监管，已保留现有服务。'
+            throw '未确认虚拟机控制服务由 VMware 启动任务监管，已保留现有服务。'
         }
         Report 'installing' '正在校验并安装候选策略。'
         $networks=Sync-Networks -SourceRoot $root
@@ -474,14 +474,14 @@ try{
         if (Runner-IsActive) { throw '请等待批次结束。' }
         # The boot task can tear down this installer along with its parent.
         # Publish hashes first. The host must recheck /status before starting a batch.
-        Report 'candidates_staged' '已校验文件，等待来宾服务加载新网络。' $networks
+        Report 'candidates_staged' '已校验文件，等待虚拟机控制服务加载新网络。' $networks
         $worker.Kill()
         exit 0
     }
     if ($requestData.installRandomTrial) {
         $version=[guid]::Empty
         if (-not $vmware -or -not [guid]::TryParseExact($requestData.installRandomTrial,'D',[ref]$version) -or (Runner-IsActive)) {
-            throw '请在 VMware 来宾空闲时安装随机策略试用。'
+            throw '请在 VMware 虚拟机空闲时安装随机策略试用。'
         }
         $sourceRoot = Join-Path $seed "trial-$version"
         $installed = @{}
@@ -513,7 +513,7 @@ try{
             $ids=& 'C:\Lushi\node.exe' '--env-file-if-exists=.env.local' 'vm/check-trial-decks.mjs' @trialArgs
             if ($LASTEXITCODE) {
                 $cause=if ($ids -match '^ranked_workarea_[a-z0-9_]+$') { $ids } else { 'guest_preflight' }
-                throw "来宾预检失败，未启动匹配。$cause"
+                throw "虚拟机预检失败，未启动匹配。$cause"
             }
             $probe=$ids | ConvertFrom-Json
             $verifiedIds=$probe.decks
@@ -531,24 +531,24 @@ try{
                 $installed.verifiedDecks=@([string]$verifiedIds[0],[string]$verifiedIds[1])
             }
         } finally { Pop-Location }
-        Report 'trial_installed' '指定试用策略已验证，未重启来宾服务。' $installed
+        Report 'trial_installed' '指定试用策略已验证，未重启虚拟机控制服务。' $installed
         exit 0
     }
     if ($requestData.updateBatchSupervisor) {
         $version=[guid]::Empty
-        if(-not $vmware -or -not [guid]::TryParseExact($requestData.updateBatchSupervisor,'D',[ref]$version)){throw '无效的 VMware 来宾更新。'}
+        if(-not $vmware -or -not [guid]::TryParseExact($requestData.updateBatchSupervisor,'D',[ref]$version)){throw '无效的 VMware 虚拟机更新。'}
         Update-GuestService -SupervisorSource (Join-Path $seed "supervisor-$version")
-        Report 'batch_supervisor_staged' '长时批次自动恢复文件已安装，下次启动来宾控制服务时加载。'
+        Report 'batch_supervisor_staged' '长时批次自动恢复文件已安装，下次启动虚拟机控制服务时加载。'
         exit 0
     }
     if ($requestData.updateModelRelay -eq $true) {
-        if($vmware){throw '请通过 VMware 来宾启动任务更新控制服务。'}
+        if($vmware){throw '请通过 VMware 虚拟机启动任务更新控制服务。'}
         Update-GuestService
-        Report 'model_relay_ready' '来宾模型中继已更新。'
+        Report 'model_relay_ready' '模型转发服务已更新。'
         exit 0
     }
     if ($requestData.syncNetworks -eq $true) {
-        if($vmware){throw '请通过 VMware 来宾启动任务同步策略网络。'}
+        if($vmware){throw '请通过 VMware 虚拟机启动任务同步策略网络。'}
         $networks=Sync-Networks
         Report 'networks_ready' '策略网络已同步并通过校验。' $networks
         exit 0

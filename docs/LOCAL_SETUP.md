@@ -4,7 +4,7 @@
 
 本地改造基于 Lanternko/jev-hearthstone。先验证模型与历史局面，再在独立虚拟机验证游戏；历史题分数不代表天梯胜率。
 
-## 宿主机启动
+## 在主电脑上启动
 
 在项目根目录开 PowerShell：
 
@@ -31,7 +31,7 @@ Qwen 的默认输入上限为 64,000 字符，计入系统提示和候选列表�
 
 ## 可切换的 API
 
-沙盒对战通过 EXE 选择服务。以下设置仅供直接在命令行运行模型客户端时使用，请保存在宿主的 `.env.local`。默认没有付费备用。百炼主模型设置范例：
+沙盒对战通过 EXE 选择服务。以下设置仅供直接在命令行运行模型客户端时使用，请保存在主电脑的 `.env.local`。默认没有付费备用。百炼主模型设置范例：
 
 ```dotenv
 LLM_PROVIDER=openai
@@ -63,23 +63,23 @@ LLM_BACKUP_TIMEOUT_MS=5000
 
 按本机磁盘空间选择 Windows 11 虚拟机目录。规格示例见 `vm/profile.json`。使用 VMware Workstation 的 vTPM 和 NAT，Windows 和游戏记录保存在虚拟磁盘中。
 
-1. 在宿主运行 `scripts/prepare-vmware.ps1`。按输出路径在 VMware 虚拟机设置里建立以下共享，并选择始终启用。安装 VMware Tools 后，来宾可从 `\\vmware-host\Shared Folders` 访问。
+1. 在主电脑上运行 `scripts/prepare-vmware.ps1`。按输出路径在 VMware 虚拟机设置里建立以下共享，并选择始终启用。安装 VMware Tools 后，虚拟机可从 `\\vmware-host\Shared Folders` 访问。
 
-   | 共享名 | 宿主输出路径 | 权限 |
+   | 共享名 | 主电脑上的路径 | 权限 |
    | --- | --- | --- |
    | `LushiSeed` | `Seed` | 只读 |
    | `HearthstoneSeed` | `Game` | 只读 |
    | `LushiExchange` | `Exchange` | 读写 |
    | `LushiSecret` | `Secret` | 只读 |
 
-2. 来宾进入 Windows 桌面后，以当前用户的管理员 PowerShell 执行下列命令。首次配置把炉石复制到 `C:\Games\Hearthstone`，设置登录时运行的控制服务，并打开国服战网安装程序。请在官方窗口完成账号验证。
+2. 登录虚拟机的 Windows 桌面后，以当前用户的管理员 PowerShell 执行下列命令。首次配置把炉石复制到 `C:\Games\Hearthstone`，设置登录时运行的控制服务，并打开国服战网安装程序。请在官方窗口完成账号验证。
 
    ```powershell
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File '\\vmware-host\Shared Folders\LushiSeed\vm\vmware-boot.ps1'
    ```
 
-3. 在宿主把虚拟机的 `.vmx` 绝对路径写入 `.local/vmware/active-vm.txt`。正式炉石启动器和「启动炉石控制台」会使用端口 17843 的 VMware 控制台。启动虚拟机后，在来宾完成 Windows 登录，启动器会继续打开炉石。点击「关闭虚拟机」会请求 Windows 正常关机。来宾服务只从 VMnet8 宿主地址接受经过验证的控制请求。
-4. 在空闲时运行 `scripts/test-isolation.ps1 -Vmware`，核对来宾鼠标移动且宿主鼠标位置不变。再验证炉石进入狂野套牌页、正常关机重开后复用已安装的战网和炉石。
+3. 在主电脑上把虚拟机的 `.vmx` 绝对路径写入 `.local/vmware/active-vm.txt`。正式炉石启动器和「启动炉石控制台」会使用端口 17843 的 VMware 控制台。登录虚拟机里的 Windows 后，启动器会继续打开炉石。点击「关闭虚拟机」会请求 Windows 正常关机。虚拟机控制服务只接受主电脑通过 VMnet8 发来的请求，并会验证每个请求。
+4. 在空闲时运行 `scripts/test-isolation.ps1 -Vmware`，确认虚拟机里的鼠标指针移动时，主电脑上的指针保持不动。再验证炉石进入狂野套牌页、正常关机重开后复用已安装的战网和炉石。
 
 目前支持的是仓库已建模的牌组。更换为任意标准牌组仍需新增卡牌与策略适配；接通通用语言模型不等于完成所有卡牌规则。
 

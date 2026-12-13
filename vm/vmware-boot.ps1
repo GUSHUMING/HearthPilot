@@ -3,7 +3,7 @@ param([switch]$Start,[switch]$RepairGameAccess)
 $ErrorActionPreference = 'Stop'
 $machine = Get-CimInstance Win32_ComputerSystem
 if ($machine.Manufacturer -ne 'VMware, Inc.' -or $machine.Model -notmatch '^(VMware Virtual Platform|VMware[0-9]+,[0-9]+)$') {
-    throw "此脚本需要 VMware 来宾，检测到制造商 '$($machine.Manufacturer)'、型号 '$($machine.Model)'。"
+    throw "此脚本需要 VMware 虚拟机，检测到制造商 '$($machine.Manufacturer)'、型号 '$($machine.Model)'。"
 }
 $project = 'C:\Lushi'
 $game = 'C:\Games\Hearthstone'
@@ -16,16 +16,16 @@ $utf8 = [Text.UTF8Encoding]::new($false)
 
 function Copy-GuestFiles($Source,$Destination,[string[]]$Rules=@()) {
     & robocopy.exe $Source $Destination /E /XJ /COPY:DT /DCOPY:T /R:1 /W:1 /MT:8 /NFL /NDL /NJH /NJS /NP @Rules | Out-Null
-    if ($LASTEXITCODE -ge 8) { throw "无法复制 $Source 到 VMware 来宾磁盘（$LASTEXITCODE）。" }
+    if ($LASTEXITCODE -ge 8) { throw "无法复制 $Source 到 VMware 虚拟机磁盘（$LASTEXITCODE）。" }
 }
 
 function Grant-GameWriteAccess($GamePath,$UserSid) {
     $folder = Get-Item -LiteralPath $GamePath
     if (-not $folder.PSIsContainer -or ($folder.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
-        ($folder.Parent.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw '炉石目录必须在来宾本地磁盘。' }
+        ($folder.Parent.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw '炉石目录必须位于虚拟机的本地磁盘上。' }
     if (-not (Test-Path -LiteralPath (Join-Path $folder.FullName 'Hearthstone.exe') -PathType Leaf)) { throw '炉石目录缺少游戏程序。' }
     & icacls.exe $folder.FullName /grant ('*{0}:(OI)(CI)M' -f $UserSid) /T /L | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw '来宾炉石目录的写权限修复未完成。' }
+    if ($LASTEXITCODE -ne 0) { throw '未能恢复虚拟机内炉石目录的写入权限。' }
 }
 
 function Wait-GuestAddress {
@@ -36,7 +36,7 @@ function Wait-GuestAddress {
             $hostIP = [Net.IPAddress]::Parse($network.host)
             $prefix = [int]$network.prefix
             if ($hostIP.AddressFamily -ne 'InterNetwork' -or $prefix -lt 8 -or $prefix -gt 30 -or
-                $network.host -notmatch '^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)') { throw 'VMware 宿主地址无效。' }
+                $network.host -notmatch '^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)') { throw '主电脑的 VMware 网络地址无效。' }
             $mask = [uint32]::MaxValue -shl (32-$prefix)
             $hostBits = [BitConverter]::ToUInt32([byte[]]($hostIP.GetAddressBytes()[3..0]),0)
             $candidates = @(Get-NetIPAddress -AddressFamily IPv4 -AddressState Preferred -ErrorAction SilentlyContinue | Where-Object {
@@ -75,7 +75,7 @@ if ($Start) {
 
 $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
 $principal = [Security.Principal.WindowsPrincipal]::new($identity)
-if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw '请在来宾中用管理员权限运行首次配置。' }
+if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw '请在虚拟机中用管理员权限运行首次配置。' }
 if (Get-Process Hearthstone -ErrorAction SilentlyContinue) { throw '请在炉石退出后完成首次配置。' }
 if ($RepairGameAccess) {
     Grant-GameWriteAccess $game $identity.User.Value
@@ -90,7 +90,7 @@ $gameCopied = Join-Path $project 'runtime\vmware-game-copied.txt'
 New-Item -Path (Join-Path $project 'runtime') -ItemType Directory -Force | Out-Null
 if (-not ((Test-Path -LiteralPath $gameCopied -PathType Leaf) -and (Test-Path -LiteralPath $gameExe -PathType Leaf))) {
     Copy-GuestFiles (Join-Path $shares 'HearthstoneSeed') $game @('/XD','Logs')
-    if (-not (Test-Path -LiteralPath $gameExe -PathType Leaf)) { throw '来宾中的炉石副本不完整。' }
+    if (-not (Test-Path -LiteralPath $gameExe -PathType Leaf)) { throw '虚拟机中的炉石副本不完整。' }
     [IO.File]::WriteAllText($gameCopied,[DateTime]::UtcNow.ToString('o'),$utf8)
 }
 Grant-GameWriteAccess $game $identity.User.Value
@@ -113,7 +113,7 @@ if ($rule) {
 }
 $user = $identity.Name
 & icacls.exe $project /grant ('{0}:(OI)(CI)M' -f $user) | Out-Null
-if ($LASTEXITCODE -ne 0) { throw '无法授予当前来宾用户写入炉石控制目录的权限。' }
+if ($LASTEXITCODE -ne 0) { throw '无法授予虚拟机的当前用户写入炉石控制目录的权限。' }
 $ps = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $task = New-ScheduledTaskAction -Execute $ps -WorkingDirectory $project `
     -Argument '-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\Lushi\vm\vmware-boot.ps1 -Start'
@@ -129,8 +129,8 @@ if (-not (Test-Path -LiteralPath (Join-Path $battleNetDir 'Battle.net Launcher.e
     $installer = Join-Path $project 'Battle.net-Setup.exe'
     $signature = Get-AuthenticodeSignature -LiteralPath $installer
     if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O="?Blizzard Entertainment,? Inc\.?') {
-        throw '来宾战网安装包签名校验失败。'
+        throw '战网安装包签名校验失败。'
     }
     Start-Process -FilePath $installer -ArgumentList @('--lang=zhCN',('--installpath="{0}"' -f $battleNetDir))
 }
-Write-Output 'VMware 来宾控制服务已启动。请在来宾战网中完成网易认证。'
+Write-Output 'VMware 虚拟机控制服务已启动。请在虚拟机里打开战网，完成网易账号验证。'

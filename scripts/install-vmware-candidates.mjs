@@ -41,7 +41,7 @@ for(const model of models){
 }
 await idle();
 const guest=await resolveGuest({LUSHI_VMWARE_STATE:state});
-if(!guest)throw Error('VMware 来宾未连接');
+if(!guest)throw Error('VMware 虚拟机未连接');
 for(const part of ['vm/install-guest-file.ps1','vm/launch-game.ps1']){
   const to=join(seed,part);
   if(!(await readFile(to)).equals(await readFile(part)))await copyFile(part,to);
@@ -57,18 +57,18 @@ while(Date.now()<until){
   await wait(1000);
   const ack=await readFile(receipt,'utf8').then(JSON.parse).catch(()=>null);
   if(!ack?.state||ack.state==='installing')continue;
-  if(ack.state!=='candidates_staged')throw Error(ack.message||'来宾未完成安装');
+  if(ack.state!=='candidates_staged')throw Error(ack.message||'虚拟机未完成安装');
   for(const [model,hash] of hashes){
-    if(ack.networks?.[model]!==hash)throw Error('来宾权重不一致 '+model);
+    if(ack.networks?.[model]!==hash)throw Error('虚拟机里的模型权重不一致 '+model);
   }
   if((await stat(marker).catch(()=>null))?.mtimeMs>before){
     const status=await idle({reloading:true});
     if(!status)continue;
     if(!Object.entries(candidateModels).every(([k,v])=>status.candidateNetworks?.[k]===v))
-      throw Error('控制台或来宾仍在使用旧版候选列表，请刷新服务。');
+      throw Error('控制台或虚拟机仍在使用旧版候选列表，请刷新服务。');
     loaded=true;
     break;
   }
 }
-if(!loaded)throw Error('未收到来宾安装及服务重载确认，请先核对状态。');
+if(!loaded)throw Error('尚未确认虚拟机已完成安装并重新加载服务，请检查控制台。');
 console.log('两端候选网络已核实',candidateModels);

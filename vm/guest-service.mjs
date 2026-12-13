@@ -32,7 +32,7 @@ export function guestProvider(identity){
   throw Error('当前系统未识别为独立虚拟机，已禁止启动游戏控制器。');
 }
 export async function assertGuest(){
-  if(process.platform!=='win32')throw Error('需要 Windows 来宾桌面');
+  if(process.platform!=='win32')throw Error('请先登录虚拟机或沙盒的 Windows 桌面。');
   const query='$m=Get-CimInstance Win32_ComputerSystem -ErrorAction Stop; Write-Output ($m.Manufacturer+"|"+$m.Model)';
   const {stdout}=await exec('powershell.exe',['-NoProfile','-NonInteractive','-Command',query],{windowsHide:true});
   return guestProvider(stdout.trim());
@@ -120,7 +120,7 @@ export function createGuestController({model,deck,catalog,previous='',saveStrate
     if(!catalog&&deck!=='priest-shadow')return condition('deck_config','沙盒控制器尚未配置可用套牌。');
     const [modelProblem,menu]=await Promise.all([modelCondition(fetchTags,model),observeMenu()]);
     if(allowNetworkOnly&&modelProblem){
-      const reason=menu.ready?'宿主语言模型暂不可用，可选择已安装策略网络的固定套牌。':menu.reason;
+      const reason=menu.ready?'暂时连不上主电脑上的语言模型。你可以选用已安装策略网络的固定套牌。':menu.reason;
       return {...menu,reason,networkOnly:true};
     }
     return modelProblem??menu;
@@ -202,8 +202,8 @@ export function createGuestController({model,deck,catalog,previous='',saveStrate
       if(all){
         if(selection==='priest-shadow')selection=all.find(d=>d.binding&&d.profile==='priest-shadow')?.id;
         if(!all.some(d=>d.binding&&(selection==='random'||d.id===selection)))throw Error('请选择已经与天梯画面绑定的游戏套牌。');
-      }else if(selection!=='priest-shadow')throw Error('当前来宾未加载多套牌支持。');
-      if(current.networkOnly&&driver==='language')throw Error('请先连接宿主语言模型。');
+      }else if(selection!=='priest-shadow')throw Error('当前控制服务不支持切换套牌。');
+      if(current.networkOnly&&driver==='language')throw Error('请先连接主电脑上的语言模型。');
       if(driver==='selfplay'||driver==='candidate'||current.networkOnly){
         const profile=all?.find(d=>d.id===selection)?.profile;
         const [registry,ready]=driver==='candidate'?[candidateModels,candidateReady]:[networkModels,networkReady];
@@ -246,7 +246,7 @@ async function main(){
   if(provider==='vmware')process.env.LUSHI_GUEST_KIND='vmware';
   else delete process.env.LUSHI_GUEST_KIND;
   const address=process.env.LUSHI_BIND,exchange=process.env.LUSHI_EXCHANGE,secret=process.env.LUSHI_TOKEN_FILE;
-  if(!address||!exchange||!secret)throw Error('缺少来宾网络或共享目录配置');
+  if(!address||!exchange||!secret)throw Error('请先配置网络和共享目录。');
   const token=(await readFile(secret,'utf8')).trim();
   if(!/^[a-f0-9]{64}$/i.test(token))throw Error('控制台凭据无效');
   const {MODEL_RELAY_VERSION,startGuestModelRelay}=await import('./model-relay.mjs');
@@ -277,9 +277,9 @@ async function main(){
     const file=join('decks',profile,'strategy.md');
     try{await replaceStrategy(file,strategy)}
     catch(error){
-      if(error.code==='ENOSPC')throw Error('来宾磁盘空间不足，未能保存套牌攻略。');
-      if(error.code==='EPERM'||error.code==='EACCES')throw Error('来宾未能写入套牌攻略，请检查文件权限或是否被其他程序占用。');
-      throw Error('来宾未能保存套牌攻略。'+(error.code?' 错误代码：'+error.code:''));
+      if(error.code==='ENOSPC')throw Error('游戏所在磁盘空间不足，未能保存套牌攻略。');
+      if(error.code==='EPERM'||error.code==='EACCES')throw Error('未能写入套牌攻略，请检查文件权限或是否被其他程序占用。');
+      throw Error('未能保存套牌攻略。'+(error.code?' 错误代码：'+error.code:''));
     }
   }
   async function runBatch({count,deadline,driver,networkOnly,selection,hasStrategy,checkStop,onSpawn,onRecover}){
@@ -355,7 +355,7 @@ async function main(){
   async function launchGame(request){
     if(control.isBusy())throw Error('沙盒正在执行任务。');
     const seed=sandbox?'C:\\LushiSeed':process.env.LUSHI_SEED;
-    if(!seed)throw Error('来宾启动目录尚未配置。');
+    if(!seed)throw Error('控制服务的启动目录尚未配置。');
     const child=spawn('powershell.exe',['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',
       join(seed,'vm','launch-game.ps1'),'-Request',request],{windowsHide:true,stdio:'ignore'});
     await new Promise((ok,fail)=>{child.once('error',fail);child.once('spawn',ok)});
@@ -375,7 +375,7 @@ async function main(){
   server.listen(19761,address,async()=>{
     await writeFile(join(exchange,'guest.json.tmp'),JSON.stringify({address}));
     await rename(join(exchange,'guest.json.tmp'),join(exchange,'guest.json'));
-    console.log('来宾控制接口已就绪');
+    console.log('控制服务已就绪');
   });
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)main().catch(e=>{console.error(e.message);process.exitCode=1;win.stop()});

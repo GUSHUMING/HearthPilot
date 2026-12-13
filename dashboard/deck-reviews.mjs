@@ -48,7 +48,7 @@ export async function applyReview(dir, root, profile='priest-shadow') {
     }));
   } catch (error) {
     throw Error(error.killed ? '复盘超时，请检查 Codex 登录和网络后重试。' :
-      (error.stderr?.trim().slice(-500) || 'Codex 复盘失败，请检查宿主的 Codex 登录和批次证据。'));
+      (error.stderr?.trim().slice(-500) || '复盘失败。请确认主电脑已登录 Codex，并检查本批次的对局记录。'));
   }
   const result = JSON.parse(stdout);
   if (!Number.isSafeInteger(result.games) || result.games < 2) throw Error('复盘未返回有效的多局记录。');

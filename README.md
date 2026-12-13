@@ -1,6 +1,6 @@
 # HearthPilot · 炉石启动器
 
-在 VMware Windows 虚拟机中运行《炉石传说》，通过电脑或虚拟机里的控制台选择套牌和策略、开始对局、查看战绩。项目也包含离线模拟器、策略网络和训练工具。
+在 VMware Windows 虚拟机中运行《炉石传说》，通过主电脑或虚拟机里的控制台选择套牌和策略、开始对局、查看战绩。项目也包含离线模拟器、策略网络和训练工具。
 
 | 狂野套牌 | 策略选择 | 牌表与说明 |
 | --- | --- | --- |
@@ -13,9 +13,9 @@
 
 ## 第一次使用
 
-准备一台安装了 VMware Workstation 的 x64 Windows 电脑、WebView2 运行时、Windows 11 来宾、可复用的炉石客户端和自己的战网账号。首次构建需要联网下载 Node.js、npm 依赖和 WebView2 SDK。
+准备一台安装了 VMware Workstation 的 x64 Windows 电脑、WebView2 运行时、一台运行 Windows 11 的虚拟机、可复用的炉石客户端和自己的战网账号。首次构建需要联网下载 Node.js、npm 依赖和 WebView2 SDK。
 
-在解压后的项目目录或 Git 工作区中打开 PowerShell。将下面的游戏路径换成包含 `Hearthstone.exe` 的实际目录。第一次准备来宾时，可以通过 `-BattleNetInstaller` 传入自己的暴雪签名安装包。
+在解压后的项目目录或 Git 工作区中打开 PowerShell。将下面的游戏路径换成包含 `Hearthstone.exe` 的实际目录。首次配置虚拟机时，可以通过 `-BattleNetInstaller` 传入自己的暴雪签名安装包。
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\bootstrap.ps1
@@ -45,14 +45,14 @@ AAEBAQcGS6CAA/nCA5PQA5fvBKrqBhGiBNQE/wepFc/nArP8AqS2A7i5A5LkA5uBBPmMBPqMBO/OBKH7
 
 ## 战绩与复盘
 
-「对局记录」可以按套牌查看胜率。分母是已结算的胜、负、平局。「套牌攻略」单独选择套牌，按该套牌查看打法和可复盘批次。复盘功能使用已登录的宿主 Codex CLI。本地已保存的打法和战绩可直接查看。[沙盒与复盘操作](docs/隔离运行.md)
+「对局记录」可以按套牌查看胜率。分母是已结算的胜、负、平局。「套牌攻略」单独选择套牌，按该套牌查看打法和可复盘批次。复盘功能使用主电脑上已登录的 Codex CLI。本地已保存的打法和战绩可直接查看。[虚拟机与复盘操作](docs/隔离运行.md)
 
 ## 目录与开发
 
 | 目录 | 用途 |
 | --- | --- |
 | `launcher/`、`dashboard/` | Windows 启动器、模型设置、本机 HTTP 控制台与页面 |
-| `scripts/`、`vm/` | 安装、构建、沙盒准备、宿主和来宾通信 |
+| `scripts/`、`vm/` | 安装、构建、虚拟机和沙盒配置、主电脑与虚拟机之间的通信 |
 | `src/`、`data/` | 游戏日志解析、卡牌说明、合法动作、规则与模型选择 |
 | `decks/` | 牌表、起手留牌和各套牌独立的打法 |
 | `runtime/` | 连打入口与本机对局输出 |

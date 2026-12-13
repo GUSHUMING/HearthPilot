@@ -28,16 +28,16 @@ async function idle(verified){
   const {guest:g,token}=await (await fetch(base+'/api/overview',{signal:AbortSignal.timeout(20000)})).json();
   if(!g.isolated||g.label!=='炉石虚拟机'||g.running||!g.ready||g.decisionDriverVersion!==2||
     !profiles.every(p=>g.decks?.some(d=>d.available&&d.profile===p&&(!priestId||d.id===priestId))))
-    throw Error(g.reason||'请确认 VMware 来宾空闲且所需套牌均已登记。');
+    throw Error(g.reason||'请确认 VMware 虚拟机空闲且所需套牌均已登记。');
   if(verified&&!profiles.every((profile,i)=>
     g.decks.some(d=>d.available&&d.profile===profile&&d.id===verified[i]&&(!priestId||d.id===priestId))))
-    throw Error('来宾选牌与登记的套牌 ID 不一致。');
+    throw Error('虚拟机中选中的套牌与登记的套牌 ID 不一致。');
   return token;
 }
 await idle();
 await checkRandomTrial(priestId);
 const guest=await resolveGuest({LUSHI_VMWARE_STATE:state});
-if(!guest)throw Error('VMware 来宾未连接。');
+if(!guest)throw Error('VMware 虚拟机未连接。');
 const id=randomUUID(),folder=join(seed,'trial-'+id);
 const files=[...Object.values(models).map(networkPath),'vm/batch-driver.mjs','runtime/ranked-continuous.mjs',
   'vm/batch-evidence.mjs','src/select-game-deck.mjs','src/game-decks.mjs','src/sandbox-recovery.mjs','src/reconnect.mjs','src/await-game.mjs','vm/check-trial-decks.mjs',
@@ -65,12 +65,12 @@ while(Date.now()<until){
   if(installed?.state)break;
   await wait(750);
 }
-if(installed?.state!=='trial_installed')throw Error(installed?.message||'来宾安装回执未核实。');
+if(installed?.state!=='trial_installed')throw Error(installed?.message||'尚未确认虚拟机已完成安装。');
 if(!Array.isArray(installed.networks?.verifiedDecks)||installed.networks.verifiedDecks.length!==profiles.length||new Set(installed.networks.verifiedDecks).size!==profiles.length)
-  throw Error('来宾选牌回执的原生 ID 数量不符。');
-if(files.some(part=>installed.networks[part]!==hashes[part]))throw Error('来宾文件哈希不符，已停止匹配。');
+  throw Error('虚拟机返回的套牌 ID 数量不符。');
+if(files.some(part=>installed.networks[part]!==hashes[part]))throw Error('虚拟机文件校验失败，已停止匹配。');
 if(installed.networks.handSlots!==55||!(installed.networks.checked>55))
-  throw Error('来宾未确认全部手牌和关键按钮均可操作。');
+  throw Error('虚拟机未确认全部手牌和关键按钮均可操作。');
 console.log('verified',installed.networks);
 const token=await idle(installed.networks.verifiedDecks);
 if(process.argv.includes('--check-only'))process.exit(0);

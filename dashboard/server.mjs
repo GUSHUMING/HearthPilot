@@ -22,6 +22,10 @@ const assets=new Map([['/',['index.html','text/html; charset=utf-8']],['/app.js'
   ['/app.css',['app.css','text/css; charset=utf-8']],['/benedictus.png',['benedictus.png','image/png']]]);
 const failure=(code,message)=>Object.assign(new Error(message),{code});
 const run=promisify(execFile);
+function legacyMessage(text){
+  return text.replace(/宿主机?语言模型/g,'主电脑上的语言模型').replace(/宿主机?/g,'主电脑')
+    .replace(/(?:隔离)?来宾机?服务/g,'沙盒控制服务').replace(/(?:隔离)?来宾机?/g,'沙盒');
+}
 function privateIP(ip){return isIPv4(ip)&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip)}
 async function powershell(code,timeout){
   const program="[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);$ErrorActionPreference='Stop';try{"+code+"}catch{[Console]::Error.WriteLine($_.Exception.Message);exit 1}";
@@ -38,7 +42,7 @@ async function offlineReason(){
   return rebootCheck.probe;
 }
 async function launchSandbox(){
-  if(process.platform!=='win32')throw failure(409,'此宿主系统无法启动 Windows Sandbox');
+  if(process.platform!=='win32')throw failure(409,'请在运行 Windows 的主电脑上启动 Windows 沙盒。');
   try{return (await powershell("& './scripts/start-isolated.ps1' -SandboxOnly",180000)).stdout.trim().slice(-300)||'已提交沙盒启动请求。'}
   catch(e){throw failure(409,e.stderr?.trim().replace(/#< CLIXML[\s\S]*/,'').slice(0,300)||'沙盒启动失败，请检查 Windows 虚拟化组件。')}
 }
@@ -98,7 +102,7 @@ function guestConnection(env){
       if((endpoint==='/start'||endpoint==='/deck/bind')&&res.status===409){
         const data=await res.json().catch(()=>null);
         if(typeof data?.error==='string'&&data.error.length<=240&&!/[\r\n]/.test(data.error))
-          message=data.error.replaceAll('来宾','沙盒');
+          message=legacyMessage(data.error);
       }
       throw failure(res.status>=400&&res.status<500?res.status:502,message);
     }
@@ -217,7 +221,7 @@ export function createDashboard({runtime=join(root,'runtime'),sandbox=join(root,
     const ready=s.ready===true,running=s.running===true;
     const modern=s.readinessVersion===1;
     const readinessCode=modern&&typeof s.readinessCode==='string'?s.readinessCode:running?'running':ready?'ready':'unknown';
-    let reason=typeof s.reason==='string'?s.reason.slice(0,200).replaceAll('来宾','沙盒'):'';
+    let reason=typeof s.reason==='string'?legacyMessage(s.reason.slice(0,200)):'';
     // Older services return the previous batch error in place of today's readiness probe.
     if(!modern&&!running&&(reason.startsWith('沙盒批次提前停止')||ready)){
       reason=ready?'狂野套牌选择界面已就绪。':'打开「显示沙盒窗口」，检查炉石连接并选中狂野暗牧套牌，然后重试。';
@@ -260,7 +264,7 @@ export function createDashboard({runtime=join(root,'runtime'),sandbox=join(root,
       ...(running&&(s.batchDeck==='random'||(Array.isArray(s.decks)&&s.decks.some(d=>d.id===s.batchDeck)))?{batchDeck:s.batchDeck}:{}),
       ...(batch&&typeof batch==='object'?{batch}:{}),canRecoverMatch,recoveryInGuest,
       timedBatches:s.timedBatches===true||!!marker,deadline,
-      lastBatch:typeof lastBatch==='string'?lastBatch.slice(0,240).replaceAll('来宾','沙盒'):'',reason,label:guestLabel};
+      lastBatch:typeof lastBatch==='string'?legacyMessage(lastBatch.slice(0,240)):'',reason,label:guestLabel};
   }
   // Reading every legacy Power log on a cold VM can take longer than
   // the page timeout. Share one scan and serve the last complete snapshot.
@@ -345,9 +349,9 @@ export function createDashboard({runtime=join(root,'runtime'),sandbox=join(root,
         if(req.headers.origin!=='http://'+host||req.headers['x-lushi-token']!==token)throw failure(403,'请从当前控制台执行操作');
         if(req.headers['content-type']?.split(';')[0]!=='application/json')throw failure(415,'需要 JSON 请求');
         const data=await body(req),start=path==='/api/start';
-        if(guestLocal&&path==='/api/model/activate')throw failure(409,'请在宿主机设置语言模型。');
+        if(guestLocal&&path==='/api/model/activate')throw failure(409,'请在主电脑上设置语言模型。');
         if(path==='/api/review'){
-          if(guestLocal)throw failure(409,'请在宿主机控制台提交 Codex 复盘。');
+          if(guestLocal)throw failure(409,'请在主电脑的控制台发起 Codex 复盘。');
           await startReview(data?.tag,data?.profile);json(202,{ok:true,message:'已提交 Codex 复盘。'});return;
         }
         const limit=start?batchLimit(data):null;

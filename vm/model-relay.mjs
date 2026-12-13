@@ -24,7 +24,7 @@ function checkJob(path,body){
     if(body!==null)throw fault(400,'模型列表无需参数');
     return;
   }
-  if(!object(body)||body.model!==LOCAL_MODEL||body.stream!==false)throw fault(400,'模型中继只接受配置的来宾别名及非流式请求');
+  if(!object(body)||body.model!==LOCAL_MODEL||body.stream!==false)throw fault(400,'请使用已配置的模型别名，并关闭流式输出');
   if(byteLength(body)>requestLimit)throw fault(413,'模型请求过大');
   if(path===WARM){
     if(!keysAllowed(body,['model','stream','keep_alive']))throw fault(400,'预热接口仅接受模型加载请求');
@@ -67,7 +67,7 @@ export async function startGuestModelRelay({port=11434}={}){
   }
   function claim(){
     if(closed)throw fault(503,'模型中继已关闭');
-    if(waiting)throw fault(409,'已有宿主等待领取模型请求');
+    if(waiting)throw fault(409,'主电脑已在等待模型请求');
     if(active&&!active.claimed)return Promise.resolve(take());
     return new Promise(resolve=>{
       const finish=()=>{
@@ -89,7 +89,7 @@ export async function startGuestModelRelay({port=11434}={}){
     return new Promise(resolve=>{
       const job={id:randomUUID(),path,body};
       const cancel=()=>finish(failResult(503,'模型请求已取消'));
-      const timer=setTimeout(()=>finish(failResult(504,'宿主模型响应超时')),requestedMs??timeoutFor(path));
+      const timer=setTimeout(()=>finish(failResult(504,'主电脑上的模型响应超时')),requestedMs??timeoutFor(path));
       function finish(result){
         clearTimeout(timer);res.off('close',cancel);active=null;resolve(result);
       }
@@ -106,7 +106,7 @@ export async function startGuestModelRelay({port=11434}={}){
       res.writeHead(status,headers);
       res.end(JSON.stringify(data));
     };
-    if(req.headers.origin||req.headers.host!=='127.0.0.1:'+server.address()?.port)return send(403,{error:'仅供来宾本地调用'});
+    if(req.headers.origin||req.headers.host!=='127.0.0.1:'+server.address()?.port)return send(403,{error:'仅允许从运行游戏的系统内调用'});
     const path=req.url;
     if(paths.get(path)!==req.method)return send(404,{error:'不支持的模型接口'});
     if(path===TAGS&&tags?.until>Date.now())return send(200,tags.data);
@@ -216,7 +216,7 @@ export async function forwardModelRequest(job,fetchImpl,signal,readSettings){
     return {status:200,data:{choices:[{message:{role:'assistant',content:content??''},...(clipped?{finish_reason:'length'}:{})}],model:settings.model,usage,lushiRelay:{provider:settings.provider}}};
   }catch(e){
     if(e.name==='TimeoutError')return failResult(504,'模型未在请求时限内返回。');
-    return failResult(e.status??502,e.status?e.message:'无法完成宿主模型请求');
+    return failResult(e.status??502,e.status?e.message:'主电脑上的模型未能处理请求');
   }
 }
 
