@@ -1,0 +1,24 @@
+{
+  "hero": "HERO_01",
+  "power": "HERO_01bp",
+  "deckCode": "AAEBAQcEkbwC69YHstgHq+AHDfsP6bADpLYD/9sE9PIF/KgGrcUGtI8HpuAHqOAHqeAH8OAH++AHAAA=",
+  "cards": {
+    "CFM_637": 1,
+    "JAIL_421": 1,
+    "JAIL_384": 1,
+    "CAP_106": 1,
+    "GVG_075": 2,
+    "DRG_056": 2,
+    "YOD_022": 2,
+    "REV_933": 2,
+    "JAM_013": 2,
+    "TOY_518": 2,
+    "VAC_938": 2,
+    "EDR_570": 2,
+    "CAP_102": 2,
+    "CAP_104": 2,
+    "CAP_105": 2,
+    "DRG_024": 2,
+    "CAP_107": 2
+  }
+}

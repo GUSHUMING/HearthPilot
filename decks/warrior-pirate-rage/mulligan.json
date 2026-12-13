@@ -1,0 +1,6 @@
+{
+  "cards": {},
+  "keepOne": ["Treasure Distributor", "Cannonmaster", "Sky Raider", "Risky Skipper"],
+  "keepOneWithOpener": ["Ship's Cannon", "Blastpowder Engineer", "Jam Session"],
+  "keepAllWithOpener": ["Parachute Brigand"]
+}

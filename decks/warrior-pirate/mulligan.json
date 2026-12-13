@@ -1,0 +1,9 @@
+{
+  "cards": {},
+  "keepOne": [
+    "Treasure Distributor", "Cannonmaster", "N'Zoth's First Mate",
+    "Sky Raider", "Risky Skipper", "Mistake"
+  ],
+  "keepOneWithOpener": ["Ship's Cannon", "Blastpowder Engineer"],
+  "keepAllWithOpener": ["Parachute Brigand"]
+}

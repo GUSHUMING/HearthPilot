@@ -1,0 +1,13 @@
+{
+  "name": "Lushi-Windows11",
+  "hypervisor": "VMware Workstation Pro",
+  "guest": "Windows 11 x64",
+  "vcpus": 4,
+  "memoryMB": 12288,
+  "diskGB": 120,
+  "graphics3D": true,
+  "display": {"width": 2560, "height": 1440, "scalePercent": 100},
+  "network": "VMnet8 NAT for game access and authenticated host control",
+  "firmware": "UEFI; configure virtual TPM using the VMware Windows 11 wizard",
+  "state": "Windows boots into first-run setup; VMware Tools and gameplay validation pending"
+}

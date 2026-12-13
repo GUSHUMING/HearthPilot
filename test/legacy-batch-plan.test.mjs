@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdir,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {claimLegacyPlan,legacyDeadline,legacyTimer,submitLegacyBatch} from '../vm/legacy-batch-plan.mjs';
+
+test('the existing guest reserves a batch and its runner claims exactly one matching plan',async t=>{
+  const area=await mkdtemp(join(tmpdir(),'lushi-legacy-timer-'));
+  t.after(()=>rm(area,{recursive:true,force:true}));
+  const exchange=join(area,'connection'),runtime=join(area,'runtime');
+  await Promise.all([mkdir(exchange),mkdir(runtime)]);
+  const marker={servicePid:123,instance:'e701ed32-b889-4ba6-85a2-c559f2102bcc'};
+  await writeFile(join(area,'instance-id.txt'),'another');
+  for(const dir of [exchange,runtime])await writeFile(join(dir,'timed-control.json'),JSON.stringify(marker));
+  assert.equal(await legacyTimer(area),null);
+  await writeFile(join(area,'instance-id.txt'),marker.instance);
+  assert.deepEqual(await legacyTimer(area),marker);
+  let wire;
+  const accept=async(path,body)=>{assert.equal(path,'/start');wire=body};
+  await submitLegacyBatch(area,marker,{hours:0.5},{hours:0.5,deck:'priest-shadow'},accept);
+  assert.deepEqual(wire,{count:1,deck:'priest-shadow'});
+  assert.equal(await claimLegacyPlan(runtime,exchange,1,456),null);
+  const plan=await claimLegacyPlan(runtime,exchange,1,123);
+  const receipt=JSON.parse(await readFile(join(exchange,'batch-plan.json')));
+  assert.deepEqual(plan,{count:null,deadline:receipt.requestedAt+1800000});
+  assert.equal(await legacyDeadline(area,marker),plan.deadline);
+  let claimed=false;
+  const next=claimLegacyPlan(runtime,exchange,1,123).then(value=>{claimed=true;return value});
+  await new Promise(resolve=>setTimeout(resolve,350));
+  assert.equal(claimed,false,'a consumed timed plan cannot be replayed');
+  await submitLegacyBatch(area,marker,{count:1},{count:1,deck:'priest-shadow'},accept);
+  assert.deepEqual(await next,{count:1,deadline:null});
+  await assert.rejects(submitLegacyBatch(area,marker,{hours:1},{hours:1},async()=>{throw Error('offline')}),/offline/);
+  assert.deepEqual(JSON.parse(await readFile(join(exchange,'batch-plan.json'))),{});
+});

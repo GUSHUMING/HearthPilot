@@ -1,0 +1,3121 @@
+{
+  "version": "local-class-prior-v1",
+  "source": "Anonymized local matchup sample, dates replaced with sequence numbers",
+  "window": {
+    "start": "2000-01-01T00:00:00.000Z",
+    "end": "2000-01-01T00:02:57.000Z"
+  },
+  "trainedThrough": "2000-01-01T00:02:57.000Z",
+  "scope": "Local Warlock/Wild/Ranked encounters; not a region/rank-matched global meta estimate. Unknown labels included. Rebuild after reviewing newly completed games.",
+  "rows": [
+    {
+      "id": "sample-1",
+      "endedAt": "2000-01-01T00:00:00.000Z",
+      "heroClass": "Mage",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "GAME_005",
+        "MEND_506",
+        "FIR_911",
+        "MEND_501"
+      ]
+    },
+    {
+      "id": "sample-2",
+      "endedAt": "2000-01-01T00:00:01.000Z",
+      "heroClass": "Warlock",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "CORE_EX1_319",
+        "DMF_COIN2",
+        "YOP_033",
+        "LOOT_014"
+      ]
+    },
+    {
+      "id": "sample-3",
+      "endedAt": "2000-01-01T00:00:02.000Z",
+      "heroClass": "Warrior",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "TLC_602",
+        "VAC_528",
+        "ULD_003",
+        "CS2_013",
+        "TOY_605",
+        "TSC_908",
+        "SCH_259",
+        "CORE_EX1_606",
+        "TIME_873",
+        "YOG_502",
+        "DEEP_020",
+        "BAR_721",
+        "TIME_715",
+        "BG31_BOB"
+      ]
+    },
+    {
+      "id": "sample-4",
+      "endedAt": "2000-01-01T00:00:03.000Z",
+      "heroClass": "Warlock",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "CORE_ICC_407",
+        "TSC_956",
+        "WW_442",
+        "SW_003",
+        "TSC_924",
+        "WW_001t18",
+        "CORE_EX1_309",
+        "TTN_COIN1",
+        "TSC_962",
+        "EX1_049",
+        "TTN_742",
+        "TSC_955"
+      ]
+    },
+    {
+      "id": "sample-5",
+      "endedAt": "2000-01-01T00:00:04.000Z",
+      "heroClass": "Warrior",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "CAP_104",
+        "CAP_102",
+        "JAIL_421",
+        "CATA_585",
+        "CORE_DRG_024",
+        "CORE_REV_990"
+      ]
+    },
+    {
+      "id": "sample-6",
+      "endedAt": "2000-01-01T00:00:05.000Z",
+      "heroClass": "Mage",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "GAME_005",
+        "CORE_UNG_809",
+        "UNG_809t1",
+        "EDR_852",
+        "FIR_929",
+        "TLC_249",
+        "CORE_CS2_029",
+        "EDR_800"
+      ]
+    },
+    {
+      "id": "sample-7",
+      "endedAt": "2000-01-01T00:00:06.000Z",
+      "heroClass": "Priest",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "TSC_210",
+        "TIME_026",
+        "EDR_856",
+        "RLK_534",
+        "TSC_908",
+        "WON_103"
+      ]
+    },
+    {
+      "id": "sample-8",
+      "endedAt": "2000-01-01T00:00:07.000Z",
+      "heroClass": "Priest",
+      "type": "control",
+      "forty": false,
+      "cards": [
+        "ULD_003",
+        "CS1_112",
+        "DEEP_026",
+        "CORE_CS1_112",
+        "TTN_COIN1",
+        "END_025"
+      ]
+    },
+    {
+      "id": "sample-9",
+      "endedAt": "2000-01-01T00:00:08.000Z",
+      "heroClass": "Deathknight",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "RLK_503",
+        "CORE_NEW1_020",
+        "RLK_708",
+        "CORE_RLK_062",
+        "RLK_060",
+        "CORE_RLK_712",
+        "CORE_SCH_713"
+      ]
+    },
+    {
+      "id": "sample-10",
+      "endedAt": "2000-01-01T00:00:09.000Z",
+      "heroClass": "Priest",
+      "type": "unknown",
+      "forty": false,
+      "cards": [
+        "CORE_EX1_193",
+        "GAME_005",
+        "CORE_CS1_130",
+        "CORE_GVG_085",
+        "CORE_EX1_096",
+        "CORE_CS2_004",
+        "CORE_SW_066",
+        "CORE_EX1_189"
+      ]
+    },
+    {
+      "id": "sample-11",
+      "endedAt": "2000-01-01T00:00:10.000Z",
+      "heroClass": "Druid",
+      "type": "combo",
+      "forty": false,
+      "cards": [
+        "JAIL_718",
+        "TSC_654",
+        "SCH_427",
+        "BT_724",
+        "VAC_428",
+        "EX1_169",
+        "SC_755",
+        "BOT_054",
+        "SC_753",
+        "TID_001",
+        "CS2_008"
+      ]
+    },
+    {
+      "id": "sample-12",
+      "endedAt": "2000-01-01T00:00:11.000Z",
+      "heroClass": "Deathknight",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "GAME_005",
+        "RLK_503",
+        "CORE_ULD_723",
+        "CORE_RLK_121",
+        "CORE_EDR_003",
+        "RLK_707",
+        "RLK_060",
+        "RLK_720",
+        "RLK_061",
+        "RLK_708",
+        "CORE_RLK_116",
+        "RLK_958"
+      ]
+    },
+    {
+      "id": "sample-13",
+      "endedAt": "2000-01-01T00:00:12.000Z",
+      "heroClass": "Deathknight",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "GAME_005",
+        "CORE_RLK_712",
+        "CORE_NEW1_020",
+        "CORE_RLK_121",
+        "CORE_RLK_062",
+        "RLK_708",
+        "CORE_SCH_713",
+        "RLK_709"
+      ]
+    },
+    {
+      "id": "sample-14",
+      "endedAt": "2000-01-01T00:00:13.000Z",
+      "heroClass": "Warrior",
+      "type": "unknown",
+      "forty": false,
+      "cards": [
+        "CORE_GVG_085",
+        "CORE_EX1_604",
+        "CORE_AT_064",
+        "CORE_LOOT_413",
+        "CORE_CS2_179",
+        "CORE_OG_218",
+        "CORE_EX1_606",
+        "CORE_EX1_391",
+        "CORE_OG_149"
+      ]
+    },
+    {
+      "id": "sample-15",
+      "endedAt": "2000-01-01T00:00:14.000Z",
+      "heroClass": "Paladin",
+      "type": "unknown",
+      "forty": false,
+      "cards": [
+        "TLC_426",
+        "GAME_005",
+        "EDR_999",
+        "CORE_DMF_067",
+        "WORK_040"
+      ]
+    },
+    {
+      "id": "sample-16",
+      "endedAt": "2000-01-01T00:00:15.000Z",
+      "heroClass": "Rogue",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "CORE_SCH_713",
+        "CORE_EX1_134",
+        "CORE_NEW1_018",
+        "CORE_EX1_129"
+      ]
+    },
+    {
+      "id": "sample-17",
+      "endedAt": "2000-01-01T00:00:16.000Z",
+      "heroClass": "Shaman",
+      "type": "unknown",
+      "forty": false,
+      "cards": [
+        "EDR_COIN2",
+        "REV_917"
+      ]
+    },
+    {
+      "id": "sample-18",
+      "endedAt": "2000-01-01T00:00:17.000Z",
+      "heroClass": "Warrior",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "CFM_637",
+        "GVG_075",
+        "CAP_107",
+        "BT_124",
+        "CAP_107t",
+        "CAP_103"
+      ]
+    },
+    {
+      "id": "sample-19",
+      "endedAt": "2000-01-01T00:00:18.000Z",
+      "heroClass": "Rogue",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "TSC_963",
+        "TOY_518",
+        "CS2_146",
+        "DRG_035",
+        "DRG_035t",
+        "LOOT_033",
+        "TSC_086"
+      ]
+    },
+    {
+      "id": "sample-20",
+      "endedAt": "2000-01-01T00:00:19.000Z",
+      "heroClass": "Mage",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "BAR_546",
+        "TIME_855",
+        "TOY_377",
+        "GIL_667",
+        "RLK_222",
+        "END_025",
+        "ULD_208",
+        "GAME_005",
+        "DINO_414"
+      ]
+    },
+    {
+      "id": "sample-21",
+      "endedAt": "2000-01-01T00:00:20.000Z",
+      "heroClass": "Paladin",
+      "type": "unknown",
+      "forty": false,
+      "cards": [
+        "TLC_438",
+        "TIME_019",
+        "TIME_045",
+        "CORE_CS2_093",
+        "END_013",
+        "END_011",
+        "OG_221",
+        "EDR_253",
+        "END_010",
+        "CORE_ICC_038",
+        "EDR_255",
+        "CORE_BT_292",
+        "TIME_700",
+        "TIME_009t2",
+        "TIME_009t1"
+      ]
+    },
+    {
+      "id": "sample-22",
+      "endedAt": "2000-01-01T00:00:21.000Z",
+      "heroClass": "Warlock",
+      "type": "combo",
+      "forty": true,
+      "cards": [
+        "BAR_074",
+        "CAP_405",
+        "CAP_405tb2",
+        "ETC_085",
+        "RLK_532",
+        "ETC_085t8",
+        "RLK_534"
+      ]
+    },
+    {
+      "id": "sample-23",
+      "endedAt": "2000-01-01T00:00:22.000Z",
+      "heroClass": "Rogue",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "CORE_EX1_145",
+        "CORE_EX1_129",
+        "CORE_EX1_010",
+        "GAME_005",
+        "CORE_EX1_134",
+        "CORE_NEW1_027",
+        "CORE_NEW1_018",
+        "CORE_EX1_131",
+        "CORE_CS2_076",
+        "CS3_022"
+      ]
+    },
+    {
+      "id": "sample-24",
+      "endedAt": "2000-01-01T00:00:23.000Z",
+      "heroClass": "Mage",
+      "type": "control",
+      "forty": false,
+      "cards": [
+        "BAR_546",
+        "BAR_074",
+        "BAR_544",
+        "SW_319",
+        "SCH_350",
+        "SCH_312",
+        "CS3_024",
+        "CORE_ULD_191",
+        "BAR_547"
+      ]
+    },
+    {
+      "id": "sample-25",
+      "endedAt": "2000-01-01T00:00:24.000Z",
+      "heroClass": "Shaman",
+      "type": "unknown",
+      "forty": false,
+      "cards": [
+        "ULD_291",
+        "BOT_533",
+        "GDB_901",
+        "SW_032"
+      ]
+    },
+    {
+      "id": "sample-26",
+      "endedAt": "2000-01-01T00:00:25.000Z",
+      "heroClass": "Druid",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "TIME_701",
+        "GVG_076",
+        "WON_014",
+        "TTN_930",
+        "TSC_926"
+      ]
+    },
+    {
+      "id": "sample-27",
+      "endedAt": "2000-01-01T00:00:26.000Z",
+      "heroClass": "Paladin",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "GDB_728",
+        "BAR_COIN1",
+        "BOT_909",
+        "GDB_726",
+        "BT_025",
+        "UNG_961"
+      ]
+    },
+    {
+      "id": "sample-28",
+      "endedAt": "2000-01-01T00:00:27.000Z",
+      "heroClass": "Deathknight",
+      "type": "tempo",
+      "forty": true,
+      "cards": [
+        "TLC_433",
+        "RLK_225",
+        "RLK_060",
+        "YOG_512"
+      ]
+    },
+    {
+      "id": "sample-29",
+      "endedAt": "2000-01-01T00:00:28.000Z",
+      "heroClass": "Warrior",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "TLC_602",
+        "GAME_005",
+        "EDR_456",
+        "CATA_582",
+        "TOY_386",
+        "BRM_026",
+        "WORK_023",
+        "DINO_400",
+        "CORE_EX1_606"
+      ]
+    },
+    {
+      "id": "sample-30",
+      "endedAt": "2000-01-01T00:00:29.000Z",
+      "heroClass": "Mage",
+      "type": "combo",
+      "forty": false,
+      "cards": [
+        "CATA_485",
+        "JAIL_COIN2",
+        "CATA_458",
+        "TIME_855",
+        "TIME_006",
+        "CORE_DRG_107",
+        "TLC_364",
+        "EX1_277"
+      ]
+    },
+    {
+      "id": "sample-31",
+      "endedAt": "2000-01-01T00:00:30.000Z",
+      "heroClass": "Druid",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "CORE_EX1_010",
+        "CORE_CS2_009",
+        "Core_LOE_115",
+        "CORE_SW_439",
+        "DAL_350"
+      ]
+    },
+    {
+      "id": "sample-32",
+      "endedAt": "2000-01-01T00:00:31.000Z",
+      "heroClass": "Druid",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "GAME_005",
+        "TSC_654",
+        "TTN_924",
+        "CS2_013",
+        "ULD_003",
+        "EX1_066",
+        "WW_826",
+        "ETC_080",
+        "REV_238"
+      ]
+    },
+    {
+      "id": "sample-33",
+      "endedAt": "2000-01-01T00:00:32.000Z",
+      "heroClass": "Deathknight",
+      "type": "control",
+      "forty": false,
+      "cards": [
+        "GAME_005",
+        "CORE_RLK_066",
+        "EDR_814",
+        "CORE_NEW1_020",
+        "CORE_EDR_002",
+        "EDR_810",
+        "RLK_720",
+        "RLK_506"
+      ]
+    },
+    {
+      "id": "sample-34",
+      "endedAt": "2000-01-01T00:00:33.000Z",
+      "heroClass": "Druid",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "GDB_852",
+        "TTN_955",
+        "TTN_950t3",
+        "DRG_314",
+        "MUDAN_COIN1",
+        "TSC_654",
+        "DED_002",
+        "CORE_EX1_169",
+        "MIS_301",
+        "DMF_060",
+        "TIME_701",
+        "SW_422",
+        "DMF_058",
+        "TTN_954"
+      ]
+    },
+    {
+      "id": "sample-35",
+      "endedAt": "2000-01-01T00:00:34.000Z",
+      "heroClass": "Deathknight",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "GAME_005",
+        "CORE_SCH_713",
+        "RLK_061",
+        "CORE_ULD_723",
+        "CORE_RLK_118",
+        "CORE_RLK_121",
+        "RLK_060",
+        "RLK_720",
+        "CORE_RLK_116",
+        "RLK_018"
+      ]
+    },
+    {
+      "id": "sample-36",
+      "endedAt": "2000-01-01T00:00:35.000Z",
+      "heroClass": "Deathknight",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "RLK_061",
+        "RLK_708",
+        "RLK_503",
+        "EX1_019",
+        "RLK_060",
+        "CORE_RLK_116"
+      ]
+    },
+    {
+      "id": "sample-37",
+      "endedAt": "2000-01-01T00:00:36.000Z",
+      "heroClass": "Druid",
+      "type": "control",
+      "forty": false,
+      "cards": [
+        "TLC_460",
+        "WON_014",
+        "TOY_700t",
+        "WORK_025"
+      ]
+    },
+    {
+      "id": "sample-38",
+      "endedAt": "2000-01-01T00:00:37.000Z",
+      "heroClass": "Rogue",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "CFM_637",
+        "TSC_963",
+        "TSC_086",
+        "GVG_075",
+        "CS2_073",
+        "TTN_922",
+        "CORE_NEW1_027",
+        "AT_029",
+        "DMF_519"
+      ]
+    },
+    {
+      "id": "sample-39",
+      "endedAt": "2000-01-01T00:00:38.000Z",
+      "heroClass": "Warrior",
+      "type": "unknown",
+      "forty": false,
+      "cards": [
+        "CAP_105",
+        "CORE_OG_149",
+        "TSC_942",
+        "TTN_753t",
+        "RLK_222",
+        "RLK_960",
+        "BAR_081",
+        "DEEP_037"
+      ]
+    },
+    {
+      "id": "sample-40",
+      "endedAt": "2000-01-01T00:00:39.000Z",
+      "heroClass": "Warlock",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "TLC_451",
+        "TLC_249",
+        "CORE_SCH_713",
+        "CORE_CS2_062",
+        "TOY_916",
+        "ULD_163",
+        "RLK_534"
+      ]
+    },
+    {
+      "id": "sample-41",
+      "endedAt": "2000-01-01T00:00:40.000Z",
+      "heroClass": "Shaman",
+      "type": "unknown",
+      "forty": false,
+      "cards": [
+        "ULD_291",
+        "TSC_960",
+        "DED_509"
+      ]
+    },
+    {
+      "id": "sample-42",
+      "endedAt": "2000-01-01T00:00:41.000Z",
+      "heroClass": "Deathknight",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "CORE_ULD_723",
+        "GAME_005",
+        "CORE_RLK_121",
+        "CORE_RLK_116",
+        "RLK_503",
+        "RLK_061",
+        "RLK_060",
+        "RLK_708",
+        "WW_373"
+      ]
+    },
+    {
+      "id": "sample-43",
+      "endedAt": "2000-01-01T00:00:42.000Z",
+      "heroClass": "Warrior",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "CAP_105",
+        "CORE_REV_990",
+        "VAC_438",
+        "EDR_492",
+        "CATA_582",
+        "CATA_585",
+        "CAP_104",
+        "EDR_457",
+        "CAP_102",
+        "JAM_009",
+        "END_033",
+        "CATA_556",
+        "CAP_106",
+        "DAL_146"
+      ]
+    },
+    {
+      "id": "sample-44",
+      "endedAt": "2000-01-01T00:00:43.000Z",
+      "heroClass": "Druid",
+      "type": "unknown",
+      "forty": false,
+      "cards": [
+        "TSC_654"
+      ]
+    },
+    {
+      "id": "sample-45",
+      "endedAt": "2000-01-01T00:00:44.000Z",
+      "heroClass": "Priest",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "SW_433",
+        "CATA_308",
+        "CORE_CS1_112",
+        "LOE_077",
+        "WW_384",
+        "EDR_449",
+        "TTN_484",
+        "AV_331",
+        "VAC_523",
+        "CATA_303",
+        "BRM_017",
+        "TIME_EVENT_999",
+        "VAC_523t",
+        "VAC_323",
+        "VAC_323t",
+        "EDR_000",
+        "END_025",
+        "VAC_323t2"
+      ]
+    },
+    {
+      "id": "sample-46",
+      "endedAt": "2000-01-01T00:00:45.000Z",
+      "heroClass": "Paladin",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "FP1_017",
+        "ETC_318",
+        "LEG_TTN_908",
+        "YOP_031",
+        "WW_391",
+        "DMF_236"
+      ]
+    },
+    {
+      "id": "sample-47",
+      "endedAt": "2000-01-01T00:00:46.000Z",
+      "heroClass": "Priest",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "SW_433",
+        "ULD_003",
+        "NEW1_031",
+        "REV_018",
+        "JAIL_913",
+        "DEEP_025",
+        "WW_0700",
+        "CORE_EX1_012",
+        "DINO_428"
+      ]
+    },
+    {
+      "id": "sample-48",
+      "endedAt": "2000-01-01T00:00:47.000Z",
+      "heroClass": "Hunter",
+      "type": "unknown",
+      "forty": false,
+      "cards": [
+        "EX1_544",
+        "BT_213",
+        "BT_201",
+        "REV_362",
+        "CATA_COIN2",
+        "JAM_004",
+        "LEG_CS3_015",
+        "VAC_408",
+        "WW_811",
+        "WC_007",
+        "AV_333",
+        "EDR_856"
+      ]
+    },
+    {
+      "id": "sample-49",
+      "endedAt": "2000-01-01T00:00:48.000Z",
+      "heroClass": "Deathknight",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "RLK_958",
+        "RLK_061",
+        "CORE_RLK_116",
+        "WW_354",
+        "CORE_SCH_713",
+        "CORE_EDR_003"
+      ]
+    },
+    {
+      "id": "sample-50",
+      "endedAt": "2000-01-01T00:00:49.000Z",
+      "heroClass": "Druid",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "TSC_654",
+        "WON_014",
+        "EX1_161",
+        "MAW_024",
+        "BG31_BOB",
+        "VAC_907",
+        "ICC_054",
+        "TIME_701",
+        "DMF_058",
+        "LOOT_054",
+        "TTN_903"
+      ]
+    },
+    {
+      "id": "sample-51",
+      "endedAt": "2000-01-01T00:00:50.000Z",
+      "heroClass": "Deathknight",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "GAME_005",
+        "RLK_503",
+        "CORE_ULD_723",
+        "RLK_061",
+        "CORE_RLK_062",
+        "CORE_SCH_713",
+        "RLK_958"
+      ]
+    },
+    {
+      "id": "sample-52",
+      "endedAt": "2000-01-01T00:00:51.000Z",
+      "heroClass": "Warrior",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "GAME_005",
+        "REV_332",
+        "TOY_518",
+        "CAP_107",
+        "CS3_008",
+        "CAP_107t",
+        "CFM_637"
+      ]
+    },
+    {
+      "id": "sample-53",
+      "endedAt": "2000-01-01T00:00:52.000Z",
+      "heroClass": "Paladin",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "DMF_236",
+        "BAR_875",
+        "WW_051",
+        "WW_336",
+        "LEG_TTN_908",
+        "TOY_882",
+        "CORE_ICC_038",
+        "WW_391",
+        "FP1_017"
+      ]
+    },
+    {
+      "id": "sample-54",
+      "endedAt": "2000-01-01T00:00:53.000Z",
+      "heroClass": "Paladin",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "CORE_CFM_790",
+        "GAME_005",
+        "TIME_700",
+        "CORE_ICC_038",
+        "TTN_742",
+        "CORE_EX1_012",
+        "JAIL_407",
+        "GVG_058"
+      ]
+    },
+    {
+      "id": "sample-55",
+      "endedAt": "2000-01-01T00:00:54.000Z",
+      "heroClass": "Rogue",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "ULD_186",
+        "VAC_336",
+        "CORE_CFM_790",
+        "ETC_080",
+        "CORE_RLK_745",
+        "AV_711",
+        "LOE_011",
+        "CORE_KAR_069",
+        "WW_0700"
+      ]
+    },
+    {
+      "id": "sample-56",
+      "endedAt": "2000-01-01T00:00:55.000Z",
+      "heroClass": "Warlock",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "END_017",
+        "TLC_451",
+        "WW_092",
+        "DINO_411",
+        "DINO_410",
+        "REV_COIN2",
+        "ICC_041",
+        "TTN_932",
+        "ULD_717",
+        "MAW_002",
+        "TSC_926"
+      ]
+    },
+    {
+      "id": "sample-57",
+      "endedAt": "2000-01-01T00:00:56.000Z",
+      "heroClass": "Priest",
+      "type": "unknown",
+      "forty": false,
+      "cards": [
+        "TLC_EVENT_400",
+        "CS2_234",
+        "CORE_EDR_004_2026",
+        "JAIL_850",
+        "EDR_849",
+        "JAIL_460",
+        "CAP_801"
+      ]
+    },
+    {
+      "id": "sample-58",
+      "endedAt": "2000-01-01T00:00:57.000Z",
+      "heroClass": "Druid",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "CORE_AT_037",
+        "CORE_CS2_009",
+        "Core_LOE_115",
+        "GVG_044",
+        "CORE_OG_047",
+        "CORE_EX1_169",
+        "CORE_EX1_160",
+        "CORE_CATA_006"
+      ]
+    },
+    {
+      "id": "sample-59",
+      "endedAt": "2000-01-01T00:00:58.000Z",
+      "heroClass": "Rogue",
+      "type": "control",
+      "forty": true,
+      "cards": []
+    },
+    {
+      "id": "sample-60",
+      "endedAt": "2000-01-01T00:00:59.000Z",
+      "heroClass": "Rogue",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "GAME_005",
+        "CORE_EX1_129",
+        "CORE_KAR_069",
+        "CORE_EX1_134",
+        "WW_041",
+        "CORE_DMF_511",
+        "CORE_EX1_028",
+        "CORE_CS2_074",
+        "CORE_EX1_010",
+        "CORE_NEW1_022",
+        "CS3_022"
+      ]
+    },
+    {
+      "id": "sample-61",
+      "endedAt": "2000-01-01T00:01:00.000Z",
+      "heroClass": "Deathknight",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "RLK_503",
+        "RLK_061",
+        "CORE_SCH_713",
+        "RLK_708",
+        "CORE_RLK_745",
+        "CORE_ULD_723",
+        "RLK_707"
+      ]
+    },
+    {
+      "id": "sample-62",
+      "endedAt": "2000-01-01T00:01:01.000Z",
+      "heroClass": "Deathknight",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "GAME_005",
+        "RLK_503",
+        "RLK_958",
+        "RLK_061",
+        "CORE_GIL_622"
+      ]
+    },
+    {
+      "id": "sample-63",
+      "endedAt": "2000-01-01T00:01:02.000Z",
+      "heroClass": "Rogue",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "CORE_EX1_010",
+        "GAME_005",
+        "CORE_NEW1_027",
+        "CORE_NEW1_018",
+        "CORE_NEW1_022"
+      ]
+    },
+    {
+      "id": "sample-64",
+      "endedAt": "2000-01-01T00:01:03.000Z",
+      "heroClass": "DemonHunter",
+      "type": "unknown",
+      "forty": false,
+      "cards": [
+        "GAME_005",
+        "CORE_EX1_506",
+        "CORE_BT_801",
+        "CORE_BT_035",
+        "CORE_BT_416",
+        "CORE_BT_921"
+      ]
+    },
+    {
+      "id": "sample-65",
+      "endedAt": "2000-01-01T00:01:04.000Z",
+      "heroClass": "Shaman",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "CS3_007",
+        "CORE_EX1_238",
+        "CORE_EX1_011",
+        "CORE_EX1_162",
+        "CORE_GIL_622"
+      ]
+    },
+    {
+      "id": "sample-66",
+      "endedAt": "2000-01-01T00:01:05.000Z",
+      "heroClass": "Priest",
+      "type": "control",
+      "forty": false,
+      "cards": [
+        "CORE_EX1_193",
+        "ULD_714",
+        "EX1_339",
+        "VAC_940",
+        "END_025",
+        "CS2_003",
+        "EX1_308",
+        "DAL_039",
+        "DEEP_026",
+        "TTN_429",
+        "DEEP_023",
+        "WON_041"
+      ]
+    },
+    {
+      "id": "sample-67",
+      "endedAt": "2000-01-01T00:01:06.000Z",
+      "heroClass": "DemonHunter",
+      "type": "unknown",
+      "forty": false,
+      "cards": [
+        "CORE_BT_480",
+        "CORE_BT_035",
+        "CORE_BT_921",
+        "CORE_BT_801",
+        "CORE_EX1_028",
+        "Core_CS2_200"
+      ]
+    },
+    {
+      "id": "sample-68",
+      "endedAt": "2000-01-01T00:01:07.000Z",
+      "heroClass": "Warrior",
+      "type": "unknown",
+      "forty": false,
+      "cards": [
+        "GAME_005",
+        "CORE_LOOT_413",
+        "CORE_AT_064",
+        "CS2_106",
+        "CORE_CS2_108",
+        "CORE_EX1_604",
+        "CORE_EX1_606",
+        "CORE_UNG_928"
+      ]
+    },
+    {
+      "id": "sample-69",
+      "endedAt": "2000-01-01T00:01:08.000Z",
+      "heroClass": "Deathknight",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "GAME_005",
+        "RLK_503",
+        "CORE_ULD_723",
+        "CORE_RLK_121",
+        "CORE_RLK_118",
+        "CORE_SCH_713",
+        "RLK_048"
+      ]
+    },
+    {
+      "id": "sample-70",
+      "endedAt": "2000-01-01T00:01:09.000Z",
+      "heroClass": "Hunter",
+      "type": "unknown",
+      "forty": false,
+      "cards": [
+        "CORE_DS1_184",
+        "WW_391",
+        "TOY_352",
+        "EDR_852",
+        "CORE_EX1_610",
+        "EDR_860",
+        "WW_811",
+        "WW_807",
+        "EDR_227",
+        "CORE_UNG_205"
+      ]
+    },
+    {
+      "id": "sample-71",
+      "endedAt": "2000-01-01T00:01:10.000Z",
+      "heroClass": "Warrior",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "SW_028",
+        "TIME_COIN1",
+        "CORE_DRG_024",
+        "CAP_105",
+        "VAC_438",
+        "DMF_521",
+        "DED_519"
+      ]
+    },
+    {
+      "id": "sample-72",
+      "endedAt": "2000-01-01T00:01:11.000Z",
+      "heroClass": "Deathknight",
+      "type": "unknown",
+      "forty": false,
+      "cards": [
+        "CORE_RLK_712"
+      ]
+    },
+    {
+      "id": "sample-73",
+      "endedAt": "2000-01-01T00:01:12.000Z",
+      "heroClass": "Paladin",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "CORE_ICC_038",
+        "AV_137",
+        "ETC_318",
+        "WW_331",
+        "YOP_031",
+        "WW_331t",
+        "FP1_017",
+        "LEG_TTN_908",
+        "LOOT_093"
+      ]
+    },
+    {
+      "id": "sample-74",
+      "endedAt": "2000-01-01T00:01:13.000Z",
+      "heroClass": "Warrior",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "CS3_008",
+        "SW_029",
+        "REV_332",
+        "TOY_518",
+        "CAP_107",
+        "CAP_107t",
+        "CAP_103",
+        "VAC_938",
+        "CORE_NEW1_027",
+        "YOD_022",
+        "JAIL_421"
+      ]
+    },
+    {
+      "id": "sample-75",
+      "endedAt": "2000-01-01T00:01:14.000Z",
+      "heroClass": "Warlock",
+      "type": "control",
+      "forty": false,
+      "cards": [
+        "CORE_EX1_302",
+        "GAME_005",
+        "CORE_UNG_928",
+        "CORE_CS2_062",
+        "CORE_EX1_310",
+        "CORE_EX1_309"
+      ]
+    },
+    {
+      "id": "sample-76",
+      "endedAt": "2000-01-01T00:01:15.000Z",
+      "heroClass": "Mage",
+      "type": "unknown",
+      "forty": true,
+      "cards": [
+        "ULD_433",
+        "FP1_004",
+        "EX1_612",
+        "MAW_006",
+        "REV_841",
+        "BOT_600",
+        "ULD_726",
+        "CORE_EX1_287",
+        "REV_018"
+      ]
+    },
+    {
+      "id": "sample-77",
+      "endedAt": "2000-01-01T00:01:16.000Z",
+      "heroClass": "Paladin",
+      "type": "unknown",
+      "forty": true,
+      "cards": [
+        "TLC_426",
+        "VAC_958",
+        "BT_009",
+        "BT_018",
+        "UNG_937",
+        "UNG_011",
+        "BAR_062",
+        "DED_522",
+        "TLC_240",
+        "CORE_DMF_067",
+        "OG_156",
+        "CS2_173",
+        "AV_206"
+      ]
+    },
+    {
+      "id": "sample-78",
+      "endedAt": "2000-01-01T00:01:17.000Z",
+      "heroClass": "Priest",
+      "type": "control",
+      "forty": false,
+      "cards": [
+        "TLC_817",
+        "TSC_210",
+        "ETC_335",
+        "CATA_308",
+        "BT_252",
+        "RLK_829",
+        "LEG_CS3_028",
+        "TLC_816",
+        "UNG_029",
+        "DMF_187",
+        "TLC_817t5",
+        "RLK_823",
+        "TSC_828",
+        "ETC_338",
+        "AV_330",
+        "CAP_805"
+      ]
+    },
+    {
+      "id": "sample-79",
+      "endedAt": "2000-01-01T00:01:18.000Z",
+      "heroClass": "Druid",
+      "type": "combo",
+      "forty": false,
+      "cards": [
+        "TIME_701",
+        "DED_002",
+        "TOY_851",
+        "TTN_955",
+        "BOT_054",
+        "CORE_EX1_169",
+        "CORE_AT_037",
+        "TTN_950",
+        "TOY_703",
+        "SCH_427",
+        "TSC_654",
+        "GDB_852",
+        "MEND_043",
+        "GDB_855",
+        "LOOT_051t1"
+      ]
+    },
+    {
+      "id": "sample-80",
+      "endedAt": "2000-01-01T00:01:19.000Z",
+      "heroClass": "Mage",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "JAM_001",
+        "ULD_239",
+        "ULD_240",
+        "MAW_101",
+        "KAR_092",
+        "WON_031",
+        "ULD_726",
+        "REV_513"
+      ]
+    },
+    {
+      "id": "sample-81",
+      "endedAt": "2000-01-01T00:01:20.000Z",
+      "heroClass": "Warrior",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "SCH_259",
+        "TOY_COIN2",
+        "VAC_949",
+        "TOY_605",
+        "CORE_EX1_606",
+        "EDR_856",
+        "JAIL_307",
+        "REV_018",
+        "TTN_469",
+        "TSC_940",
+        "DEEP_020",
+        "TSC_908",
+        "ETC_080"
+      ]
+    },
+    {
+      "id": "sample-82",
+      "endedAt": "2000-01-01T00:01:21.000Z",
+      "heroClass": "Rogue",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "NX2_006",
+        "TOY_510",
+        "CS2_146",
+        "LOOT_033",
+        "TOY_COIN3",
+        "TSC_086",
+        "TOY_505",
+        "DRG_035",
+        "DRG_035t",
+        "TOY_518",
+        "CORE_NEW1_027",
+        "GVG_075",
+        "TSC_963",
+        "CORE_KAR_069"
+      ]
+    },
+    {
+      "id": "sample-83",
+      "endedAt": "2000-01-01T00:01:22.000Z",
+      "heroClass": "Shaman",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "GAME_005",
+        "CORE_BT_156",
+        "CS3_038",
+        "CORE_WON_141",
+        "CORE_WON_351",
+        "CORE_ULD_723",
+        "CORE_UNG_205",
+        "JAIL_850",
+        "CORE_KAR_061",
+        "CORE_GIL_531",
+        "CORE_DMF_067",
+        "RLK_553",
+        "CORE_UNG_809",
+        "FP1_025",
+        "CORE_ULD_191",
+        "CORE_EX1_162",
+        "UNG_809t1"
+      ]
+    },
+    {
+      "id": "sample-84",
+      "endedAt": "2000-01-01T00:01:23.000Z",
+      "heroClass": "Druid",
+      "type": "control",
+      "forty": false,
+      "cards": [
+        "TIME_701",
+        "WON_014",
+        "BOT_054",
+        "TTN_930t",
+        "DEEP_026",
+        "WC_006",
+        "EX1_161",
+        "EDR_843t1",
+        "CORE_EX1_154"
+      ]
+    },
+    {
+      "id": "sample-85",
+      "endedAt": "2000-01-01T00:01:24.000Z",
+      "heroClass": "Priest",
+      "type": "unknown",
+      "forty": false,
+      "cards": [
+        "TLC_817",
+        "EDR_449",
+        "GVG_011",
+        "CATA_216",
+        "WW_394",
+        "JAIL_432"
+      ]
+    },
+    {
+      "id": "sample-86",
+      "endedAt": "2000-01-01T00:01:25.000Z",
+      "heroClass": "Warrior",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "SCH_259",
+        "LOOT_367",
+        "JAIL_307",
+        "TSC_940",
+        "TIME_873",
+        "YOG_502t",
+        "DEEP_020",
+        "WW_0700",
+        "CORE_CFM_790",
+        "REV_238",
+        "BG31_BOB",
+        "SCH_526",
+        "TTN_469",
+        "WW_372"
+      ]
+    },
+    {
+      "id": "sample-87",
+      "endedAt": "2000-01-01T00:01:26.000Z",
+      "heroClass": "Priest",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "TOY_518",
+        "SCH_514",
+        "VAC_512",
+        "TOY_381",
+        "DED_513",
+        "CFM_637"
+      ]
+    },
+    {
+      "id": "sample-88",
+      "endedAt": "2000-01-01T00:01:27.000Z",
+      "heroClass": "Rogue",
+      "type": "unknown",
+      "forty": true,
+      "cards": [
+        "TSC_963",
+        "DED_005",
+        "TSC_085"
+      ]
+    },
+    {
+      "id": "sample-89",
+      "endedAt": "2000-01-01T00:01:28.000Z",
+      "heroClass": "Priest",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "TLC_451",
+        "GAME_005",
+        "TLC_603",
+        "TIME_026",
+        "JAIL_EVENT_100",
+        "REV_246",
+        "WON_103",
+        "DMF_119",
+        "REV_253",
+        "CATA_493",
+        "END_025",
+        "BAR_735",
+        "VAC_940",
+        "JAIL_430",
+        "CATA_490"
+      ]
+    },
+    {
+      "id": "sample-90",
+      "endedAt": "2000-01-01T00:01:29.000Z",
+      "heroClass": "Rogue",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "NX2_006",
+        "LOOT_033",
+        "TSC_086",
+        "CS2_146"
+      ]
+    },
+    {
+      "id": "sample-91",
+      "endedAt": "2000-01-01T00:01:30.000Z",
+      "heroClass": "Mage",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "TOY_COIN3",
+        "ULD_726",
+        "ULD_239",
+        "FP1_004",
+        "WON_031",
+        "CORE_LOOT_101",
+        "ULD_240",
+        "CFM_760"
+      ]
+    },
+    {
+      "id": "sample-92",
+      "endedAt": "2000-01-01T00:01:31.000Z",
+      "heroClass": "Mage",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "TLC_249",
+        "EDR_852",
+        "CORE_SW_108",
+        "SW_108t",
+        "CORE_UNG_809",
+        "UNG_809t1",
+        "CORE_CS2_024",
+        "TIME_856",
+        "FIR_921",
+        "EDR_871",
+        "EDR_851t"
+      ]
+    },
+    {
+      "id": "sample-93",
+      "endedAt": "2000-01-01T00:01:32.000Z",
+      "heroClass": "Rogue",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "GIL_827",
+        "ULD_003",
+        "EX1_126",
+        "EX1_144",
+        "TSC_926",
+        "CORE_CFM_790",
+        "CS1_112",
+        "VAC_336",
+        "CFM_637",
+        "WW_COIN1",
+        "WW_0700",
+        "CORE_KAR_069",
+        "GIL_672",
+        "TSC_963"
+      ]
+    },
+    {
+      "id": "sample-94",
+      "endedAt": "2000-01-01T00:01:33.000Z",
+      "heroClass": "Rogue",
+      "type": "unknown",
+      "forty": true,
+      "cards": [
+        "ETC_418",
+        "LOOT_542",
+        "BAR_321",
+        "BAR_318",
+        "ETC_075",
+        "CORE_EX1_145",
+        "CS2_074",
+        "ETC_717",
+        "REV_018",
+        "SCH_623",
+        "CS2_233"
+      ]
+    },
+    {
+      "id": "sample-95",
+      "endedAt": "2000-01-01T00:01:34.000Z",
+      "heroClass": "Mage",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "TOY_COIN3",
+        "FP1_004",
+        "WON_031",
+        "JAM_001",
+        "REV_841",
+        "MAW_101",
+        "KAR_092"
+      ]
+    },
+    {
+      "id": "sample-96",
+      "endedAt": "2000-01-01T00:01:35.000Z",
+      "heroClass": "Mage",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "TOY_COIN3",
+        "CORE_UNG_809",
+        "DMF_100",
+        "BAR_854",
+        "TTN_095",
+        "DMF_100t",
+        "UNG_809t1",
+        "GDB_305",
+        "YOG_519",
+        "VAC_442",
+        "TTN_475"
+      ]
+    },
+    {
+      "id": "sample-97",
+      "endedAt": "2000-01-01T00:01:36.000Z",
+      "heroClass": "DemonHunter",
+      "type": "unknown",
+      "forty": true,
+      "cards": [
+        "GVG_075",
+        "JAIL_COIN3",
+        "VAC_933",
+        "CORE_BT_491",
+        "ETC_080",
+        "TSC_926"
+      ]
+    },
+    {
+      "id": "sample-98",
+      "endedAt": "2000-01-01T00:01:37.000Z",
+      "heroClass": "Rogue",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "TOY_505",
+        "CFM_637",
+        "DMF_519",
+        "TSC_963",
+        "SCH_305"
+      ]
+    },
+    {
+      "id": "sample-99",
+      "endedAt": "2000-01-01T00:01:38.000Z",
+      "heroClass": "Rogue",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "CS2_146",
+        "TOY_COIN3",
+        "NX2_006",
+        "DRG_035",
+        "DRG_035t",
+        "TOY_505",
+        "TSC_963",
+        "TOY_510",
+        "GVG_075",
+        "DRG_056"
+      ]
+    },
+    {
+      "id": "sample-100",
+      "endedAt": "2000-01-01T00:01:39.000Z",
+      "heroClass": "Rogue",
+      "type": "unknown",
+      "forty": true,
+      "cards": [
+        "LOOT_542",
+        "ETC_717",
+        "GAME_005",
+        "LOOT_033",
+        "TSC_908",
+        "CS2_074",
+        "BAR_318",
+        "GIFT_09",
+        "WORK_005",
+        "ICC_233"
+      ]
+    },
+    {
+      "id": "sample-101",
+      "endedAt": "2000-01-01T00:01:40.000Z",
+      "heroClass": "DemonHunter",
+      "type": "unknown",
+      "forty": false,
+      "cards": [
+        "TLC_631",
+        "REV_834",
+        "JAM_019",
+        "TSC_610",
+        "END_007"
+      ]
+    },
+    {
+      "id": "sample-102",
+      "endedAt": "2000-01-01T00:01:41.000Z",
+      "heroClass": "Mage",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "BAR_854",
+        "TTN_479",
+        "TRL_310",
+        "TLC_226",
+        "GDB_305",
+        "TTN_095",
+        "TLC_220",
+        "DEEP_034",
+        "CORE_UNG_809",
+        "UNG_809t1",
+        "WW_424"
+      ]
+    },
+    {
+      "id": "sample-103",
+      "endedAt": "2000-01-01T00:01:42.000Z",
+      "heroClass": "Shaman",
+      "type": "unknown",
+      "forty": false,
+      "cards": [
+        "TSC_637",
+        "DAL_052"
+      ]
+    },
+    {
+      "id": "sample-104",
+      "endedAt": "2000-01-01T00:01:43.000Z",
+      "heroClass": "Rogue",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "TOY_518",
+        "TOY_COIN3",
+        "TSC_086",
+        "CS2_146",
+        "TOY_510",
+        "GVG_075",
+        "DRG_035",
+        "DRG_035t"
+      ]
+    },
+    {
+      "id": "sample-105",
+      "endedAt": "2000-01-01T00:01:44.000Z",
+      "heroClass": "Paladin",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "WW_331",
+        "BAR_875",
+        "WW_331t",
+        "ETC_318",
+        "LOOT_093",
+        "LEG_TTN_908",
+        "AV_137"
+      ]
+    },
+    {
+      "id": "sample-106",
+      "endedAt": "2000-01-01T00:01:45.000Z",
+      "heroClass": "Mage",
+      "type": "unknown",
+      "forty": true,
+      "cards": [
+        "JAM_001",
+        "KAR_092",
+        "REV_841",
+        "CFM_760",
+        "REV_513"
+      ]
+    },
+    {
+      "id": "sample-107",
+      "endedAt": "2000-01-01T00:01:46.000Z",
+      "heroClass": "Mage",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "TOY_COIN3",
+        "TTN_095",
+        "CORE_UNG_809",
+        "BAR_854",
+        "UNG_809t1",
+        "TLC_226",
+        "WW_424",
+        "GDB_305",
+        "DMF_100",
+        "DMF_100t",
+        "VAC_442"
+      ]
+    },
+    {
+      "id": "sample-108",
+      "endedAt": "2000-01-01T00:01:47.000Z",
+      "heroClass": "DemonHunter",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "NX2_050",
+        "GVG_075",
+        "VAC_927",
+        "VAC_929",
+        "GDB_333"
+      ]
+    },
+    {
+      "id": "sample-109",
+      "endedAt": "2000-01-01T00:01:48.000Z",
+      "heroClass": "Rogue",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "GAME_005",
+        "GVG_075",
+        "NX2_006",
+        "TSC_963",
+        "TSC_086",
+        "ETC_717t"
+      ]
+    },
+    {
+      "id": "sample-110",
+      "endedAt": "2000-01-01T00:01:49.000Z",
+      "heroClass": "Rogue",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "TSC_963",
+        "TOY_COIN3",
+        "CORE_KAR_069",
+        "TOY_505",
+        "CS2_146"
+      ]
+    },
+    {
+      "id": "sample-111",
+      "endedAt": "2000-01-01T00:01:50.000Z",
+      "heroClass": "Priest",
+      "type": "control",
+      "forty": false,
+      "cards": [
+        "TLC_817",
+        "GAME_005",
+        "BT_252",
+        "CATA_308",
+        "SW_441",
+        "TLC_816",
+        "CAP_805"
+      ]
+    },
+    {
+      "id": "sample-112",
+      "endedAt": "2000-01-01T00:01:51.000Z",
+      "heroClass": "Shaman",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "WW_027",
+        "REV_917",
+        "TTN_710",
+        "JAM_013",
+        "CS2_039",
+        "ULD_413",
+        "GVG_038",
+        "TSC_069"
+      ]
+    },
+    {
+      "id": "sample-113",
+      "endedAt": "2000-01-01T00:01:52.000Z",
+      "heroClass": "DemonHunter",
+      "type": "combo",
+      "forty": false,
+      "cards": [
+        "SW_039",
+        "TOY_COIN3",
+        "YOG_401",
+        "REV_507",
+        "BT_753",
+        "SW_041",
+        "CATA_526",
+        "JAIL_206",
+        "VAC_933",
+        "SW_037",
+        "CORE_YOP_001",
+        "SCH_702",
+        "TIME_020t2",
+        "MAW_014",
+        "VAC_928"
+      ]
+    },
+    {
+      "id": "sample-114",
+      "endedAt": "2000-01-01T00:01:53.000Z",
+      "heroClass": "Warlock",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "TLC_249",
+        "TIME_027",
+        "REV_960",
+        "EX1_308",
+        "GDB_333",
+        "END_016",
+        "ULD_163"
+      ]
+    },
+    {
+      "id": "sample-115",
+      "endedAt": "2000-01-01T00:01:54.000Z",
+      "heroClass": "Warrior",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "SW_028",
+        "GVG_075",
+        "JAIL_COIN3",
+        "CAP_107",
+        "CAP_107t",
+        "CORE_DRG_024",
+        "DRG_025",
+        "CAP_106"
+      ]
+    },
+    {
+      "id": "sample-116",
+      "endedAt": "2000-01-01T00:01:55.000Z",
+      "heroClass": "Priest",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "REV_246",
+        "BT_300",
+        "REV_011",
+        "CATA_499",
+        "DMF_119",
+        "RLK_532",
+        "SCH_147",
+        "JAIL_912",
+        "VAC_940",
+        "JAIL_448",
+        "ETC_071",
+        "TIME_432",
+        "WON_103",
+        "TIME_024",
+        "KAR_205"
+      ]
+    },
+    {
+      "id": "sample-117",
+      "endedAt": "2000-01-01T00:01:56.000Z",
+      "heroClass": "Priest",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "TLC_451"
+      ]
+    },
+    {
+      "id": "sample-118",
+      "endedAt": "2000-01-01T00:01:57.000Z",
+      "heroClass": "Priest",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "BOT_435",
+        "VAC_408",
+        "TIME_432",
+        "TTN_430",
+        "REV_246",
+        "GAME_005",
+        "BOT_568",
+        "TSC_210",
+        "CATA_490",
+        "TLC_603",
+        "DMF_119",
+        "END_016",
+        "RLK_534"
+      ]
+    },
+    {
+      "id": "sample-119",
+      "endedAt": "2000-01-01T00:01:58.000Z",
+      "heroClass": "Warrior",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "SW_028",
+        "GVG_075",
+        "JAIL_COIN3",
+        "CORE_DRG_024",
+        "VAC_938",
+        "SW_029",
+        "REV_332",
+        "CORE_NEW1_027",
+        "CAP_104",
+        "VAC_436",
+        "DRG_025"
+      ]
+    },
+    {
+      "id": "sample-120",
+      "endedAt": "2000-01-01T00:01:59.000Z",
+      "heroClass": "Rogue",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "TIME_EVENT_999",
+        "GAME_005",
+        "MEND_100",
+        "JAIL_706",
+        "TLC_440",
+        "JAIL_720",
+        "MEND_100t",
+        "CORE_EX1_145",
+        "BAR_881",
+        "SW_070",
+        "DEEP_023",
+        "CORE_CFM_781",
+        "CATA_EVENT_402",
+        "ULD_328",
+        "CORE_CS1_112",
+        "CATA_200",
+        "DAL_416",
+        "LOOT_017",
+        "JAIL_851",
+        "EX1_581",
+        "YOG_082"
+      ]
+    },
+    {
+      "id": "sample-121",
+      "endedAt": "2000-01-01T00:02:00.000Z",
+      "heroClass": "Warrior",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "YOD_022",
+        "CAP_107",
+        "CFM_637",
+        "CAP_107t",
+        "ETC_372",
+        "CAP_105",
+        "TSC_COIN1",
+        "CAP_103",
+        "OG_315",
+        "CAP_104",
+        "CAP_106"
+      ]
+    },
+    {
+      "id": "sample-122",
+      "endedAt": "2000-01-01T00:02:01.000Z",
+      "heroClass": "Mage",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "TOY_COIN3",
+        "DMF_100",
+        "DMF_100t",
+        "CORE_UNG_809",
+        "TTN_479",
+        "UNG_809t1",
+        "WW_424",
+        "TTN_095",
+        "TLC_226",
+        "DEEP_034",
+        "GDB_305"
+      ]
+    },
+    {
+      "id": "sample-123",
+      "endedAt": "2000-01-01T00:02:02.000Z",
+      "heroClass": "Priest",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "UNG_029",
+        "TIME_432",
+        "TSC_210",
+        "GAME_005",
+        "TLC_451",
+        "CATA_499",
+        "BOT_435",
+        "TTN_430"
+      ]
+    },
+    {
+      "id": "sample-124",
+      "endedAt": "2000-01-01T00:02:03.000Z",
+      "heroClass": "Paladin",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "BAR_875",
+        "WW_051"
+      ]
+    },
+    {
+      "id": "sample-125",
+      "endedAt": "2000-01-01T00:02:04.000Z",
+      "heroClass": "Mage",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "JAM_001",
+        "REV_513"
+      ]
+    },
+    {
+      "id": "sample-126",
+      "endedAt": "2000-01-01T00:02:05.000Z",
+      "heroClass": "Priest",
+      "type": "control",
+      "forty": false,
+      "cards": [
+        "TLC_817",
+        "CATA_COIN4",
+        "DMF_187",
+        "VAC_404",
+        "BT_252",
+        "VAC_404t1",
+        "TTN_430",
+        "JAIL_941",
+        "TSC_828",
+        "VAC_404t2",
+        "TRL_408",
+        "TLC_817t5",
+        "JAIL_941t"
+      ]
+    },
+    {
+      "id": "sample-127",
+      "endedAt": "2000-01-01T00:02:06.000Z",
+      "heroClass": "Priest",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "SCH_259",
+        "TSC_210",
+        "REV_246",
+        "TIME_026",
+        "REV_253",
+        "END_016",
+        "BT_300",
+        "TTN_430",
+        "SCH_147",
+        "CATA_493",
+        "RLK_532",
+        "TIME_432",
+        "RLK_534"
+      ]
+    },
+    {
+      "id": "sample-128",
+      "endedAt": "2000-01-01T00:02:07.000Z",
+      "heroClass": "Warlock",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "EX1_308",
+        "VAC_940",
+        "CATA_490",
+        "CATA_493",
+        "TIME_026",
+        "END_016"
+      ]
+    },
+    {
+      "id": "sample-129",
+      "endedAt": "2000-01-01T00:02:08.000Z",
+      "heroClass": "Warlock",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "TLC_451",
+        "EX1_308",
+        "RLK_532",
+        "BOT_568",
+        "TLC_603",
+        "CATA_490",
+        "AV_137",
+        "VAC_940",
+        "WON_103",
+        "TIME_026"
+      ]
+    },
+    {
+      "id": "sample-130",
+      "endedAt": "2000-01-01T00:02:09.000Z",
+      "heroClass": "Druid",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "TIME_701",
+        "CORE_EX1_154",
+        "TSC_654",
+        "END_011",
+        "AV_205",
+        "MEND_043",
+        "DEEP_026",
+        "ICC_054",
+        "JAIL_COIN2",
+        "DMF_058",
+        "EX1_164",
+        "BOT_054",
+        "EX1_161",
+        "CORE_EX1_169",
+        "AT_045",
+        "TIME_064",
+        "DAL_752",
+        "CFM_308",
+        "ETC_080",
+        "EX1_561",
+        "LEG_CS3_031"
+      ]
+    },
+    {
+      "id": "sample-131",
+      "endedAt": "2000-01-01T00:02:10.000Z",
+      "heroClass": "Priest",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "VAC_512",
+        "TOY_381",
+        "WON_065",
+        "CORE_SCH_713",
+        "SW_446",
+        "DS1_233"
+      ]
+    },
+    {
+      "id": "sample-132",
+      "endedAt": "2000-01-01T00:02:11.000Z",
+      "heroClass": "Warrior",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "TLC_602",
+        "CORE_EX1_606",
+        "DEEP_008",
+        "WW_367",
+        "ULD_256",
+        "WON_339",
+        "NX2_027",
+        "WORK_023",
+        "REV_018",
+        "CORE_WW_329",
+        "JAIL_311",
+        "EX1_407",
+        "TLC_468"
+      ]
+    },
+    {
+      "id": "sample-133",
+      "endedAt": "2000-01-01T00:02:12.000Z",
+      "heroClass": "Priest",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "WON_065",
+        "TOY_381",
+        "CORE_SCH_713",
+        "RLK_COIN1",
+        "SW_444",
+        "SW_446",
+        "GDB_310"
+      ]
+    },
+    {
+      "id": "sample-134",
+      "endedAt": "2000-01-01T00:02:13.000Z",
+      "heroClass": "Priest",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "WON_065",
+        "TOY_381",
+        "YOD_032",
+        "DED_513",
+        "SW_448"
+      ]
+    },
+    {
+      "id": "sample-135",
+      "endedAt": "2000-01-01T00:02:14.000Z",
+      "heroClass": "Rogue",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "TSC_963",
+        "LOOT_033",
+        "TSC_086",
+        "CORE_NEW1_022",
+        "SCH_305",
+        "DRG_035",
+        "DRG_035t"
+      ]
+    },
+    {
+      "id": "sample-136",
+      "endedAt": "2000-01-01T00:02:15.000Z",
+      "heroClass": "Warlock",
+      "type": "combo",
+      "forty": false,
+      "cards": [
+        "SW_091",
+        "TLC_451",
+        "WW_COIN2",
+        "YOP_033"
+      ]
+    },
+    {
+      "id": "sample-137",
+      "endedAt": "2000-01-01T00:02:16.000Z",
+      "heroClass": "Warlock",
+      "type": "combo",
+      "forty": true,
+      "cards": [
+        "TLC_COIN2",
+        "LOOT_014",
+        "BAR_910",
+        "SW_091",
+        "BOT_447",
+        "SCH_514",
+        "TTN_462",
+        "DEEP_032",
+        "DEEP_030",
+        "CORE_BOT_222",
+        "EDR_482",
+        "SW_091t4",
+        "MIS_707"
+      ]
+    },
+    {
+      "id": "sample-138",
+      "endedAt": "2000-01-01T00:02:17.000Z",
+      "heroClass": "Warlock",
+      "type": "combo",
+      "forty": true,
+      "cards": [
+        "SW_091",
+        "LOOT_014",
+        "TLC_451",
+        "BOT_447",
+        "TTN_462",
+        "SCH_311",
+        "GDB_125",
+        "TIME_027",
+        "MIS_707",
+        "SCH_514",
+        "SCH_140",
+        "LOOT_017",
+        "BOT_568",
+        "ICC_041",
+        "EDR_482",
+        "DEEP_030",
+        "SW_091t4",
+        "EX1_620",
+        "TSC_926"
+      ]
+    },
+    {
+      "id": "sample-139",
+      "endedAt": "2000-01-01T00:02:18.000Z",
+      "heroClass": "Mage",
+      "type": "combo",
+      "forty": true,
+      "cards": [
+        "SW_450",
+        "JAIL_312",
+        "EX1_277",
+        "GAME_005",
+        "CATA_485",
+        "TTN_477t1",
+        "JAIL_125",
+        "REV_505",
+        "VAC_414"
+      ]
+    },
+    {
+      "id": "sample-140",
+      "endedAt": "2000-01-01T00:02:19.000Z",
+      "heroClass": "Warlock",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "GAME_005",
+        "CAP_404",
+        "CORE_ICC_407",
+        "END_017",
+        "CORE_EX1_309",
+        "ETC_085"
+      ]
+    },
+    {
+      "id": "sample-141",
+      "endedAt": "2000-01-01T00:02:20.000Z",
+      "heroClass": "Priest",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "TSC_210",
+        "REV_246",
+        "TTN_430t",
+        "CATA_490",
+        "KAR_205",
+        "ETC_080",
+        "END_016",
+        "TIME_432",
+        "CATA_499",
+        "RLK_816",
+        "TIME_026",
+        "RLK_816t3",
+        "BAR_311",
+        "CATA_308",
+        "EX1_308"
+      ]
+    },
+    {
+      "id": "sample-142",
+      "endedAt": "2000-01-01T00:02:21.000Z",
+      "heroClass": "Priest",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "WW_331",
+        "TOY_381",
+        "WON_065",
+        "CORE_SCH_713",
+        "VAC_419",
+        "YOD_032",
+        "DS1_233",
+        "REV_290"
+      ]
+    },
+    {
+      "id": "sample-143",
+      "endedAt": "2000-01-01T00:02:22.000Z",
+      "heroClass": "Warlock",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "VAC_951",
+        "VAC_952",
+        "GAME_005",
+        "BG31_BOB",
+        "VAC_951t",
+        "VAC_951t2"
+      ]
+    },
+    {
+      "id": "sample-144",
+      "endedAt": "2000-01-01T00:02:23.000Z",
+      "heroClass": "Shaman",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "ULD_291",
+        "WORK_013",
+        "WW_360",
+        "WW_010",
+        "LOE_011",
+        "LOOT_358",
+        "WW_0700",
+        "TSC_032",
+        "TIME_024",
+        "BE_036",
+        "AV_250",
+        "REV_017t",
+        "ETC_409",
+        "FP1_030"
+      ]
+    },
+    {
+      "id": "sample-145",
+      "endedAt": "2000-01-01T00:02:24.000Z",
+      "heroClass": "Priest",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "VAC_940",
+        "REV_246",
+        "TLC_603",
+        "TSC_210",
+        "CATA_490",
+        "SCH_259",
+        "TLC_451",
+        "CATA_308",
+        "REV_253",
+        "BOT_568",
+        "TIME_432",
+        "TIME_026",
+        "RLK_534",
+        "DMF_119",
+        "JAIL_430",
+        "WON_103",
+        "REV_011",
+        "VAC_408",
+        "KAR_205",
+        "CATA_493"
+      ]
+    },
+    {
+      "id": "sample-146",
+      "endedAt": "2000-01-01T00:02:25.000Z",
+      "heroClass": "Mage",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "REV_841",
+        "MAW_006",
+        "ULD_726",
+        "ULD_240",
+        "MAW_101",
+        "KAR_092",
+        "REV_513",
+        "JAM_001"
+      ]
+    },
+    {
+      "id": "sample-147",
+      "endedAt": "2000-01-01T00:02:26.000Z",
+      "heroClass": "Warrior",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "TIME_715",
+        "DEEP_010",
+        "TID_714",
+        "CORE_CFM_790",
+        "VAC_949",
+        "LOOT_367",
+        "GIFT_07",
+        "EX1_407",
+        "TOY_330t11",
+        "WW_0700",
+        "BG31_BOB"
+      ]
+    },
+    {
+      "id": "sample-148",
+      "endedAt": "2000-01-01T00:02:27.000Z",
+      "heroClass": "Mage",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "SCH_235",
+        "CORE_CS2_023",
+        "JAIL_COIN3",
+        "JAM_002",
+        "CS2_026",
+        "CORE_CS2_028",
+        "BG31_BOB",
+        "BAR_748",
+        "SCH_352",
+        "LOE_011",
+        "ETC_080",
+        "CORE_CS2_032",
+        "DEEP_032"
+      ]
+    },
+    {
+      "id": "sample-149",
+      "endedAt": "2000-01-01T00:02:28.000Z",
+      "heroClass": "Mage",
+      "type": "unknown",
+      "forty": true,
+      "cards": [
+        "FP1_004",
+        "MAW_101",
+        "ULD_239",
+        "CFM_760"
+      ]
+    },
+    {
+      "id": "sample-150",
+      "endedAt": "2000-01-01T00:02:29.000Z",
+      "heroClass": "Priest",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "TTN_COIN1",
+        "CATA_490",
+        "REV_253",
+        "TLC_451",
+        "VAC_940",
+        "UNG_029",
+        "CATA_308",
+        "TTN_430t",
+        "REV_246",
+        "WON_103",
+        "CATA_493"
+      ]
+    },
+    {
+      "id": "sample-151",
+      "endedAt": "2000-01-01T00:02:30.000Z",
+      "heroClass": "Shaman",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "TTN_710",
+        "EX1_244",
+        "ULD_171",
+        "EX1_565",
+        "REV_921",
+        "CS2_039"
+      ]
+    },
+    {
+      "id": "sample-152",
+      "endedAt": "2000-01-01T00:02:31.000Z",
+      "heroClass": "Priest",
+      "type": "unknown",
+      "forty": false,
+      "cards": []
+    },
+    {
+      "id": "sample-153",
+      "endedAt": "2000-01-01T00:02:32.000Z",
+      "heroClass": "Warrior",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "YOD_022",
+        "CAP_107",
+        "EDR_570",
+        "CAP_107t",
+        "DMF_528",
+        "ETC_372",
+        "VAC_958",
+        "JAM_013",
+        "EX1_400",
+        "TTN_710"
+      ]
+    },
+    {
+      "id": "sample-154",
+      "endedAt": "2000-01-01T00:02:33.000Z",
+      "heroClass": "Priest",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "TOY_518",
+        "DED_513",
+        "YOD_032",
+        "SCH_514",
+        "DS1_233"
+      ]
+    },
+    {
+      "id": "sample-155",
+      "endedAt": "2000-01-01T00:02:34.000Z",
+      "heroClass": "Druid",
+      "type": "unknown",
+      "forty": true,
+      "cards": []
+    },
+    {
+      "id": "sample-156",
+      "endedAt": "2000-01-01T00:02:35.000Z",
+      "heroClass": "Priest",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "TOY_COIN2",
+        "VAC_512",
+        "DED_513",
+        "TOY_381",
+        "CFM_637",
+        "GVG_009",
+        "VAC_419"
+      ]
+    },
+    {
+      "id": "sample-157",
+      "endedAt": "2000-01-01T00:02:36.000Z",
+      "heroClass": "Shaman",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "GAME_005",
+        "WON_081",
+        "EX1_565",
+        "ULD_171",
+        "DEEP_008",
+        "JAM_013"
+      ]
+    },
+    {
+      "id": "sample-158",
+      "endedAt": "2000-01-01T00:02:37.000Z",
+      "heroClass": "Shaman",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "CORE_CFM_790",
+        "TSC_908",
+        "BAR_074",
+        "AT_051",
+        "SCH_259",
+        "WC_005",
+        "CFM_696",
+        "DEEP_010",
+        "VAC_409",
+        "ULD_003",
+        "EX1_066",
+        "LOE_011",
+        "DEEP_008",
+        "CORE_KAR_061",
+        "JAM_014",
+        "MIS_307",
+        "MIS_307t1"
+      ]
+    },
+    {
+      "id": "sample-159",
+      "endedAt": "2000-01-01T00:02:38.000Z",
+      "heroClass": "Warrior",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "TIME_COIN2",
+        "VAC_949",
+        "LOOT_367",
+        "TSC_908",
+        "GIFT_07",
+        "EX1_407",
+        "VAC_702",
+        "VAC_702t3",
+        "BG31_BOB",
+        "CORE_EX1_606",
+        "TOY_605",
+        "SCH_526",
+        "TIME_873",
+        "VAC_406",
+        "TOY_330t11",
+        "SCH_259"
+      ]
+    },
+    {
+      "id": "sample-160",
+      "endedAt": "2000-01-01T00:02:39.000Z",
+      "heroClass": "Paladin",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "WW_331",
+        "CORE_ICC_038",
+        "WW_391",
+        "YOP_031",
+        "AV_137",
+        "LEG_TTN_908"
+      ]
+    },
+    {
+      "id": "sample-161",
+      "endedAt": "2000-01-01T00:02:40.000Z",
+      "heroClass": "Priest",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "WON_062",
+        "TOY_381",
+        "VAC_512",
+        "CORE_ICC_210",
+        "DS1_233",
+        "TOY_518"
+      ]
+    },
+    {
+      "id": "sample-162",
+      "endedAt": "2000-01-01T00:02:41.000Z",
+      "heroClass": "Mage",
+      "type": "control",
+      "forty": false,
+      "cards": [
+        "REV_504",
+        "JAIL_COIN3",
+        "TOY_371"
+      ]
+    },
+    {
+      "id": "sample-163",
+      "endedAt": "2000-01-01T00:02:42.000Z",
+      "heroClass": "Priest",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "DMF_119",
+        "REV_253",
+        "END_016",
+        "EDR_449",
+        "RLK_532",
+        "REV_246",
+        "TIME_026",
+        "UNG_029"
+      ]
+    },
+    {
+      "id": "sample-164",
+      "endedAt": "2000-01-01T00:02:43.000Z",
+      "heroClass": "Shaman",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "TSC_922",
+        "AV_259",
+        "EX1_565",
+        "TSC_069",
+        "EX1_244"
+      ]
+    },
+    {
+      "id": "sample-165",
+      "endedAt": "2000-01-01T00:02:44.000Z",
+      "heroClass": "Warrior",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "CAP_107",
+        "CAP_104",
+        "CORE_DRG_024",
+        "CAP_107t",
+        "CS3_008",
+        "CORE_NEW1_027",
+        "ETC_372",
+        "CAP_103",
+        "GVG_075",
+        "VAC_333",
+        "JAIL_421",
+        "CAP_102"
+      ]
+    },
+    {
+      "id": "sample-166",
+      "endedAt": "2000-01-01T00:02:45.000Z",
+      "heroClass": "Druid",
+      "type": "combo",
+      "forty": false,
+      "cards": [
+        "GAME_005",
+        "TTN_955",
+        "AV_295",
+        "TIME_701",
+        "BOT_054",
+        "JAIL_718",
+        "VAC_428",
+        "SC_755",
+        "TSC_654",
+        "CORE_EX1_169",
+        "SCH_427",
+        "BT_724",
+        "CS2_008",
+        "JAM_025",
+        "SC_753",
+        "TID_001",
+        "CORE_AT_037"
+      ]
+    },
+    {
+      "id": "sample-167",
+      "endedAt": "2000-01-01T00:02:46.000Z",
+      "heroClass": "Warrior",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "EDR_889",
+        "END_020",
+        "CORE_REV_990",
+        "CATA_580"
+      ]
+    },
+    {
+      "id": "sample-168",
+      "endedAt": "2000-01-01T00:02:47.000Z",
+      "heroClass": "Priest",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "TOY_518",
+        "WON_062",
+        "SCH_514",
+        "CFM_637"
+      ]
+    },
+    {
+      "id": "sample-169",
+      "endedAt": "2000-01-01T00:02:48.000Z",
+      "heroClass": "Warlock",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "END_017",
+        "SC_000",
+        "DAL_602"
+      ]
+    },
+    {
+      "id": "sample-170",
+      "endedAt": "2000-01-01T00:02:49.000Z",
+      "heroClass": "Paladin",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "BT_020",
+        "GDB_728",
+        "GDB_726"
+      ]
+    },
+    {
+      "id": "sample-171",
+      "endedAt": "2000-01-01T00:02:50.000Z",
+      "heroClass": "Mage",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "TTN_COIN2",
+        "TTN_095",
+        "DMF_100",
+        "CORE_UNG_205",
+        "CORE_UNG_809",
+        "UNG_809t1",
+        "VAC_442",
+        "TTN_479",
+        "DMF_100t"
+      ]
+    },
+    {
+      "id": "sample-172",
+      "endedAt": "2000-01-01T00:02:51.000Z",
+      "heroClass": "Warrior",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "FIR_939",
+        "CATA_585",
+        "ULD_206",
+        "CATA_584",
+        "CATA_582",
+        "EDR_456",
+        "TOY_386",
+        "CORE_REV_990",
+        "TLC_600",
+        "TIME_034",
+        "CAP_107",
+        "CAP_107t"
+      ]
+    },
+    {
+      "id": "sample-173",
+      "endedAt": "2000-01-01T00:02:52.000Z",
+      "heroClass": "Priest",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "CFM_637",
+        "TOY_381",
+        "SW_444",
+        "SCH_514",
+        "SW_446",
+        "NX2_019"
+      ]
+    },
+    {
+      "id": "sample-174",
+      "endedAt": "2000-01-01T00:02:53.000Z",
+      "heroClass": "Deathknight",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "RLK_958",
+        "GAME_005",
+        "RLK_708",
+        "RLK_503",
+        "CORE_ULD_723",
+        "CORE_EDR_002",
+        "RLK_060",
+        "CORE_GIL_622"
+      ]
+    },
+    {
+      "id": "sample-175",
+      "endedAt": "2000-01-01T00:02:54.000Z",
+      "heroClass": "Paladin",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "TTN_860",
+        "TSC_928",
+        "TTN_719t2",
+        "BOT_906",
+        "TOY_716",
+        "TSC_079",
+        "BOT_907",
+        "ETC_106",
+        "DRG_225",
+        "BOT_020",
+        "TSC_632",
+        "TTN_719t4",
+        "SC_401"
+      ]
+    },
+    {
+      "id": "sample-176",
+      "endedAt": "2000-01-01T00:02:55.000Z",
+      "heroClass": "Priest",
+      "type": "tempo",
+      "forty": false,
+      "cards": [
+        "GVG_009",
+        "TOY_381",
+        "VAC_512",
+        "SW_446",
+        "DED_513",
+        "YOD_032"
+      ]
+    },
+    {
+      "id": "sample-177",
+      "endedAt": "2000-01-01T00:02:56.000Z",
+      "heroClass": "Druid",
+      "type": "control",
+      "forty": true,
+      "cards": [
+        "WON_014",
+        "GAME_005",
+        "AV_205",
+        "BT_130",
+        "FIR_907",
+        "LOE_011",
+        "VAC_907",
+        "TOY_330t8",
+        "TSC_908",
+        "WW_0700",
+        "BOT_054",
+        "BOT_404",
+        "CS2_013",
+        "AT_045",
+        "TTN_903",
+        "LOOT_541",
+        "ETC_541",
+        "DMF_058",
+        "TTN_930",
+        "ETC_080",
+        "DED_002",
+        "TSC_654",
+        "DEEP_025",
+        "GIFT_10",
+        "YOP_029",
+        "WW_824",
+        "ULD_003",
+        "CS1_113",
+        "TIME_701"
+      ]
+    }
+  ]
+}

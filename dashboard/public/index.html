@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#12121b"><title>暮影 · 炉石对战台</title><link rel="stylesheet" href="/app.css"><script type="module" src="/app.js"></script></head><body>
+
+<header class="mast">
+  <div class="topbar">
+    <a class="brand" href="#overview" aria-label="暮影 · 炉石对战台">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#c9acff" d="M24 2A18 18 0 1 0 38 24 15.8 15.8 0 0 1 24 2Z"/><path fill="#f3e7ff" d="M27 3 Q28 13 38 14 Q28 15 27 25 Q26 15 16 14 Q26 13 27 3Z"/></svg>暮影
+    </a>
+    <nav aria-label="主导航"><a href="#overview" data-tab="overview"><i data-icon="grid"></i>对战总览</a><a href="#history" data-tab="history"><i data-icon="history"></i>对局记录</a><a href="#guide" data-tab="guide"><i data-icon="book"></i>套牌攻略</a></nav>
+    <span id="envpill" class="pill" role="status"><i></i>正在连接</span>
+  </div>
+</header>
+<main>
+<h1 class="sr-only" id="title">对战总览</h1>
+<p id="connection-warning" role="status" hidden></p>
+<section id="overview" class="view">
+  <section class="arena" aria-labelledby="decktitle">
+    <div id="deck-banner" class="hero" data-profile="active">
+      <div class="art" aria-hidden="true"></div>
+      <div class="deck-emblem" aria-hidden="true"><i data-icon="shield"></i><i data-icon="layers"></i></div>
+      <div class="hero-body">
+        <div class="eyebrow"><i data-icon="swords"></i>狂野天梯 <span id="batch-environment">对战控制台</span></div>
+        <h2 id="decktitle">正在读取套牌</h2>
+        <div class="hero-meta">
+          <span><i data-icon="layers"></i><span id="deck-summary"></span></span>
+          <span><i data-icon="cpu"></i><span id="active-model">正在读取策略</span></span>
+        </div>
+      </div>
+    </div>
+    <div id="battle" class="controls">
+      <div id="battle-fields" class="battle-fields">
+        <label id="deck-field" hidden>套牌<select id="game-deck" aria-label="天梯套牌"></select></label>
+        <label id="driver-field" hidden>策略 <select id="game-driver" aria-label="对战策略"><option id="auto-option" value="auto" selected>自动匹配策略网络</option><option id="selfplay-option" value="selfplay">指定套牌网络</option><option id="candidate-option" value="candidate" disabled>试用候选网络</option><option id="fallback-option" value="language">只用语言模型</option></select></label>
+        <label id="mode-field">对战方式<select id="batch-mode" aria-label="对局方式"><option value="count">按局数</option><option value="hours">按时长</option></select></label>
+        <label id="count-field" class="count">局数<input id="count" aria-label="连续对局数量" type="number" min="1" max="100" step="1" value="2"></label>
+        <label id="hours-field" class="count" hidden>小时<input id="hours" aria-label="持续对局小时数" type="number" min="0" step="any" value="2"></label>
+        <button id="start" disabled class="primary" type="button" aria-describedby="guest-info guest-help"><i data-icon="play"></i><span id="start-label">开始对战</span></button>
+      </div>
+      <div class="status-row">
+        <div class="control-text">
+          <p id="guest-info">正在连接对战环境…</p>
+          <p id="batch-deadline" hidden></p>
+          <p id="guest-help" hidden></p>
+          <p id="graphics-alert" role="status" hidden></p>
+        </div>
+        <button id="bind-deck" class="text-button" hidden type="button" title="将当前游戏画面与所选套牌绑定"></button>
+        <button id="sandbox" class="primary" type="button" disabled><i data-icon="box"></i><span id="sandbox-label">启动沙盒</span></button>
+        <button id="restart-game" class="outline" hidden type="button">重启炉石</button>
+        <button id="stop" class="outline" hidden type="button" title="已匹配的对局会正常结算"><i data-icon="stop"></i><span id="stop-label">停止续局</span></button>
+      </div>
+      <p id="feedback" role="status" hidden></p>
+      <p id="game-notice" role="status" hidden></p>
+      <div id="batch-progress" class="batch-progress" hidden>
+        <div class="batch-progress-head"><strong id="batch-stage" role="status"></strong><span id="batch-score"></span></div>
+        <progress id="batch-bar" aria-label="批次进度" max="100" hidden></progress>
+        <p id="batch-detail"></p>
+      </div>
+      <details id="previous-batch" hidden><summary>上批对局结果</summary><p id="batch-result"></p></details>
+    </div>
+  </section>
+  <div class="stats" aria-label="已归档对局统计">
+    <article><div class="metric-top"><i data-icon="trend"></i>累计胜率</div><div id="rate" class="metric">—</div></article>
+    <article><div class="metric-top"><i data-icon="swords"></i>已结算对局</div><div class="numbers"><div id="total" class="metric">—</div><small id="wl"></small></div></article>
+    <article><div class="metric-top"><i data-icon="turn"></i>平均结束回合</div><div id="avg" class="metric">—</div></article>
+    <article class="form"><div class="metric-top"><i data-icon="chart"></i><span id="form-title">近期战绩</span></div><div id="form-strip" aria-label="由左至右，从早到晚"></div></article>
+  </div>
+<div class="lower"><section class="panel history-panel"><div class="panel-head"><h2>最近对局</h2><a href="#history">全部记录 <i data-icon="arrow"></i></a></div><div id="recent"></div></section>
+  <section class="panel insight"><div class="panel-head"><h2>对局复盘</h2><i data-icon="chart"></i></div><div id="insights"></div><a class="guide-link" href="#guide">查看套牌攻略 <i data-icon="arrow"></i></a></section></div>
+</section>
+<section id="history" class="view" hidden><div class="panel">
+  <div class="panel-head deck-heading"><h2>套牌胜率</h2><label>套牌 <select id="history-deck" aria-label="战绩套牌"><option value="">全部套牌</option><option value="priest-shadow">暗牧</option><option value="warrior-control">40 张防战</option><option value="warrior-pirate">海盗战</option><option value="warrior-pirate-rage">海盗战 2</option></select></label></div>
+  <div class="history-summary" aria-live="polite"><strong id="history-rate">—</strong><span id="history-score"></span></div>
+  <div class="panel-head"><h2>已结算对局</h2><select id="filter" aria-label="筛选胜负"><option value="">全部结果</option><option value="Win">胜利</option><option value="Loss">失败</option><option value="Tie">平局</option></select></div>
+  <div id="records"></div><p class="footnote">胜率按所选套牌的胜场除以全部已结算场次计算，含平局。胜负筛选只影响下方列表。</p></div></section>
+<section id="guide" class="view" hidden>
+  <article class="panel guide"><div class="panel-head deck-heading"><h2 id="guide-title">实战攻略</h2><label>套牌 <select id="guide-deck" aria-label="攻略套牌"><option value="priest-shadow">暗牧</option><option value="warrior-control">40 张防战</option><option value="warrior-pirate">海盗战</option><option value="warrior-pirate-rage">海盗战 2</option></select></label></div><div id="guide-body"></div></article>
+  <section class="controls review-controls" aria-labelledby="review-heading">
+    <div class="control-text"><h2 id="review-heading"><i data-icon="chart"></i>批次复盘</h2><p id="review-info" role="status">正在读取对战批次…</p><p id="review-feedback" role="status" hidden></p></div>
+    <div class="actions"><select id="review-batch" aria-label="选择复盘批次" disabled></select><button id="review-apply" type="button" class="primary" disabled>用 Codex 更新攻略</button></div>
+  </section>
+</section>
+</main><dialog id="detail"><div class="panel-head"><h2>对局详情</h2><button id="close" class="round" aria-label="关闭">×</button></div><div id="detail-body"></div></dialog>
+</body></html>

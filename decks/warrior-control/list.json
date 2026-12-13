@@ -1,0 +1,13 @@
+{
+  "hero": "HERO_01",
+  "power": "HERO_01bp",
+  "deckCode": "AAEBAQcGS6CAA/nCA5PQA5fvBKrqBhGiBNQE/wepFc/nArP8AqS2A7i5A5LkA5uBBPmMBPqMBO/OBKH7BYuUBp+eBoegBgAA",
+  "cards": {
+    "YOD_022": 2, "BOT_059": 2, "YOP_032": 2, "EX1_410": 2,
+    "TOY_907": 2, "AV_109": 2, "EX1_606": 2, "EX1_402": 2,
+    "LOOT_367": 2, "BT_117": 2, "AT_064": 2, "TTN_469": 2,
+    "DED_518": 2, "DEEP_010": 2, "YOG_502": 2, "TID_714": 2,
+    "AV_108": 2, "REV_018": 1, "SCH_526": 1, "BT_781": 1,
+    "BOT_548": 1, "EX1_407": 1, "GDB_142": 1
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "cards": {},
+  "keepOne": ["Eternium Rover", "Armor Vendor", "Risky Skipper", "Bash", "Man the Cannons"],
+  "toss": ["Prince Renathal", "Brawl", "Zilliax", "The Ceaseless Expanse", "Shield Shatter", "Frozen Buckler"],
+  "combos": [
+    ["Frozen Buckler", "Shield Shatter"],
+    ["Risky Skipper", "Armorsmith"]
+  ]
+}

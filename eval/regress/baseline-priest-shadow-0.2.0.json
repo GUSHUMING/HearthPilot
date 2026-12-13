@@ -1,0 +1,17 @@
+{
+ "model": "priest-shadow-0.2.0",
+ "file": "models/selfplay/priest-shadow-0.2.0.json",
+ "deck": "priest-shadow",
+ "at": "2026-12-11T10:33:43.844Z",
+ "parsed": "synth",
+ "summary": {
+  "pass": 0,
+  "ok": 0,
+  "fail": 0,
+  "unsupported": 0,
+  "error": 0,
+  "categories": 0
+ },
+ "questions": [],
+ "note": "no questions for priest-shadow yet (no recorded states, no F-881 category)"
+}

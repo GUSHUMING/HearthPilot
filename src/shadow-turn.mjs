@@ -1,0 +1,215 @@
+import {deckName} from './deck.mjs';
+import {actionFor} from './plan.mjs';
+import {apply,body,fromState,hero,hpOf,moves} from './sim.mjs';
+
+const spike='EX1_625t',angel='TOY_381',attendant='SW_446';
+const blast='DS1_233',sear='NX2_019',bomber='GVG_009',acupuncture='VAC_419';
+const supported=new Set([angel,attendant,blast,sear,bomber,acupuncture,spike]);
+const active=(b,id)=>b.cardId===id&&!b.dormant&&!!b.text;
+const attackers=side=>side.filter(b=>!b.dormant&&!b.frozen).reduce((n,b)=>n+b.atk*(b.windfury?2:1),0);
+const boardPressure=side=>side.filter(b=>b.type==='MINION'&&!b.dormant).reduce((n,b)=>n+b.atk+0.35*b.hp+(active(b,angel)?2:0),0);
+
+function deal(b,n){
+  if(b.immune)return;
+  if(b.ds){b.ds=false;return}
+  const absorbed=Math.min(b.armor,n);
+  b.armor-=absorbed;
+  b.hp-=n-absorbed;
+}
+
+// Only the original menu supplies actions and targets. Later steps may reuse a
+// still payable option; a projected action is never placed in the live queue.
+function advance(s,a,entities){
+  const c=entities.get(a.entityId);
+  if(!c)return null;
+  const target=s.opp.find(b=>b.id===a.targetId);
+  const extra=[...s.me,...s.opp].filter(b=>active(b,attendant)).length;
+  if(s.me.some(b=>b.id===c.entityId)){
+    const swing=moves(s).find(m=>m.kind==='attack'&&m.id===a.entityId&&m.targetId===a.targetId);
+    if(!swing||!target)return null;
+    // The generic combat model omits Voidtouched's extra damage to heroes.
+    if(extra&&(target.type==='HERO'||c.CARDTYPE==='HERO'))return null;
+    const r=apply(s,swing);
+    return r.exact?r.s:null;
+  }
+  if(!supported.has(c.cardId))return null;
+  const isPower=c.cardId===spike;
+  if(isPower?s.spikeUsed:!s.hand.some(h=>h.id===c.entityId))return null;
+  if(isPower&&s.startedWithAngel&&!s.me.some(b=>active(b,angel)))return null;
+  const cost=isPower&&s.me.some(b=>active(b,angel))?0:Number(c.COST??c.baseCost);
+  if(!Number.isFinite(cost)||cost<0||cost>s.mana)return null;
+  if(c.CARDTYPE==='MINION'&&s.me.filter(b=>b.type==='MINION').length+s.locations>=7)return null;
+  if(isPower||c.cardId===sear){
+    if(!target||target.immune||target.dormant||target.stealth||target.elusive||
+       (c.cardId===sear&&target.type!=='MINION'))return null;
+  }else if(a.targetId!=null)return null;
+  const next={...s,mana:s.mana-cost,me:s.me.map(b=>({...b})),opp:s.opp.map(b=>({...b})),
+    hand:isPower?s.hand:s.hand.filter(h=>h.id!==c.entityId),spikeUsed:s.spikeUsed||isPower};
+  const mine=hero(next,'me'),foe=hero(next,'opp');
+  if(c.CARDTYPE==='MINION')next.me.push(body(c,'me'));
+  if(c.cardId===blast)deal(foe,5+extra);
+  if(c.cardId===bomber||c.cardId===acupuncture){
+    const hit=(c.cardId===bomber?3:4)+extra;
+    deal(mine,hit);deal(foe,hit);
+  }
+  if(target){
+    const victim=next.opp.find(b=>b.id===target.id);
+    deal(victim,2+(victim.type==='HERO'?extra:0));
+    if(victim.type==='MINION'&&victim.hp<=0){
+      if(victim.reborn||Number(entities.get(victim.id)?.DEATHRATTLE)===1||/deathrattle/i.test(victim.text))return null;
+      next.opp=next.opp.filter(b=>b!==victim);
+      if(c.cardId===sear)deal(foe,3+extra);
+    }
+  }
+  return next;
+}
+
+function outcome(s){
+  const own=hpOf(hero(s,'me')),enemy=hpOf(hero(s,'opp'));
+  const incoming=attackers(s.opp);
+  // Visible board damage is a pressure estimate. Taunts can absorb some of it.
+  const wall=s.me.filter(b=>b.taunt&&!b.dormant&&!b.stealth).reduce((n,b)=>n+b.hp,0);
+  const exposed=own<=Math.max(0,incoming-wall);
+  const score=own<=0?-10000:enemy<=0?10000:
+    -enemy*1.8+boardPressure(s.me)-boardPressure(s.opp)+Math.min(own,12)*0.5-(exposed?80:0);
+  return {own,enemy,incoming,exposed,score};
+}
+
+// Nothing hidden and nothing unmodelled may change the arithmetic of a visible swing.
+// Both direct shadow rules share this domain, so a new rule cannot widen it by accident.
+function shadowDomain(state){
+  if(state.choice||deckName(state)!=='priest-shadow'||state.opponent?.secretCount!==0||
+    state.opponent.uncertainDamageEffects!==false)return null;
+  const all=[...state.me.board,...(state.me.hand??[]),...state.opponent.board];
+  const entities=new Map(all.map(c=>[c.entityId,c]));
+  const foe=state.opponent.board.find(c=>c.CARDTYPE==='HERO');
+  const own=state.me.board.find(c=>c.CARDTYPE==='HERO');
+  if(!foe||!own||Number(foe.IMMUNE)||hpOf(body(foe,'opp'))<=0||hpOf(body(own,'me'))<=0)return null;
+  for(const c of [...state.me.board,...state.opponent.board]){
+    if(c.CARDTYPE==='HERO_POWER'&&/passive/i.test(c.text??''))return null;
+    if(['WEAPON','LOCATION'].includes(c.CARDTYPE)&&c.text)return null;
+    if(c.CARDTYPE!=='MINION'||Number(c.SILENCED)||Number(c.DORMANT))continue;
+    if([angel,attendant,bomber,'YOD_032','WW_331','SW_444'].includes(c.cardId))continue;
+    if(c.text&&!/^(?:(?:taunt|rush|charge|windfury|stealth|divine shield)[\s,.]*)+$/i.test(body(c,'me').text))return null;
+  }
+  return {entities,foe,own};
+}
+
+// A hard rule has a narrower domain than the ranking heuristic. Enumerate only
+// visible actions whose damage is accounted for, stopping when either hero dies.
+// Execute one legal step, then obtain a fresh position to prove the rest again.
+export function shadowBurnLethal(state,full){
+  const domain=shadowDomain(state);
+  if(!domain)return null;
+  const {entities,foe}=domain;
+  const cards=new Set((state.me.hand??[]).map(c=>c.entityId));
+  const steps=full.filter(a=>{
+    const c=entities.get(a.entityId);
+    if(a.type!=='POWER'||!c)return false;
+    if(cards.has(a.entityId))return supported.has(c.cardId)&&c.cardId!==spike;
+    if(a.targetId!==foe.entityId)return false;
+    return c.cardId===spike||c.CARDTYPE==='MINION'&&state.me.board.includes(c);
+  });
+  if(!steps.some(a=>supported.has(entities.get(a.entityId).cardId)))return null;
+  const start=fromState(state,full);
+  start.startedWithAngel=start.me.some(b=>active(b,angel));
+  let frontier=[{s:start,line:[]}],budget=600;
+  for(let depth=0;depth<4&&frontier.length;depth++){
+    const next=[];
+    for(const node of frontier)for(const a of steps){
+      if(--budget<0)return null;
+      const card=entities.get(a.entityId);
+      if(depth&&cards.has(card.entityId)&&Number(card.COST)<Number(card.baseCost))continue;
+      const s=advance(node.s,a,entities);
+      if(!s||hpOf(hero(s,'me'))<=0)continue;
+      const line=[...node.line,a];
+      if(hpOf(hero(s,'opp'))<=0)return {action:line[0],source:'shadow_burn_lethal',
+        proof:{actions:line.map(x=>x.id),manaLeft:s.mana,ownEffectiveHealth:hpOf(hero(s,'me'))}};
+      next.push({s,line});
+    }
+    frontier=next;
+  }
+  return null;
+}
+
+// The chosen action is losing to the visible board, but exactly one legal first action
+// removes enough of it to survive. Only the same conservative domain as the lethal rule:
+// no hidden damage and no unmodelled text. One survivor is proof; two is a real choice.
+export function shadowSurvivalOverride(state,full,chosen){
+  const domain=shadowDomain(state);
+  if(!domain)return null;
+  const {entities}=domain;
+  const start=fromState(state,full);
+  const base=outcome(start);
+  if(!chosen||!base.exposed)return null;
+  const survivors=new Map();
+  for(const a of full){
+    if(a.type==='END_TURN')continue;
+    const next=advance(start,a,entities);
+    // An unmodelled choice might also save the turn. Don't claim uniqueness.
+    if(!next)return null;
+    const v=outcome(next);
+    if(v.own<=0||(v.exposed&&v.enemy>0))continue;
+    const key=`${a.entityId}:${a.targetId??''}`;
+    if(!survivors.has(key))survivors.set(key,{action:a,value:v});
+  }
+  if(survivors.size!==1)return null;
+  const [{action,value}]=survivors.values();
+  const same=chosen&&(action===chosen||(action.id===chosen.id&&
+    action.entityId===chosen.entityId&&action.targetId===chosen.targetId));
+  if(same)return null;
+  const label=entities.get(action.entityId)?.name??action.id;
+  return {action,reason:`${label} leaves ${value.incoming} incoming damage (was ${base.incoming}) and no other first action survives`,
+    proof:{incomingBefore:base.incoming,incomingAfter:value.incoming,own:value.own}};
+}
+
+export function shadowTurnAdvice(state,p,full){
+  if(!p.crit||state.choice||deckName(state)!=='priest-shadow'||state.opponent?.secretCount>0)return null;
+  const all=[...state.me.board,...(state.me.hand??[]),...state.opponent.board];
+  const entities=new Map(all.map(c=>[c.entityId,c]));
+  if(!p.acts.some(a=>supported.has(entities.get(a.entityId)?.cardId)))return null;
+  const start=fromState(state,full);
+  if(!hero(start,'me')||!hero(start,'opp'))return null;
+  start.startedWithAngel=start.me.some(b=>active(b,angel));
+  // Stop before predicting spell triggers, replacement damage or unknown auras.
+  // Battlecries which already resolved and keyword-only bodies are safe here.
+  if(start.weapon?.text||[...start.me,...start.opp].some(b=>b.type==='MINION'&&!b.dormant&&b.text&&
+    ![angel,attendant].includes(b.cardId)&&!/^battlecry: [^.]*\.?$/i.test(b.text)&&
+    !/^(?:(?:taunt|rush|charge|divine shield|windfury|stealth|deathrattle: get a tradeable snake oil)[., ]*)+$/i.test(b.text)))return null;
+  const roots=new Map();
+  for(const id of Object.keys(p.crit)){
+    const a=p.plans[id]?actionFor(p.acts,p.plans[id][0]):p.acts.find(a=>a.id===id);
+    if(a)roots.set(a.id,a);
+  }
+  if(roots.size<2||roots.size*full.length>1000)return null;
+  const available=[...roots.values()];
+  const ranked=[];
+  for(const first of available){
+    const firstState=advance(start,first,entities);
+    if(!firstState)continue;
+    let best={...outcome(firstState),line:[first]};
+    let frontier=[{s:firstState,line:[first],score:best.score}];
+    // Three actions cover Angel -> free Spike -> burn. Keep four continuations
+    // per first action so a crowded board cannot monopolize the decision clock.
+    for(let depth=1;depth<3;depth++){
+      const children=[];
+      for(const node of frontier){
+        if(hpOf(hero(node.s,'me'))<=0||hpOf(hero(node.s,'opp'))<=0)continue;
+        for(const a of full){
+          const s=advance(node.s,a,entities);
+          if(!s)continue;
+          const v=outcome(s),line=[...node.line,a];
+          if(v.score>best.score)best={...v,line};
+          children.push({s,line,score:v.score});
+        }
+      }
+      frontier=children.sort((a,b)=>b.score-a.score).slice(0,4);
+    }
+    ranked.push({action:first,...best});
+  }
+  const label=id=>entities.get(id)?.name??(entities.get(id)?.CARDTYPE==='HERO'?'英雄':String(id));
+  const describe=a=>label(a.entityId)+(a.targetId==null?'':' → '+label(a.targetId));
+  const lines=ranked.filter(r=>r.own>0).sort((a,b)=>b.score-a.score||a.line.length-b.line.length);
+  if(!lines.length)return null;
+  return lines.slice(0,3).map(r=>({first:r.action.id,sequence:r.line.map(describe),own:r.own,enemy:Math.max(0,r.enemy),incoming:r.incoming}));
+}
