@@ -1,10 +1,58 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {recoverSandbox,queueOffsets,safeSettledMenu,safeStalledQueue,queueMatchTimeoutMs,stableDeckRead,
+import {recoverSandbox,queueOffsets,safeSettledMenu,safeStalledQueue,queueMatchTimeoutMs,stableDeckRead,previousSessionIdle,safeDeckRescan,
   activeQueueUpdates,queueWaitingDeadline} from '../src/sandbox-recovery.mjs';
 import {mkdtemp,writeFile,appendFile,rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
+
+test('deck recovery rechecks the queue, completed game and fresh client before relaunch or substitution',async t=>{
+  const dir=await mkdtemp(join(tmpdir(),'lushi-deck-rescan-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  for(const name of ['Decks.log','BattleNet.log'])await writeFile(join(dir,name),'');
+  const source=join(dir,'Power.log'),guard={dir,offsets:[0,0]};
+  const deps={getSession:async()=>dir,getGame:async()=>({source,state:{status:'COMPLETE',gameNumber:4}}),
+    getScene:async()=>'TOURNAMENT',readMenu:async()=>({ready:true}),rejected:async()=>false};
+  const batch={currentGame:2,games:1,lastSettled:{number:4,source,offsets:guard.offsets},results:[{ordinal:1,gameNumber:4,result:'Win'}]};
+  assert.ok(await safeDeckRescan(batch,guard,deps));
+  assert.ok(await safeDeckRescan({games:0},guard,deps));
+  assert.ok(await safeDeckRescan(batch,guard,{...deps,getGame:async()=>{throw Error('No Power.log found')},getSession:async()=>dir+'-missing'})===false);
+  assert.ok(await safeDeckRescan({...batch,lastSettled:null},guard,{...deps,getGame:async()=>{throw Error('No Power.log found')}}));
+  for(const extra of [{rejected:async()=>true},{readMenu:async()=>({ready:true,reconnectAvailable:true})},
+    {getScene:async()=>'GAMEPLAY'},{getGame:async()=>({source,state:{status:'RUNNING',gameNumber:5}})}])
+    assert.equal(await safeDeckRescan(batch,guard,{...deps,...extra}),false);
+  await appendFile(join(dir,'BattleNet.log'),'QueueMatchmakingRequest');
+  assert.equal(await safeDeckRescan(batch,guard,deps),false);
+});
+
+test('an older unfinished log is stale only on a fresh, stable, unqueued deck screen',async t=>{
+  const root=await mkdtemp(join(tmpdir(),'lushi-session-'));
+  t.after(()=>rm(root,{force:true,recursive:true}));
+  const dir=join(root,'Hearthstone_2026_12_14_01_17_32');
+  const source=join(root,'Hearthstone_2026_12_13_20_06_08','Power.log');
+  const game={source,state:{status:'RUNNING'}};
+  const {mkdir}=await import('node:fs/promises');
+  await mkdir(dir);
+  let reads=0;
+  const check=(batch={},extra={},snapshot=game)=>previousSessionIdle(snapshot,batch,{
+    getSession:async()=>dir,getScene:async()=>'TOURNAMENT',delay:async()=>{},
+    readMenu:async()=>{reads++;return {ready:true}},...extra});
+  assert.equal(await check(),false);
+  for(const name of ['Decks.log','BattleNet.log'])await writeFile(join(dir,name),'login');
+  assert.equal(await check(),true);
+  assert.equal(reads,2);
+  for(const batch of [{queuePending:true},{trackedGame:{}},{pendingSettlement:{}}])assert.equal(await check(batch),false);
+  for(const extra of [{getScene:async()=>'GAMEPLAY'},{stopping:async()=>true},
+    {readMenu:async()=>({ready:true,reconnectAvailable:true})},{readMenu:async()=>({ready:false})}])
+    assert.equal(await check({},extra),false);
+  for(const other of [dir,join(root,'Hearthstone_2026_12_15_00_00_00'),join(root,'unknown')])
+    assert.equal(await check({},{},{...game,source:join(other,'Power.log')}),false);
+  for(const [name,text] of [['Decks.log','Finding Game With Deck:'],['BattleNet.log','QueueMatchmakingRequest']]){
+    assert.equal(await check({},{delay:()=>appendFile(join(dir,name),text)}),false);
+    await writeFile(join(dir,name),'login');
+  }
+  assert.equal(await check({},{delay:()=>writeFile(join(dir,'Power.log'),'new game')}),false);
+});
 
 function run(screens,options={}){
   const actions=[];

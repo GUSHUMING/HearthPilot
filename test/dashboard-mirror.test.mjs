@@ -14,7 +14,7 @@ test('both launchers share one history, command reservation and controller',asyn
   await mkdir(exchange);
   await writeFile(tokenFile,'2'.repeat(64));
   const state={isolated:true,ready:true,running:false,readinessVersion:1,readinessCode:'ready',
-    strategyVersion:2,decisionDriverVersion:2,timedBatches:true,selfplayNetworks:networkModels,
+    strategyVersion:2,decisionDriverVersion:2,timedBatches:true,timedVMRecovery:true,selfplayNetworks:networkModels,
     decks:[{id:'123',profile:'priest-shadow',available:true}]};
   const calls=[];
   const guest=async(path,data)=>{
@@ -43,6 +43,7 @@ test('both launchers share one history, command reservation and controller',asyn
   const initial=await overview(0),mirrored=await overview(1);
   assert.equal(mirrored.consoleMirrorVersion,1);
   assert.deepEqual(mirrored.guest,initial.guest);
+  assert.equal(mirrored.guest.timedVMRecovery,true);
   assert.deepEqual(mirrored.stats,initial.stats);
   assert.deepEqual(mirrored.guides,initial.guides);
   const post=(id,path,data={},origin=origins[id],token=initial.token)=>fetch(origins[id]+'/api/'+path,{
@@ -63,6 +64,8 @@ test('both launchers share one history, command reservation and controller',asyn
   const results=await Promise.all([0,1].map(id=>post(id,'start',{count:1,deck:'123',driver:'auto'})));
   assert.deepEqual(results.map(res=>res.status).sort(),[200,409]);
   assert.equal((await overview(1)).guest.running,true);
+  state.rebooting=true;
+  assert.equal((await overview(1)).guest.rebooting,true);
   assert.equal((await post(0,'stop')).status,200);
   assert.equal((await overview(1)).guest.running,false);
   assert.deepEqual(calls.map(call=>call.path),['/launch-game','/start','/stop']);

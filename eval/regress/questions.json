@@ -1489,6 +1489,54 @@
    ],
    "note": "Own turn 5: Glacial Shard 2/1 trades into the 2/2 Taunt Ossodon; Brute 3/5 or Mawman 4/4 also kill it and live. Not the 7/7 Ruinous Velocidrake, which is kept for Sawbones / Remnant of Rage. zoo 0.2.0 sent the Velocidrake (0.797).",
    "unsupported": null
+  },
+  {
+   "id": "fx:ranked1214-g1-glare",
+   "kind": "position",
+   "deck": "priest-shadow",
+   "source": {
+    "file": "test/fixtures/shadow-ranked1214.json",
+    "id": "glare",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "c3e98"
+   ],
+   "ok": [],
+   "forbidden": [
+    "c3e96"
+   ],
+   "rulings": [
+    "R-219"
+   ],
+   "note": "At 10 health facing 10 attack and an Attendant, Glare heals and removes a threat. Wrath and Glare tied for E421.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:ranked1214-g2-deacon",
+   "kind": "position",
+   "deck": "priest-shadow",
+   "source": {
+    "file": "test/fixtures/shadow-ranked1214.json",
+    "id": "deacon",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "o4"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o1"
+   ],
+   "rulings": [
+    "R-219"
+   ],
+   "note": "With 4 mana and 30 health, use Acupuncture before Dark Deacon to activate its Battlecry.",
+   "unsupported": null
   }
  ]
 }

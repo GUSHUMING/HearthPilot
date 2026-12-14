@@ -8,7 +8,7 @@ import {queueStopReason,normalBatchEnd} from '../src/batch-limit.mjs';
 import {renameWithRetry} from '../src/rename-retry.mjs';
 import {acquireRunnerLock} from '../src/runner-lock.mjs';
 import {recoverableBatchStops} from '../vm/batch-supervisor.mjs';
-import {batchNetwork,claimNetworkRequest,decisionDriver,networkModels,candidateModels,verifyNetwork,networkPath,
+import {batchNetwork,claimNetworkRequest,decisionDriver,networkModels,candidateModels,automaticModels,verifyNetwork,networkPath,
  randomTrialModels,trialForBatch,trialDecks,chooseTrialDeck,trialScore} from '../vm/batch-driver.mjs';
 const limitArg=process.argv.find(a=>a.startsWith('--games='));
 let gameLimit=limitArg?Number(limitArg.slice('--games='.length)):null;
@@ -84,6 +84,8 @@ if(checkpoint){
  Object.assign(state,checkpoint,{pid:process.pid,automaticRecoveries:(checkpoint.automaticRecoveries??0)+1});
  delete state.stopReason;
  delete state.error;
+ delete state.disconnectRestartFailed;
+ if(process.argv.includes('--after-vm-reboot'))state.vmReboots=1;
 }
 if(deadline!==null)state.deadline=new Date(deadline).toISOString();
 if(deckSelection)state.deckSelection=deckSelection;
@@ -251,7 +253,7 @@ async function sandboxMatch(mayHaveMatched,reconnectGame=false,reason){
  await note(`game ${state.currentGame}: trying sandbox recovery (${state.retries}) ${state.recoveryReason}`);
  const settledMenu=supervised&&deckSelection&&!mayHaveMatched&&!state.queuePending&&state.lastSettled?
   {dismiss:()=>guardedMenuAction(false),restart:()=>guardedMenuAction(true)}:undefined;
- let counted=false;
+ let counted=false,restarted=false;
  const onReason=async value=>{
   if(value==='client_disconnected'&&!counted){
    counted=true;state.clientDisconnects=(state.clientDisconnects??0)+1;
@@ -259,7 +261,14 @@ async function sandboxMatch(mayHaveMatched,reconnectGame=false,reason){
   if(state.recoveryReason!==value){state.recoveryReason=value;await save()}
  };
  if(reason==='client_disconnected')await onReason(reason);
- return sandboxRecovery.recoverSandboxClient({mayHaveMatched,reconnectGame,stopping,settledMenu,onReason});
+ const result=await sandboxRecovery.recoverSandboxClient({mayHaveMatched,reconnectGame,stopping,settledMenu,onReason,
+  onRestart:async()=>{
+   restarted=true;
+   state.clientRestarts=(state.clientRestarts??0)+1;
+   await note('正在重启炉石，保留原批次和截止时间。');
+  }});
+ state.disconnectRestartFailed=counted&&restarted&&result==='failed';
+ return result;
 }
 
 function clearQueue(){
@@ -290,7 +299,7 @@ async function restartStalledQueue(ordinal){
  return 'restarted';
 }
 
-async function confirmDeck(deck,queued){
+async function confirmDeck(deck,queued,rescan=false){
  const tap=async(x,y)=>{const g=await win.geometry();await win.focus();return win.click(x*g.width/900,y*g.height/506)};
  if(!sandboxDesktop){
   await selectDeck(deck,{read:win.deckGrid,stopping:queueStopped,click:tap});
@@ -300,21 +309,55 @@ async function confirmDeck(deck,queued){
  const stable=accept=>sandboxRecovery.stableDeckRead(win.deckGrid,accept,queueStopped);
  for(let attempt=0;attempt<2;attempt++){
   try{
-   await selectDeck(deck,{read:()=>stable(()=>true),stopping:queueStopped,click:tap});
+   await selectDeck(deck,{read:()=>stable(()=>true),stopping:queueStopped,click:tap,rescan});
    await stable(menu=>matchesDeck(menu,deck.binding));
    return;
   }catch(error){
-   if(error.code==='DECK_TILE_STUCK'&&supervised&&!queued&&!attempt&&!state.queuePending&&!await queueStopped()){
-    if(!await guardedMenuAction(true,error.stillStuck))throw error;
-    if(await sandboxMatch(false)!=='ready')throw Error('重新启动后未回到套牌页。');
-    state.phase='queueing';await save();
-    continue;
-   }
    if(error.message!=='请回到已绑定的狂野天梯套牌选择页。'||await queueStopped())throw error;
    if(attempt||queued||state.queuePending)throw Error('开始匹配前未能确认所选套牌。');
    if(await sandboxMatch(false)!=='ready')throw error;
    state.phase='queueing';await save();
   }
+ }
+}
+
+async function confirmOrRecoverDeck(deck,queued){
+ if(!managedWindow||queued||state.queuePending){await confirmDeck(deck,queued);return deck}
+ const dir=await sessionDir();
+ const guard=dir?{dir,offsets:await sandboxRecovery.queueOffsets(dir).catch(()=>null)}:null;
+ try{await confirmDeck(deck,false);return deck}
+ catch(error){
+  const {recoverDeckSelection}=await import('../src/select-game-deck.mjs');
+  const safe=async()=>!await queueStopped()&&await sandboxRecovery.safeDeckRescan(state,guard);
+  return recoverDeckSelection(deck,error,{state,safe,save,note,
+   scan:async target=>{
+    if(!(await catalog()).some(d=>d.id===target.id&&d.binding&&d.code===target.code))
+     throw Error('开始匹配前未能确认所选套牌。');
+    await confirmDeck(target,false,true);
+    if(!await safe())throw Error('开始匹配前未能确认所选套牌。');
+   },
+   restart:async()=>{
+    state.phase='reconnecting';state.recoveryReason='deck_rescan';
+    await save();
+    await note('重新扫描仍无法核验套牌，已确认没有匹配，重启炉石后再核验。');
+    win.stop();
+    const next=await restartClient({executable:'C:/Program Files (x86)/Battle.net/Battle.net.exe',
+     stopping:queueStopped,limitMs:60000,canClose:safe});
+    if(!next||await sandboxRecovery.recoverSandboxClient({stopping:queueStopped,afterClientRestart:true})!=='ready'||
+       await sessionDir()!==next)return false;
+    state.clientRestarts=(state.clientRestarts??0)+1;
+    state.phase='queueing';delete state.recoveryReason;await save();
+    await fitDeckWindow(true);
+    return true;
+   },
+   alternatives:async()=>{
+    const pool=(await catalog()).filter(d=>d.binding&&d.id!==deck.id&&!state.skippedDecks?.includes(d.id));
+    const ordered=[];
+    while(pool.length){
+     const next=chooseDeck(pool,'random');ordered.push(next);pool.splice(pool.indexOf(next),1);
+    }
+    return ordered;
+   }});
  }
 }
 // F-893: loop exit 3 is a Battle.net drop. Wait for the VPN, restart the client, then either play on in
@@ -364,7 +407,7 @@ try {
     process.env.JEV_OFFLINE='1';
     await save();
    }
-   const registry=trial?randomTrialModels:driver==='candidate'?candidateModels:networkModels;
+   const registry=trial?randomTrialModels:driver==='candidate'?candidateModels:driver==='auto'?automaticModels:networkModels;
    if(driver!=='auto'&&!Object.hasOwn(registry,state.deck))throw Error('所选套牌没有对应的策略网络。');
    for(const [profile,model] of Object.entries(registry)){
     if(state.deck!=='random'&&state.deck!==profile)continue;
@@ -372,11 +415,11 @@ try {
     try{
      const net=loadNet(file);
      const sha256=createHash('sha256').update(await readFile(file)).digest('hex');
-     const list=trial||driver==='candidate'?JSON.parse(await readFile(join('decks',profile,'list.json'),'utf8')):null;
+     const list=networkModels[profile]===model?null:JSON.parse(await readFile(join('decks',profile,'list.json'),'utf8'));
      verifyNetwork(profile,model,net,sha256,list);
      networks[profile]={model,file,sha256};
     }catch(e){
-     if(trial||driver!=='auto')throw Error('无法加载 '+model+'：'+e.message);
+     if(trial||driver!=='auto'||process.env.JEV_OFFLINE==='1')throw Error('无法加载 '+model+'：'+e.message);
      await note('无法加载 '+model+'，该套牌将交给 DeepSeek。');
     }
    }
@@ -401,7 +444,7 @@ try {
    state.stopReason='unverified_recovery_game';
  const stalledGame=stalled||checkpoint?.stopReason==='game_unresponsive';
  const activeSession=resuming&&initial.status==='RUNNING'?await sessionDir().catch(()=>null):null;
- if(!settlingOnly&&resuming&&initial.status==='RUNNING'&&(stalledGame||!activeSession||
+ if(!settlingOnly&&resuming&&initial.status==='RUNNING'&&(checkpoint?.disconnectRestartFailed||stalledGame||!activeSession||
    resolve(dirname(initialSnapshot.source))!==resolve(activeSession)||!await clientRunning())){
   const recovered=await sandboxMatch(true,stalledGame||!await clientRunning());
   if(recovered==='playing'){
@@ -416,13 +459,19 @@ try {
   }
  }
  if(resumeGame&&(initial?.gameNumber!==resumeGame||initial.status!=='RUNNING'))throw Error('指定对局已经结束或发生变化。');
+ const previousSessionIdle=game=>managedWindow&&sandboxRecovery.previousSessionIdle(game,state,{stopping:queueStopped});
+ if(initial?.status==='RUNNING'&&!resumeGame&&!resuming&&!pendingQueue&&!confirmedIdle&&!state.stopReason&&
+    await previousSessionIdle(initialSnapshot)){
+  confirmedIdle=true;
+  await note('旧客户端日志仍显示对局中。已确认本次启动尚未匹配、套牌页就绪，保留旧日志并继续。');
+ }
  if(initial?.status==='RUNNING'&&!resumeGame&&!resuming&&!pendingQueue&&!confirmedIdle&&!state.stopReason){
   if(!checkpoint)throw Error('An existing game is running; refusing to queue over it');
   state.stopReason='unverified_recovery_game';
  }
  // A stalled between-game runner must pass the same queue-log and menu
  // guards as an ordinary postgame recovery, even after a supervisor restart.
- if(stalled&&!tracked&&!pendingQueue&&!state.lastSettled&&!state.stopReason&&!await queueStopped()){
+ if(stalled&&!confirmedIdle&&!tracked&&!pendingQueue&&!state.lastSettled&&!state.stopReason&&!await queueStopped()){
   const current=await inspect().catch(error=>{if(error.message!=='No Power.log found')throw error});
   if(current?.state.status==='RUNNING')state.stopReason='unverified_recovery_game';
   else if(!await restartClient({executable:'C:/Program Files (x86)/Battle.net/Battle.net.exe',stopping:queueStopped,limitMs:60000}))
@@ -498,7 +547,7 @@ try {
       if(!dir||dir!==state.queueSession||!await sandboxRecovery.noQueueSince(dir,state.queueOffsets).catch(()=>false))break;
      }
      if(!gameDeck){
-      const pool=await catalog();
+      const pool=(await catalog()).filter(d=>!state.skippedDecks?.includes(d.id));
       gameDeck=state.plannedDeck?.ordinal===ordinal?chooseDeck(pool,state.plannedDeck.id):
        state.randomTrial?.balanced?chooseTrialDeck(pool,state.results):chooseDeck(pool,deckSelection);
       state.plannedDeck={ordinal,id:gameDeck.id};
@@ -511,7 +560,7 @@ try {
        await note('工作区检查未通过，未点击开战。'+error.message);break;
       }
      }
-     await confirmDeck(gameDeck,queuedOnce);
+     gameDeck=await confirmOrRecoverDeck(gameDeck,queuedOnce);
      process.env.JEV_DECK=gameDeck.profile;
      state.currentDeck={id:gameDeck.id,name:gameDeck.name,profile:gameDeck.profile};
      useNetwork(gameDeck.profile);
@@ -522,8 +571,9 @@ try {
    }else if(ordinal>1||attempt>1||process.argv.includes('--dismiss-results')){await click(1267,866);await wait(2000);for(let k=0;k<4;k++){await click(1280,1300);await wait(3000)}}
    if(trackQueue){
     const baseline=await inspect().catch(error=>{if(error.message!=='No Power.log found')throw error});
-    const session=baseline?.state.status==='RUNNING'?await sessionDir():null;
-    if(session&&resolve(dirname(baseline.source))===resolve(session)){state.stopReason='unverified_recovery_game';break}
+    if(baseline?.state.status==='RUNNING'&&!await previousSessionIdle(baseline)){
+     state.stopReason='unverified_recovery_game';break;
+    }
     if(deckSelection){
      const dir=await sessionDir();
      if(queuedOnce&&!state.queueRejected&&(!dir||dir!==state.queueSession||
@@ -613,9 +663,12 @@ try {
   let lost=false;
   const sandboxDisconnected=async()=>sandboxDesktop&&(run.code===3||(run.code!==0&&!await clientRunning()));
   if(await sandboxDisconnected()){
-   while((state.disconnects??0)<3){
-    state.disconnects=(state.disconnects??0)+1;
+   while(sandboxRecovery.reserveReconnect(state,ordinal)){
     const recovered=await sandboxMatch(true,true,'client_disconnected');
+    if(supervised&&state.disconnectRestartFailed){
+     // Keep the original game receipt until the next process checks for a rejoin.
+     state.stopReason=await queueStopped()||'client_restart_failed';break;
+    }
     if(recovered!=='playing'){lost=true;break}
     state.phase='playing';await save();
     const again=logPath.replace(/\.log$/,'-rejoin.log');
@@ -623,6 +676,7 @@ try {
     await appendFile(logPath,await readFile(again));
     if(!await sandboxDisconnected())break;
    }
+   if(state.stopReason)break;
    if(await sandboxDisconnected())lost=true;
   }
   if(run.code===3&&!localDesktop){
@@ -713,7 +767,7 @@ try {
    continue;
   }
   if(recoveredMulligan){state.stopReason='mulligan_execution_misfire';break}
-  if(lost){if(state.disconnects>=3){state.stopReason='repeated_disconnects';break}}
+  if(lost){if(state.gameReconnects>=3){state.stopReason='repeated_disconnects';break}}
   else if(run.code!==0||run.timedOut||post.status!=='COMPLETE'||result==='Unknown'){state.stopReason='game_incomplete_or_runner_error';break}
  }
 }catch(e){

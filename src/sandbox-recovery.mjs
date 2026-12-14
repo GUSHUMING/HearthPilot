@@ -1,5 +1,5 @@
 import {access,unlink,open,stat} from 'node:fs/promises';
-import {join,resolve} from 'node:path';
+import {basename,dirname,join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {setTimeout as wait} from 'node:timers/promises';
 import * as win from './win.mjs';
@@ -8,6 +8,18 @@ import {snapshot} from './power.mjs';
 import {acquireRunnerLock} from './runner-lock.mjs';
 
 export const matchRetries=2;
+
+// Count retries per match. Keep the cumulative counter for diagnostics only.
+export function reserveReconnect(state,ordinal){
+  if(state.reconnectOrdinal!==ordinal){
+    state.reconnectOrdinal=ordinal;
+    state.gameReconnects=0;
+  }
+  if(state.gameReconnects>=3)return false;
+  state.gameReconnects++;
+  state.disconnects=(state.disconnects??0)+1;
+  return true;
+}
 
 // Capture offsets only after a confirmed match. A missing/rotated log, a
 // different Power session or any new queue request invalidates idle recovery.
@@ -34,6 +46,27 @@ export async function noQueueSince(dir,offsets){
     if(tail===null||/Finding Game With Deck:|QueueMatchmakingRequest/.test(tail))return false;
   }
   return true;
+}
+
+// Before its first match a fresh client may have no Power.log. latestLog()
+// then returns a previous process's unfinished game. Never use this exception
+// for an owned game, a settlement or a queue whose outcome is unknown.
+export async function previousSessionIdle(game,batch,{getSession=sessionDir,getScene=sceneMode,
+  readMenu=win.rankedMenu,stopping=async()=>false,delay=wait}={}){
+  if(game?.state?.status!=='RUNNING'||!game.source||batch.trackedGame||batch.pendingSettlement||batch.queuePending)return false;
+  try{
+    const current=await getSession(),previous=dirname(resolve(game.source));
+    const session=/^Hearthstone_\d{4}(?:_\d{2}){5}$/;
+    if(!current||!session.test(basename(previous))||!session.test(basename(current))||
+      basename(game.source)!=='Power.log'||dirname(previous)!==dirname(resolve(current))||
+      basename(previous)>=basename(current))return false;
+    const idle=async()=>current===await getSession()&&await getScene()==='TOURNAMENT'&&
+      await noQueueSince(current,[0,0])&&
+      await stat(join(current,'Power.log')).then(()=>false,e=>e.code==='ENOENT');
+    if(!await idle())return false;
+    await stableDeckRead(readMenu,()=>true,stopping,delay);
+    return !await stopping()&&await idle();
+  }catch{return false}
 }
 export async function activeQueueUpdates(dir,offset){
   const tail=await queueLogTail(dir,'BattleNet.log',offset);
@@ -87,6 +120,29 @@ export async function safeSettledMenu(batch,{getGame=snapshot,getSession=session
   }catch{return false}
 }
 
+export async function safeDeckRescan(batch,guard,{getSession=sessionDir,getScene=sceneMode,getGame=snapshot,
+  readMenu=win.rankedMenu,rejected=matchRejected}={}){
+  if(batch.queuePending||batch.trackedGame||batch.pendingSettlement||!guard)return false;
+  try{
+    const dir=await getSession();
+    if(!dir||await getScene()!=='TOURNAMENT'||await rejected())return false;
+    const menu=await readMenu();
+    if(!menu.ready||menu.reconnectAvailable)return false;
+    if(batch.lastSettled&&resolve(dir,'Power.log')===resolve(batch.lastSettled.source))
+      return safeSettledMenu(batch,{getSession,getScene,getGame});
+    const game=await getGame().catch(e=>{if(e.message!=='No Power.log found')throw e});
+    const current=game?.source&&resolve(game.source)===resolve(dir,'Power.log');
+    if(current){
+      if(game.state.status!=='COMPLETE'||guard.dir!==dir||batch.games>0)return false;
+      if(!await noQueueSince(dir,guard.offsets))return false;
+    }else{
+      // After relaunch the previous Power log can still be the newest file.
+      if(!await noQueueSince(dir,[0,0])||!await stat(join(dir,'Power.log')).then(()=>false,e=>e.code==='ENOENT'))return false;
+    }
+    return dir===await getSession()&&await getScene()==='TOURNAMENT';
+  }catch{return false}
+}
+
 // A post-game animation can briefly expose Play before the overlay appears.
 // Use two matching reads and never fall back to the unconfirmed first frame.
 export async function stableDeckRead(read,accept,stopping,delay=wait){
@@ -113,11 +169,11 @@ export async function recoverSandbox({observe,reconnect,relaunch,enter,wait,stop
     if(await stopping())return 'stopped';
     const state=await observe();
     if(state.scene!==lastScene){enterAttempts=0;lastScene=state.scene}
-    if(state.playing&&!reconnectGame)return mayHaveMatched?'playing':'blocked';
+    if(state.playing&&!state.disconnected&&!reconnectGame)return mayHaveMatched?'playing':'blocked';
     const manualRestart=restartIdle&&!relaunched;
     if(manualRestart&&!state.missing&&(state.scene==='GAMEPLAY'||!(state.disconnected||
       ['LOGIN','HUB','JOURNAL'].includes(state.scene)||state.scene==='TOURNAMENT'&&(state.ready||state.matchRejected))))return 'blocked';
-    if(!manualRestart&&state.ready&&!state.matchRejected)return 'ready';
+    if(!manualRestart&&state.ready&&!state.disconnected&&!state.matchRejected)return 'ready';
     // Never touch an ambiguous queue or an unreadable client. Only the
     // supervised, just-settled path supplies these guarded actions.
     const postGame=settledMenu&&!mayHaveMatched&&!reconnectGame&&!relaunched&&
@@ -165,7 +221,7 @@ export async function recoverSandbox({observe,reconnect,relaunch,enter,wait,stop
 }
 
 export function recoverSandboxClient({stopping,mayHaveMatched=false,reconnectGame=false,restartIdle=false,
-  afterClientRestart=false,settledMenu,onReason}){
+  afterClientRestart=false,settledMenu,onReason,onRestart}){
   return recoverSandbox({
     mayHaveMatched,reconnectGame,restartIdle,afterClientRestart,stopping,wait,settledMenu,
     observe:async()=>{
@@ -187,6 +243,7 @@ export function recoverSandboxClient({stopping,mayHaveMatched=false,reconnectGam
       }
       if(state.matchRejected&&(scene!=='TOURNAMENT'||!await matchRejected()))return false;
       win.stop();
+      await onRestart?.();
       return restartClient({executable:'C:/Program Files (x86)/Battle.net/Battle.net.exe',stopping,limitMs:60000});
     },
     enter:async scene=>{

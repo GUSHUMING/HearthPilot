@@ -7,7 +7,7 @@ function icon(name){
 }
 document.querySelectorAll('[data-icon]').forEach(el=>el.append(icon(el.dataset.icon)));
 const labels={Win:'胜利',Loss:'失败',Tie:'平局'};
-const deckLabels={'priest-shadow':'暗牧','warrior-control':'40 张防战','warrior-pirate':'海盗战','warrior-pirate-rage':'海盗战 2'};
+const deckLabels={'warlock-discard':'弃牌术','priest-shadow':'暗牧','warrior-control':'40 张防战','warrior-pirate':'海盗战','warrior-pirate-rage':'海盗战 2'};
 const classes={WARRIOR:'战士',ROGUE:'潜行者',MAGE:'法师',PRIEST:'牧师',DRUID:'德鲁伊',PALADIN:'圣骑士',SHAMAN:'萨满祭司',HUNTER:'猎人',WARLOCK:'术士',DEATHKNIGHT:'死亡骑士',DEMONHUNTER:'恶魔猎手'};
 const className=c=>classes[c]||'未知职业';
 const date=iso=>new Intl.DateTimeFormat('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(iso));
@@ -159,7 +159,7 @@ function renderDriver(g){
     select.value=auto.disabled?'language':'auto';
   select.disabled=!!busy||!connected||g.running;
   const driver=g.running?g.batch?.driver??g.batchDriver:select.value;
-  const network=g.running?g.batch?.decisionModel:driver==='candidate'?trial:driver!=='language'&&model;
+  const network=g.running?g.batch?.decisionModel:driver==='candidate'||driver==='auto'&&profile==='warlock-discard'?trial:driver!=='language'&&model;
   const label=network?'策略网络 · '+network:driver==='auto'&&(!profile||g.running)?'自动匹配策略网络':
     driver==='selfplay'?'指定套牌网络':fallback?.name?'语言模型 · '+fallback.name:state.guestLocal?'主电脑上的语言模型':'请在启动器中选择模型';
   message('active-model',g.isolated?label:'');
@@ -170,10 +170,12 @@ const batchStages={starting:'准备对战',queueing:'准备匹配',matching:'匹
 const recoveryStages=new Map([
   ['menu_unready','正在确认套牌选择页'],['match_rejected','战网拒绝匹配，正在恢复'],
   ['client_disconnected','炉石已断线，正在重连'],['game_unresponsive','对局无响应，正在恢复'],
+  ['deck_rescan','正在重启炉石并重新核验套牌'],
   ['input_blocked','输入受阻，正在核对当前局面'],
   ['queue_pending','正在核实匹配结果']
 ]);
 function recoveryStage(g){
+  if(g.rebooting)return '炉石重启后仍断线，准备重启虚拟机，保留原截止时间'
   return recoveryStages.get(g.batch?.recoveryReason)??(g.batch?'正在恢复对战':'正在准备对战');
 }
 function duration(ms){
@@ -205,7 +207,8 @@ function renderProgress(g,stopping){
   const detail=ended?[batch?.finishedAt?date(batch.finishedAt):'',batch?summary.replace(/^上一批已结算 [^：]+：/,'').replace(/。$/,''):summary,driverLabel]:
     [driverLabel,deadline&&!stopping?'剩余 '+duration(deadline-Date.now()):''];
   for(const [key,label,unit] of [['interruptedGames','已结算中执行中断','局'],['pendingGames','待核实','局'],
-    ['menuWaits','局间等待','次'],['inputBlocks','输入受阻','次'],['inputGames','输入受阻','局'],['clientDisconnects','客户端断线','次']]){
+    ['menuWaits','局间等待','次'],['inputBlocks','输入受阻','次'],['inputGames','输入受阻','局'],['clientDisconnects','客户端断线','次'],
+    ['clientRestarts','炉石重启','次'],['vmReboots','虚拟机重启','次']]){
     if(Number.isSafeInteger(batch?.[key])&&batch[key]>0)detail.push(label+' '+batch[key]+' '+unit);
   }
   if(Number.isSafeInteger(batch?.autoTotal)&&batch.autoTotal>0&&Number.isSafeInteger(batch.autoCompleted)){
@@ -213,7 +216,10 @@ function renderProgress(g,stopping){
     detail.push('完整自动执行率 '+batch.autoCompleted+'/'+batch.autoTotal+'（'+
       (100*batch.autoCompleted/batch.autoTotal).toFixed(2)+'%，'+verdict+'）');
   }
+  if(active&&deadline&&!stopping&&g.timedVMRecovery&&!batch?.vmReboots&&!g.rebooting)
+    detail.push('断线保护已开，必要时重启虚拟机一次');
   if(batch?.retries)detail.push('游戏恢复已重试 '+batch.retries+' 次');
+  if(batch?.skippedDeckCount)detail.push('本批已跳过 '+batch.skippedDeckCount+' 副未能核验的套牌');
   if(batch?.automaticRecoveries)detail.push('控制器重启 '+batch.automaticRecoveries+' 次');
   message('batch-detail',detail.filter(Boolean).join(' · '));
 }

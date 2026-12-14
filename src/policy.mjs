@@ -446,7 +446,7 @@ export function coinOnlyTaps(state){
  const hand=(state?.me?.hand??[]).filter(c=>!isCoin(c));
  if(hand.some(c=>(c.COST??c.baseCost??0)===mana+1))return false;
  const hp=(state?.me?.board??[]).find(c=>c.CARDTYPE==='HERO_POWER');
- return !!hp&&!(hp.EXHAUSTED===1||hp.EXHAUSTED==='1')&&(hp.COST??hp.baseCost??2)===mana+1;
+ return !!hp&&hp.cardId!=='EX1_625t'&&!(hp.EXHAUSTED===1||hp.EXHAUSTED==='1')&&(hp.COST??hp.baseCost??2)===mana+1;
 }
 // User ruling, game 46: turn-one Coin -> a lone 0/2 Egg is not productive tempo.
 export function passiveEggCoin(state){
@@ -1332,7 +1332,8 @@ export function constrainActions(state,actions,{trace,admission=combinationAdmis
   const kept=out.filter(a=>a.type!=='END_TURN');
   if(kept.length)took('freeTradesEnd',kept);
   const hp=heroPowerOf(state);
-  if(hp&&Number(state.me?.mana??0)-costOf(hp)<1)prefer('freeTradesTap',out.filter(a=>a.entityId!==hp.entityId));
+  // Mind Spike can itself remove a threat or finish the game.
+  if(hp&&hp.cardId!=='EX1_625t'&&Number(state.me?.mana??0)-costOf(hp)<1)prefer('freeTradesTap',out.filter(a=>a.entityId!==hp.entityId));
  }
  if(!isDH(state))prefer('weaponBeforeTrades',weaponBeforeTrades(state,out));
  if(trace){trace.admission=admission;trace.evidence=admissionEvidence(admission,out);

@@ -138,7 +138,7 @@ try{
         & (Join-Path $PSScriptRoot 'start-isolated.ps1') -SandboxOnly -SkipLocalModel | Out-Null
     }
     $info=Wait-GuestConnection
-    if($info.battleControlsVersion -lt 12 -and -not $info.guest.running -and -not $info.review.running){
+    if($info.battleControlsVersion -lt 15 -and -not $info.guest.running -and -not $info.review.running){
         & (Join-Path $PSScriptRoot 'start-isolated.ps1') -NoBrowser -UpdateBattleControls | Out-Null
         $info=Invoke-RestMethod "http://127.0.0.1:$port/api/overview" -TimeoutSec 15
     }

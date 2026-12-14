@@ -192,3 +192,32 @@ test('a rejoined game takes the shown turn from the CREATE_GAME snapshot',()=>{
   ].join('\n')+'\n');
   assert.equal(p.result().shownTurn,6);
 });
+
+test('Flay markers in hand are not player echoes, Deacon tracks activation, damage caps stay uncertain',()=>{
+ const entities=new Map([[1,{id:1,playerId:1,tags:{CONTROLLER:'1'}}],
+  [2,{id:2,playerId:2,tags:{CONTROLLER:'2'}}]]);
+ const add=(id,cardId,tags)=>entities.set(id,{id,cardId,tags:{ZONE:'PLAY',CONTROLLER:'1',CARDTYPE:'ENCHANTMENT',...tags}});
+ add(3,'priest',{CARDTYPE:'HERO',HEALTH:'30'});
+ add(4,'foe',{CARDTYPE:'HERO',HEALTH:'40',CONTROLLER:'2'});
+ add(5,'BE_012',{CARDTYPE:'MINION',ZONE:'HAND'});
+ add(6,'BE_221e1',{ATTACHED:'5'});
+ add(7,'REV_018e',{ATTACHED:'4',CONTROLLER:'2'});
+ const parsed={entities,choices:new Map(),game:{tags:{TURN:'7'}}};
+ const state=()=>publicState(parsed,1,{priest:{cardClass:'PRIEST'}});
+ const before=state();
+ assert.equal(before.me.hand[0].POWERED_UP,0);
+ assert.equal(before.me.pendingShadowEchoes,undefined);
+ assert.equal(before.opponent.shadowEffectsKnown,true);
+ entities.get(5).tags.POWERED_UP='1';
+ assert.equal(state().me.hand[0].POWERED_UP,1);
+ assert.notEqual(state().decisionFingerprint,before.decisionFingerprint);
+ add(8,'BE_223e',{ATTACHED:'1'});
+ assert.deepEqual(state().me.pendingShadowEchoes,['flay']);
+ assert.equal(state().opponent.shadowEffectsKnown,true);
+ entities.get(4).tags.DAMAGE_CAP='1';
+ assert.equal(state().opponent.shadowEffectsKnown,undefined);
+ delete entities.get(4).tags.DAMAGE_CAP;
+ add(9,'BE_221e',{ATTACHED:'1'});
+ assert.deepEqual(state().me.pendingShadowEchoes,['flay','foresight']);
+ assert.equal(state().opponent.shadowEffectsKnown,undefined);
+});

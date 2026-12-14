@@ -7,6 +7,7 @@ import {isCoin} from './power.mjs';
 import {simRoot} from './net-search.mjs';
 import {buffDevelopmentActions} from './policy.mjs';
 import {eggHaunt} from './egg-guard.mjs';
+import {shadowDeaconGuard} from './ladder-tactics.mjs';
 
 const BOARD_BUFF=/give your (?:other )?minions \+\d+\/\+\d+/i;
 const DRAW_POWER=/draw a card/i;
@@ -308,20 +309,27 @@ function boardWipe(state,actions,pick,top){
 // pick is discarded unplayed. Keep Catacombs; take the network's next choice, else end the turn (2026-10-29 ranked
 // game 16, turn 7: 0 of 4 mana after Grueling Trial, it opened Catacombs at 0.614).
 const CATACOMBS=/discover another card from your deck\. make it temporary/i;
-function catacombsWithoutMana(state,actions,pick,top){
+function strandedCatacombs(state,pick){
   const card=(state.me?.hand??[]).find(c=>c.entityId===pick?.entityId);
   if(!card||!playOf(pick,card.entityId)||!CATACOMBS.test(plainText(card.text)))return null;
   const left=Number(state.me?.mana??0)-Number(card.COST??card.baseCost??0);
-  if(left>=1)return null;
-  const alt=(top??[]).map(t=>topAction(t,actions)).find(a=>a&&a.entityId!==card.entityId);
+  return left<1?{card:card.name,left}:null;
+}
+function catacombsWithoutMana(state,actions,pick,top){
+  const blocked=strandedCatacombs(state,pick);
+  if(!blocked)return null;
+  // Consecutive ranks can be separate copies of the same unplayable line.
+  const alt=(top??[]).map(t=>topAction(t,actions)).find(a=>a&&!strandedCatacombs(state,a));
   const action=alt??actions.find(a=>a?.type==='END_TURN');
-  return action&&{action,card:card.name,left};
+  return action&&{action,...blocked};
 }
 
 // Guards the network is meant to learn to do without (user, 2026-10-29): each names the regression questions of the
 // ruling it enforces. `npm run regress` reports a guard as retirable once a model answers all of them; that model is
 // then listed in RETIRED and the guard stays off while it drives (test/zakajz-live.test.mjs keeps the two in step).
 export const GUARD_QUESTIONS={
+  shadow_activate_deacon:['fx:ranked1214-g2-deacon'],
+  shadow_deacon_glare:['fx:ranked1214-g1-glare'],
   kazakus_rushed_trial:['fx:ranked1029-g14-kazakus-rushed-trial'],
   catacombs_without_mana:['fx:ranked1029-g16-catacombs-no-mana'],
   temporary_discover_dead_card:['fx:ranked1029-g16-catacombs-take-llane'],
@@ -333,6 +341,8 @@ export const guardOn=(model,name)=>!(RETIRED[model]??[]).includes(name);
 // null: keep the network's pick. Otherwise {action,guard,reason}. `model` is the network that made the pick (RETIRED).
 export function guardPick(state,actions,pick,top=[],{model=null}={}){
   const on=name=>!(RETIRED[model]??[]).includes(name);
+  const deacon=shadowDeaconGuard(state,actions,pick);
+  if(deacon&&on(deacon.guard))return deacon;
   if(pick?.type==='CHOICE'&&state?.choice){
     const t=temporaryDiscover(state,actions,pick,top);
     if(t)return {action:t.action,guard:'affordable_temporary_discover',reason:`${t.card} (${t.cost}) over ${t.over}: ${t.mana} mana and the card is Temporary`};

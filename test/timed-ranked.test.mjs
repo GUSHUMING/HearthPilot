@@ -19,6 +19,8 @@ test('fractional hours use a wall-clock deadline and expiry is a normal boundary
 
 for(const [stage,expectedGames,expectedStop='time_limit_reached'] of [
   ['before-click',0],['while-playing',1],['after-seven-losses',7],['resume-active',11],
+  ['previous-session',1],['previous-session-race',0,'unverified_recovery_game'],['random-discard',1],
+  ['fixed-discard',1],['candidate-discard',1],
   ['mulligan-once',2],['mulligan-repeat',2,'mulligan_execution_misfire'],
   ['mulligan-expired',1],['mulligan-stop',1,'user_stop'],['mulligan-unsafe',1,'game_incomplete_or_runner_error'],
   ['mulligan-other-log',0,'unverified_recovery_game'],['mulligan-other-game',0,'unverified_recovery_game'],
@@ -28,7 +30,7 @@ for(const [stage,expectedGames,expectedStop='time_limit_reached'] of [
     const root=await mkdtemp(join(tmpdir(),'lushi-timer-'));
     t.after(()=>rm(root,{recursive:true,force:true}));
     for(const dir of ['runtime','src','data','vm','fixture','decks/fixture'])await mkdir(join(root,dir),{recursive:true});
-    for(const file of ['runtime/ranked-continuous.mjs','src/batch-limit.mjs','src/rename-retry.mjs','src/runner-lock.mjs','vm/batch-driver.mjs','vm/batch-supervisor.mjs'])
+    for(const file of ['runtime/ranked-continuous.mjs','src/batch-limit.mjs','src/rename-retry.mjs','src/runner-lock.mjs','src/ranked-settlement.mjs','vm/batch-driver.mjs','vm/batch-supervisor.mjs'])
       await copyFile(new URL('../'+file,import.meta.url),join(root,file));
     const files={
       'clock.mjs':"Date.now=()=>globalThis.expired?2000:1000; const real=setTimeout;globalThis.setTimeout=(fn,ms,...args)=>real(fn,ms===20000?0:ms,...args);",
@@ -39,6 +41,8 @@ for(const [stage,expectedGames,expectedStop='time_limit_reached'] of [
       'src/power.mjs':"export async function latestLog(){return {path:'runtime/Power.log'}}",
       'src/bridge.mjs':`import {existsSync} from 'node:fs';
 export async function inspect(){
+ if(process.env.CLOCK_STAGE.startsWith('previous-session')&&!existsSync('runtime/clicks'))
+  return {source:'old/Power.log',state:{status:'RUNNING',gameNumber:10}};
  const resumed=process.env.CLOCK_STAGE==='resume-active';
  const complete=!resumed||existsSync('runtime/complete');
  if(resumed&&complete)globalThis.expired=true;
@@ -79,6 +83,12 @@ else if(stage.startsWith('mulligan-')&&(!existsSync('runtime/complete')||stage==
 writeFileSync('runtime/complete','');console.log('completed fixture match');`,
       'src/sandbox-recovery.mjs':`import{appendFileSync}from'node:fs';
 export const matchRetries=2;
+let idleChecks=0;
+export async function previousSessionIdle(){
+ const allowed=++idleChecks===1||process.env.CLOCK_STAGE!=='previous-session-race';
+ appendFileSync('runtime/idle-checks',allowed?'Y':'N');
+ return allowed;
+}
 export const queueOffsets=async()=>[0,0];
 export async function stableDeckRead(read,accept){const menu=await read();if(!accept(menu))throw Error('bad deck');return menu}
 export async function safeStalledQueue(state){return state.queuePending&&state.queueSession==='runtime'}
@@ -94,6 +104,18 @@ export async function recoverSandboxClient({afterClientRestart}){
       'vm/batch-evidence.mjs':'export const publishBatchProgress=async()=>{},exportBatch=async()=>{},publishBatchSummary=async()=>{};',
       'runtime/health.mjs':"console.log('OK');"
     };
+    const discard=stage.endsWith('-discard');
+    const driver=stage==='candidate-discard'?'candidate':discard?'auto':'language';
+    const weight='warlock-discard-0.1.0+'+(driver==='candidate'?'E420':'E415');
+    if(discard){
+      files['decks/warlock-discard/strategy.md']='discard strategy';
+      for(const dir of ['decks/warlock-discard','models/selfplay'])await mkdir(join(root,dir),{recursive:true});
+      for(const file of ['decks/warlock-discard/list.json','models/selfplay/'+weight+'.json'])
+        await copyFile(new URL('../'+file,import.meta.url),join(root,file));
+      files['src/selfplay-net.mjs']='export {loadNet} from '+JSON.stringify(new URL('../src/selfplay-net.mjs',import.meta.url).href);
+      files['src/game-decks.mjs']=files['src/game-decks.mjs'].replace("profile:'fixture'","profile:'warlock-discard'");
+      files['src/loop.mjs']+="\nwriteFileSync('runtime/model',process.env.JEV_FOLLOW_NET+':'+process.env.JEV_NET_MODEL);";
+    }
     await Promise.all(Object.entries(files).map(([name,value])=>writeFile(join(root,name),value)));
     const args=['--import','./clock.mjs','runtime/ranked-continuous.mjs','--local-desktop','--no-record','--until=2000'];
     const env={...process.env,CLOCK_STAGE:stage,JEV_DECK:'fixture',LUSHI_EXCHANGE:'',LUSHI_GAME_DECK:''};
@@ -103,6 +125,9 @@ export async function recoverSandboxClient({afterClientRestart}){
         LUSHI_BATCH_DRIVER:'language',LUSHI_BATCH_STRATEGY:'seed'});
     }
     const resumed=stage==='resume-active';
+    if(discard)env.LUSHI_GAME_DECK=stage==='random-discard'?'random':'123';
+    if(stage==='fixed-discard')env.JEV_OFFLINE='1';
+    if(stage.startsWith('previous-session'))env.LUSHI_GAME_DECK='123';
     if(resumed){
       const tag='ranked-2000-01-11T04-26-13-583Z';
       const dir=join(root,'runtime',tag);
@@ -114,9 +139,9 @@ export async function recoverSandboxClient({afterClientRestart}){
       }));
       args.push('--resume-batch='+tag);
     }
-    if(resumed||stage.startsWith('mulligan-')){
+    if(resumed||discard||stage.startsWith('mulligan-')||stage.startsWith('previous-session')){
       const child=spawn(process.execPath,args,{cwd:root,timeout:20000,windowsHide:true,
-        env:{...env,LUSHI_GUEST_KIND:'vmware',LUSHI_EXCHANGE:'fixture',LUSHI_BATCH_DRIVER:'language'},
+        env:{...env,LUSHI_GUEST_KIND:'vmware',LUSHI_EXCHANGE:'fixture',LUSHI_BATCH_DRIVER:driver},
         stdio:['ignore','ignore','pipe','ipc']});
       let stderr='';
       child.stderr.on('data',data=>{stderr+=data});
@@ -131,11 +156,17 @@ export async function recoverSandboxClient({afterClientRestart}){
       assert.equal(state.results.filter(row=>row.recoveredMulligan).length,recovered);
       assert.equal(state.results.length,expectedGames);
     }
-    assert.equal(state.driver,'language');
-    assert.equal(state.games,expectedGames);
+    assert.equal(state.driver,driver);
+    if(discard){
+      assert.equal(state.results[0]?.decisionModel,weight,state.error);
+      assert.equal(await readFile(join(root,'runtime/model'),'utf8'),'1:models/selfplay/'+weight+'.json');
+    }
+    assert.equal(state.games,expectedGames,state.error);
     if(stage==='after-seven-losses')assert.equal(state.consecutiveLosses,7);
     const clicks=await readFile(join(root,'runtime','clicks'),'utf8').catch(e=>{if(e.code==='ENOENT')return '';throw e});
-    const queued=expectedStop==='unverified_recovery_game'?1:resumed?0:expectedGames;
+    if(stage.startsWith('previous-session'))
+      assert.equal(await readFile(join(root,'runtime/idle-checks'),'utf8'),expectedGames?'YY':'YN');
+    const queued=stage==='previous-session-race'?0:expectedStop==='unverified_recovery_game'?1:resumed?0:expectedGames;
     if(stage==='stalled-queue'){
       assert.equal(clicks,'QRMQ');
       assert.equal(state.queueRestartedFor,1);

@@ -165,7 +165,7 @@ const visibleTags=['COST','ATK','HEALTH','DAMAGE','ARMOR','DURABILITY','ZONE_POS
 function material(s){
   return {turn:s.turn,
     me:{playerId:s.me.playerId,mana:s.me.mana,maxMana:s.me.maxMana,current:s.me.current,hand:s.me.hand,board:s.me.board,deckCount:s.me.deckCount,fatigue:s.me.fatigue,drawHazards:s.me.drawHazards,pendingShadowEchoes:s.me.pendingShadowEchoes},
-    opponent:{mana:s.opponent.mana,board:s.opponent.board,handCount:s.opponent.handCount,secretCount:s.opponent.secretCount,uncertainDamageEffects:s.opponent.uncertainDamageEffects,initialHealth:s.opponent.initialHealth,publicPlays:s.opponent.publicPlays},
+    opponent:{mana:s.opponent.mana,board:s.opponent.board,handCount:s.opponent.handCount,secretCount:s.opponent.secretCount,uncertainDamageEffects:s.opponent.uncertainDamageEffects,shadowEffectsKnown:s.opponent.shadowEffectsKnown,initialHealth:s.opponent.initialHealth,publicPlays:s.opponent.publicPlays},
     choice:s.choice&&{id:s.choice.id,type:s.choice.type,min:s.choice.min,max:s.choice.max,entities:s.choice.entities,source:s.choice.source}};
 }
 export function publicState(parsed,playerId,cards={}){
@@ -185,6 +185,7 @@ export function publicState(parsed,playerId,cards={}){
     return m?.tags.ZONE==='PLAY'&&m.tags.SILENCED!=='1'&&Number(m.tags.CONTROLLER)===playerId&&/deathrattle:[^.]*discard it/i.test((cards[m.cardId]?.text??'').replace(/<[^>]+>/g,''));
   }).map(e=>[Number(e.tags.TAG_SCRIPT_DATA_NUM_1),{sourceEntityId:Number(e.tags.ATTACHED),enchantmentId:e.id,condition:'source_minion_death',confidence:1}]));
   function card(e){const def=cards[e.cardId]??{};return {entityId:e.id,cardId:e.cardId,name:def.name,text:def.text,baseCost:def.cost,baseAttack:def.attack,baseHealth:def.health,...Object.fromEntries(visibleTags.filter(t=>t in e.tags).map(t=>[t,/^\d+$/.test(e.tags[t])?Number(e.tags[t]):e.tags[t]])),
+    ...(e.cardId==='BE_012'&&e.tags.ZONE==='HAND'&&Number(e.tags.CONTROLLER)===playerId?{POWERED_UP:Number(e.tags.POWERED_UP??0)}:{}),
     ...(Number(e.tags.CONTROLLER)===playerId&&e.tags.ZONE==='HAND'&&temporary.has(e.id)?{temporary:temporary.get(e.id)}:{}),
     // Slime 'em! stores visible copies in SETASIDE, grouped by the clear's creator.
     // Only expose our own pool; copied tags are storage metadata, not a prediction
@@ -197,8 +198,11 @@ export function publicState(parsed,playerId,cards={}){
   // heroClass picks the deck folder (deck.mjs); it is read off the hero card on the board.
   function side(id){const es=all.filter(e=>Number(e.tags.CONTROLLER)===id),p=es.find(e=>e.playerId===id);return {playerId:id,heroClass:cards[es.find(e=>e.tags.ZONE==='PLAY'&&e.tags.CARDTYPE==='HERO')?.cardId]?.cardClass,mana:p?Number(p.tags.RESOURCES??0)+Number(p.tags.TEMP_RESOURCES??0)-Number(p.tags.RESOURCES_USED??0):null,maxMana:Number(p?.tags.RESOURCES??0),current:p?.tags.CURRENT_PLAYER==='1',playstate:p?.tags.PLAYSTATE,handCount:es.filter(e=>e.tags.ZONE==='HAND').length,deckCount:es.filter(e=>e.tags.ZONE==='DECK').length,board:es.filter(e=>e.tags.ZONE==='PLAY'&&['MINION','HERO','HERO_POWER','WEAPON','LOCATION'].includes(e.tags.CARDTYPE)).map(card).sort((a,b)=>(a.ZONE_POSITION??0)-(b.ZONE_POSITION??0)),...(id===playerId?{hand:es.filter(e=>e.tags.ZONE==='HAND').map(e=>doomed.has(e.id)?{...card(e),doomed:true,discardLink:doomed.get(e.id)}:card(e)).sort((a,b)=>a.ZONE_POSITION-b.ZONE_POSITION),fatigue:Number(p?.tags.FATIGUE??0),drawHazards:es.filter(e=>e.tags.ZONE==='DECK').map(e=>drawnSelfDamage(cards[e.cardId])||(!e.cardId&&e.generatedByContinuity?3:0)).filter(Boolean)}:{})}}
   const state={gameNumber:parsed.gameNumber,turn:Number(parsed.game?.tags.TURN??0),step:parsed.game?.tags.STEP,status:parsed.game?.tags.STATE,me:side(playerId),opponent:side(3-playerId),optionsId:parsed.options?.id};
-  const echoes=all.filter(e=>Number(e.tags.CONTROLLER)===playerId&&e.tags.ZONE==='PLAY')
-    .flatMap(e=>e.cardId==='BE_223e'?['flay']:e.cardId==='BE_221e1'?['foresight']:[]);
+  // BE_221e1 marks each eligible spell in hand, even after Flay. Only the
+  // enchantment on the player represents the pending second cast.
+  const echoes=all.filter(e=>Number(e.tags.CONTROLLER)===playerId&&e.tags.ZONE==='PLAY'&&
+    (!e.tags.ATTACHED||parsed.entities.get(Number(e.tags.ATTACHED))?.playerId===playerId))
+    .flatMap(e=>e.cardId==='BE_223e'?['flay']:e.cardId==='BE_221e'?['foresight']:[]);
   if(echoes.length)state.me.pendingShadowEchoes=echoes;
   const seconds=Number(all.find(e=>e.playerId===playerId)?.tags.TIMEOUT);
   if(parsed.turnStart&&Number.isFinite(seconds)&&seconds>0)
@@ -209,9 +213,20 @@ export function publicState(parsed,playerId,cards={}){
     // An attachment to a player/hero may replace damage, change costs or trigger
     // a second effect. Preserve only whether that uncertainty exists.
     const affected=new Set(all.filter(e=>e.playerId||e.tags.CARDTYPE==='HERO'&&e.tags.ZONE==='PLAY').map(e=>e.id));
-    state.opponent.uncertainDamageEffects=all.some(e=>e.tags.ZONE==='PLAY'&&e.tags.CARDTYPE==='ENCHANTMENT'&&affected.has(Number(e.tags.ATTACHED)))
-      ||all.some(e=>affected.has(e.id)&&Object.entries(e.tags).some(([tag,value])=>
+    const effects=all.filter(e=>e.tags.ZONE==='PLAY'&&e.tags.CARDTYPE==='ENCHANTMENT'&&affected.has(Number(e.tags.ATTACHED)));
+    const capped=all.some(e=>affected.has(e.id)&&Object.entries(e.tags).some(([tag,value])=>
         /^(?:CANT_BE_DAMAGED|CANT_DROP_BELOW_1|HEAVILY_ARMORED|DAMAGE_CAP)$/.test(tag)&&Number(value)>0));
+    state.opponent.uncertainDamageEffects=capped||effects.length>0;
+    // Keep the generic planner conservative. The shadow proof accounts for
+    // Renathal's displayed health, Attendant auras and the player's Flay.
+    if(state.me.heroClass==='PRIEST'&&!capped&&effects.length&&effects.every(e=>{
+      const target=parsed.entities.get(Number(e.tags.ATTACHED));
+      if(e.cardId==='REV_018e')return target.tags.CARDTYPE==='HERO'&&Number(target.tags.HEALTH)===40;
+      if(e.cardId==='BE_223e')return target.playerId===playerId&&Number(e.tags.CONTROLLER)===playerId;
+      const source=parsed.entities.get(Number(e.tags.CREATOR));
+      return e.cardId==='SW_446e'&&target.tags.CARDTYPE==='HERO'&&source?.cardId==='SW_446'&&
+        source.tags.ZONE==='PLAY'&&!Number(source.tags.SILENCED)&&!Number(source.tags.DORMANT);
+    }))state.opponent.shadowEffectsKnown=true;
   }
   state.opponent.initialHealth=parsed.initialHeroHealth?.get(3-playerId)??null;
   state.opponent.publicPlays=(parsed.publicPlays??[]).filter(p=>p.playerId===3-playerId&&p.engineTurn<=state.turn)

@@ -177,9 +177,9 @@ function Update-GuestService([string]$SupervisorSource) {
     }
     $sourceRoot=if($SupervisorSource){$SupervisorSource}else{$seed}
     $parts=if($SupervisorSource){
-        @('vm\batch-driver.mjs','vm\guest-service.mjs','vm\batch-supervisor.mjs','runtime\ranked-continuous.mjs','vm\batch-evidence.mjs','src\loop.mjs','src\runner-lifecycle.mjs',
+        @('vm\batch-driver.mjs','vm\guest-service.mjs','src\timed-recovery.mjs','vm\batch-supervisor.mjs','runtime\ranked-continuous.mjs','vm\batch-evidence.mjs','src\loop.mjs','src\runner-lifecycle.mjs',
           'src\sandbox-recovery.mjs','src\select-game-deck.mjs','src\game-decks.mjs','src\rename-retry.mjs','src\ranked-workarea.mjs','src\ranked-settlement.mjs','src\win.mjs','src\input-worker.ps1','src\layout.mjs','src\execute.mjs')
-    }else{@('src\model-client.mjs','vm\model-relay.mjs','vm\batch-driver.mjs','vm\guest-service.mjs','vm\batch-supervisor.mjs')}
+    }else{@('src\model-client.mjs','vm\model-relay.mjs','vm\batch-driver.mjs','vm\guest-service.mjs','src\timed-recovery.mjs','vm\batch-supervisor.mjs')}
     foreach ($part in $parts) {
         $source=Join-Path $sourceRoot $part
         $target=Join-Path 'C:\Lushi' $part
@@ -206,7 +206,18 @@ function Update-GuestService([string]$SupervisorSource) {
 }
 function Sync-Networks([string]$SourceRoot=$seed) {
     $seed=$SourceRoot
-    if (Test-Path -LiteralPath 'C:\Lushi\runtime\runner.lock') { throw '已有批次在运行，请在空闲时同步策略网络。' }
+    $lock='C:\Lushi\runtime\runner.lock'
+    if (Test-Path -LiteralPath $lock) {
+        # A guest shutdown can leave a dead PID. Reuse the runner's exclusive
+        # recovery path, which also rejects live, invalid and racing owners.
+        if (Runner-IsActive) { throw '已有批次在运行，请在空闲时同步策略网络。' }
+        Push-Location -LiteralPath 'C:\Lushi'
+        try {
+            $recoverLock="import {acquireRunnerLock} from './src/runner-lock.mjs';import {unlink} from 'node:fs/promises';const lock='runtime/runner.lock';await acquireRunnerLock(lock,{archive:lock+'.before-sync-'+process.argv[1]});await unlink(lock)"
+            & 'C:\Lushi\node.exe' '--input-type=module' '-e' $recoverLock $Request.ToString()
+            if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $lock)) { throw '无法确认对战进程已退出，已暂停更新。' }
+        } finally { Pop-Location }
+    }
     foreach ($part in @('vm\batch-driver.mjs','vm\batch-evidence.mjs','scripts\model-check.mjs','runtime\ranked-continuous.mjs','data\cards.enUS.json','src\ranked-workarea.mjs','src\ranked-settlement.mjs','src\win.mjs','src\input-worker.ps1','src\layout.mjs','src\execute.mjs')) {
         Install-LushiGuestFile -Source (Join-Path $seed $part) -Destination (Join-Path 'C:\Lushi' $part)
     }
@@ -215,13 +226,13 @@ function Sync-Networks([string]$SourceRoot=$seed) {
     }
     $destination = (New-Item -ItemType Directory -Path 'C:\Lushi\models\selfplay' -Force).FullName
     $verified=@{}
-    foreach ($profile in 'warrior-pirate','warrior-pirate-rage') {
+    foreach ($profile in 'warrior-pirate','warrior-pirate-rage','warlock-discard') {
     $pirate = (New-Item -ItemType Directory -Path "C:\Lushi\decks\$profile" -Force).FullName
     foreach ($file in 'list.json','strategy.md','mulligan.json') {
         Install-LushiGuestFile -Source (Join-Path $seed ("decks\$profile\"+$file)) -Destination (Join-Path $pirate $file)
     }
     }
-    foreach ($model in 'priest-shadow-0.2.0','warrior-control-0.2.0','priest-shadow-0.2.0+E379','warrior-control-0.2.0+E379','warrior-pirate-0.1.0+E404','warrior-pirate-rage-0.1.0+E406') {
+    foreach ($model in 'priest-shadow-0.2.0','warrior-control-0.2.0','priest-shadow-0.2.0+E421','warrior-control-0.2.0+E379','warrior-pirate-0.1.0+E404','warrior-pirate-rage-0.1.0+E406','warlock-discard-0.1.0+E415','warlock-discard-0.1.0+E420') {
         $source=Join-Path (Join-Path $seed 'models\selfplay') "$model.json"
         if ($model.Contains('+E') -and -not (Test-Path -LiteralPath $source -PathType Leaf)) { continue }
         $target=Join-Path $destination "$model.json"
@@ -236,6 +247,44 @@ function Sync-Networks([string]$SourceRoot=$seed) {
 try{
     . (Join-Path $seed 'vm\install-guest-file.ps1')
     $requestData = [IO.File]::ReadAllText($receipt) | ConvertFrom-Json
+    if ($requestData.checkPirates -eq $true) {
+        if (-not $vmware -or (Runner-IsActive)) { throw '只可在虚拟机空闲时测试切牌。' }
+        Push-Location -LiteralPath 'C:\Lushi'
+        try {
+            Install-LushiGuestFile -Source (Join-Path $seed 'vm\check-trial-decks.mjs') -Destination 'C:\Lushi\vm\check-trial-decks.mjs'
+            $raw=& 'C:\Lushi\node.exe' '--env-file-if-exists=.env.local' 'vm/check-trial-decks.mjs' '--check-pirates'
+            if($LASTEXITCODE -ne 0){throw "未通过选牌复核。$($raw | Select-Object -Last 1)"}
+            Report 'decks_checked' '已完成切换与返回检查，未匹配。' ($raw | Select-Object -Last 1 | ConvertFrom-Json)
+        } finally {Pop-Location}
+        exit 0
+    }
+    if ($requestData.checkDeckGrid -eq $true) {
+        if (-not $vmware -or (Runner-IsActive)) { throw '只可在虚拟机空闲时核对套牌。' }
+        Push-Location -LiteralPath 'C:\Lushi'
+        try {
+            $probe=@'
+import {createDeckCatalog} from './src/game-decks.mjs';
+import {maskMatch,selectedDeckMatches} from './src/select-game-deck.mjs';
+import * as selection from './src/select-game-deck.mjs';
+import {deckGrid,stop} from './src/win.mjs';
+import {join} from 'node:path';
+try{
+  const catalog=createDeckCatalog(process.env.HEARTHSTONE_LOG_ROOT??'C:/Games/Hearthstone/Logs',join(process.env.LUSHI_EXCHANGE,'ranked-deck-bindings.json'));
+  const decks=await catalog(),menu=await deckGrid();
+  const scores=decks.filter(d=>d.binding).map(({profile,binding})=>({
+    profile,selected:!!selectedDeckMatches(menu,binding),
+    title:+maskMatch(menu.title,binding.title).toFixed(3),mode:+maskMatch(menu.mode,binding.mode).toFixed(3),
+    tiles:menu.tiles?.map(tile=>+maskMatch(tile,binding.tile).toFixed(3)),
+    aligned:menu.tiles?.map(tile=>+(selection.tileMatch??maskMatch)(tile,binding.tile).toFixed(3))}));
+  console.log(JSON.stringify({ready:menu.ready,slot:menu.selectedSlot,scores}));
+}finally{stop()}
+'@
+            $raw=& 'C:\Lushi\node.exe' '--env-file-if-exists=.env.local' '--input-type=module' '-e' $probe
+            if($LASTEXITCODE -ne 0){throw '未能读取套牌页。'}
+            Report 'deck_checked' '已核对当前页套牌特征。' ($raw | Select-Object -Last 1 | ConvertFrom-Json)
+        } finally {Pop-Location}
+        exit 0
+    }
     if ($requestData.checkGuestDesktop -eq $true) {
         if (-not $vmware -or (Runner-IsActive)) { throw '请在虚拟机空闲时检查控制台。' }
         $desktop=@{
@@ -257,6 +306,11 @@ try{
             $desktop.connected=$state.guest.isolated
             $desktop.graphics3D=$state.guest.graphics3D
             $desktop.mirrorVersion=$state.consoleMirrorVersion
+            $desktop.autoLogon=((Get-ItemPropertyValue -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' -Name AutoAdminLogon -ErrorAction SilentlyContinue) -eq '1')
+            $desktop.controlsVersion=$state.battleControlsVersion
+            $desktop.discardNetwork=$state.guest.candidateNetworks.'warlock-discard'
+            $desktop.discardGuide=[bool]$state.guides.'warlock-discard'
+            $desktop.discardMenu=(Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:17844/' -TimeoutSec 5).Content.Contains('value="warlock-discard"')
             $desktop.batchTag=$state.guest.batch.tag
             $desktop.historyCount=@($state.games).Count
             $desktop.code=$state.guest.readinessCode
@@ -293,7 +347,7 @@ try{
         $desktopFiles=@('vm\guest-autostart.ps1','vm\guest-dashboard.mjs','dashboard\server.mjs','dashboard\mirror.mjs',
             'dashboard\deck-reviews.mjs','dashboard\history.mjs','dashboard\public\index.html',
             'dashboard\public\app.css','dashboard\public\app.js','dashboard\public\benedictus.png',
-            'vm\guest-service.mjs','runtime\ranked-continuous.mjs','src\input-worker.ps1')
+            'vm\guest-service.mjs','src\timed-recovery.mjs','runtime\ranked-continuous.mjs','src\input-worker.ps1')
         $sourceRoot=Join-Path $seed "desktop-$Request"
         foreach ($part in $desktopFiles) {
             if (!(Test-Path -LiteralPath (Join-Path $sourceRoot $part) -PathType Leaf)) { throw "缺少控制台文件 $part" }
@@ -364,7 +418,30 @@ try{
                 else{Read-QueueEvidence $batch}
             }catch{@{unavailable=$true}}
         }
-        Report 'batch_failure' '已读取退出记录。' @{stopReason=$batch.stopReason; error=$batch.error;
+        $sessions=$null
+        if($requestData.checkSessions -eq $true -and !(Runner-IsActive)){
+            Push-Location -LiteralPath 'C:\Lushi'
+            try {
+                $probe=@'
+import {sessionDir,sceneMode} from './src/reconnect.mjs';
+import {snapshot} from './src/power.mjs';
+import {basename,dirname,join} from 'node:path';
+import {stat} from 'node:fs/promises';
+import {stop} from './src/win.mjs';
+import * as recovery from './src/sandbox-recovery.mjs';
+try{
+  const dir=await sessionDir(),game=await snapshot().catch(()=>null);
+  const size=file=>stat(join(dir,file)).then(s=>s.size,e=>e.code==='ENOENT'?-1:null);
+  console.log(JSON.stringify({active:basename(dir),scene:await sceneMode(),log:game&&basename(dirname(game.source)),
+    status:game?.state.status,mtime:game?.mtime,power:await size('Power.log'),decks:await size('Decks.log'),
+    battle:await size('BattleNet.log'),previousIdle:await recovery.previousSessionIdle?.(game,{})}));
+}finally{stop()}
+'@
+                $raw=& 'C:\Lushi\node.exe' '--env-file-if-exists=.env.local' '--input-type=module' '-e' $probe
+                if($LASTEXITCODE -eq 0){$sessions=$raw | Select-Object -Last 1 | ConvertFrom-Json}
+            } finally {Pop-Location}
+        }
+        Report 'batch_failure' '已读取退出记录。' @{stopReason=$batch.stopReason; error=$batch.error; sessions=$sessions;
             phase=$batch.phase; games=$batch.games; wins=$batch.wins; losses=$batch.losses; runnerFailure=$failure;
             timeline=$batches; queue=$queue; gameProcesses=@($game | Where-Object { $_ }).Count; foregroundName=$foregroundName
             gameStartedAt=@($game | Where-Object { $_ } | ForEach-Object { $_.StartTime.ToString('o') })}
@@ -392,7 +469,7 @@ try{
         $report = [ordered]@{FreeGiB=[math]::Round(([IO.DriveInfo]::new('C:\')).AvailableFreeSpace/1GB,1)}
         $report.bootHash=(Get-FileHash -LiteralPath 'C:\Lushi\vm\vmware-boot.ps1').Hash
         $report.serviceHash=(Get-FileHash -LiteralPath 'C:\Lushi\vm\guest-service.mjs').Hash
-        foreach ($folder in 'runtime','decks\priest-shadow','decks\warrior-control','decks\warrior-pirate','decks\warrior-pirate-rage') {
+        foreach ($folder in 'runtime','decks\priest-shadow','decks\warrior-control','decks\warrior-pirate','decks\warrior-pirate-rage','decks\warlock-discard') {
             $dir = Join-Path 'C:\Lushi' $folder
             $probe = Join-Path $dir ("write-check-$Request.tmp")
             try {
@@ -409,7 +486,7 @@ try{
     }
     if ($requestData.repairStrategies -eq $true) {
         if (-not $vmware -or (Test-Path -LiteralPath 'C:\Lushi\runtime\runner.lock')) { throw '请在 VMware 虚拟机空闲时修复攻略文件。' }
-        foreach ($profile in 'priest-shadow','warrior-control','warrior-pirate','warrior-pirate-rage') {
+        foreach ($profile in 'priest-shadow','warrior-control','warrior-pirate','warrior-pirate-rage','warlock-discard') {
             $strategy = Join-Path "C:\Lushi\decks\$profile" 'strategy.md'
             foreach ($path in $strategy,($strategy+'.tmp')) {
                 if (Test-Path -LiteralPath $path -PathType Leaf) {

@@ -19,6 +19,7 @@ const MADE={
   CAP_102:['CAP_107t'],CAP_105:['CAP_107t',...piratePool],CAP_106:['CAP_107t'],CAP_107:['CAP_107t'],
   DRG_024:[...piratePool,'CAP_107t'],
   BE_726:['BE_013t1','BE_013t2','BE_013t3','BE_013t4','BE_013t5'],
+  BE_012:['BE_013t1','BE_013t2','BE_013t3','BE_013t4','BE_013t5'],
   BE_085:['BE_085t'],
   CAP_405:[...Array.from({length:9},(_,i)=>`CAP_405t${i+1}`),'CAP_405tb1','CAP_405tb2','CAP_405tb3','LOOT_368'],
   TIME_025:['TIME_025t'],TIME_027:['TIME_025t'],

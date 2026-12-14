@@ -4,7 +4,7 @@ import {mkdtemp,mkdir,writeFile,appendFile,rm,readFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {parseDeckCollection,mainDeck,chooseGameDeck,createDeckCatalog,matchedDeckId,latestDeckLog} from '../src/game-decks.mjs';
-import {maskMatch,selectedDeckMatches,selectGameDeck} from '../src/select-game-deck.mjs';
+import {maskMatch,selectedDeckMatches,selectGameDeck,tileMatch,recoverDeckSelection} from '../src/select-game-deck.mjs';
 const code='AAEBAZqrBALXzgO79wMOoQSRD7q2A/TxA6P3A633A92kBYWOBsSoBtXBBuTqBuH6B+T6B/yJCAAA';
 const packet=(header,rows)=>[header,...rows.flatMap(([id,name])=>['### '+name,'# Deck ID: '+id,code])]
   .map(s=>'I 12:00:00.1234567 '+s).join('\n');
@@ -29,6 +29,19 @@ test('fixed and per-game random both use bound native IDs',()=>{
   assert.deepEqual([0,1].map(i=>chooseGameDeck(decks,'random',n=>{assert.equal(n,2);return i}).id),['1','3']);
   assert.throws(()=>chooseGameDeck(decks,'2'));assert.throws(()=>chooseGameDeck([],'random'));
 });
+test('discard import matches the trained 30 cards, independent of deck name and binding',async t=>{
+  const root=await mkdtemp(join(tmpdir(),'lushi-discard-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const dir=join(root,'session');await mkdir(dir);
+  const discard='AAEBAf0GBM4H1LMCj4ID9qEGDbW5A9XRA9DhA5iSBauSBZXKBteXB4SZB6StB8ayB9a+B9m+B8+/BwAA';
+  assert.equal(mainDeck(discard).size,30);
+  const other=Buffer.from(discard,'base64');other[6]++;
+  await writeFile(join(dir,'Decks.log'),packet('Deck Contents Received:',[['61','套牌甲'],['62','弃牌术']])
+    .replace(code,discard).replace(code,other.toString('base64')));
+  const rows=await createDeckCatalog(root,join(root,'bindings.json'))();
+  assert.deepEqual(rows.map(d=>[d.id,d.profile,d.hero,d.size,d.binding]),[['61','warlock-discard','WARLOCK',30,null]]);
+  assert.throws(()=>chooseGameDeck(rows,'61'));
+});
 test('only the exact shadow priest and 40-card warrior are selectable, and only a fresh queue receipt confirms the deck',async t=>{
   const root=await mkdtemp(join(tmpdir(),'lushi-dual-deck-'));
   t.after(()=>rm(root,{recursive:true,force:true}));
@@ -47,6 +60,7 @@ test('only the exact shadow priest and 40-card warrior are selectable, and only 
     return readFile(url,encoding);
   }});
   assert.deepEqual(await legacy('warrior-pirate','ENOENT')(),await catalog());
+  assert.deepEqual(await legacy('warlock-discard','ENOENT')(),await catalog());
   await assert.rejects(legacy('priest-shadow','ENOENT')(),{code:'ENOENT'});
   await assert.rejects(legacy('warrior-pirate','EACCES')(),{code:'EACCES'});
   const pair=await catalog();assert.deepEqual(pair.map(d=>[d.id,d.profile,d.size]),[['1','priest-shadow',30],['2','warrior-control',40]]);
@@ -60,6 +74,57 @@ test('only the exact shadow priest and 40-card warrior are selectable, and only 
   assert.equal(await matchedDeckId(root,await latestDeckLog(root)),null);
 });
 const a=Buffer.alloc(20,0xf0).toString('base64'),b=Buffer.alloc(20,0x0f).toString('base64');
+test('tile alignment never weakens selected title verification',async()=>{
+  const shape=dx=>{
+    const buf=Buffer.alloc(147);
+    for(let y=1;y<13;y++)for(let x=10;x<70;x+=6){
+      const p=y*84+x+dx;buf[p>>3]|=1<<(p%8);
+    }
+    return buf.toString('base64');
+  };
+  assert.equal(tileMatch(shape(0),shape(2)),1);
+  assert.equal(selectedDeckMatches({ready:true,mode:a,title:shape(0)},{mode:a,title:shape(2)}),false);
+  const dim=Buffer.alloc(20,0x30).toString('base64');
+  const deck={id:'1',name:'pirate',binding:{mode:a,tile:a,title:a}};
+  let title=b;
+  const options={read:async()=>({ready:true,mode:a,tiles:[dim,b],title}),wait:async()=>{},
+    click:async x=>{if(x===226)title=a}};
+  await assert.rejects(selectGameDeck(deck,options),{code:'DECK_NOT_CONFIRMED'});
+  assert.equal((await selectGameDeck(deck,{...options,rescan:true})).title,a);
+  title=b;
+  await assert.rejects(selectGameDeck(deck,{...options,rescan:true,click:async()=>{}}),{code:'DECK_NOT_CONFIRMED'});
+});
+
+test('rescan, restart once and skip failed decks only in ordinary random mode',async()=>{
+  const decks=['one','two','three'].map(id=>({id,name:id,binding:{}}));
+  const miss=()=>Object.assign(Error('miss'),{code:'DECK_NOT_CONFIRMED'});
+  const run=async(changes={},overrides={})=>{
+    const state={deckSelection:'random',currentGame:2,games:1,wins:1,deadline:1000,...changes};
+    const actions=[];
+    const options={state,safe:async()=>true,scan:async d=>{actions.push(d.id);if(d.id!=='three')throw miss()},
+      save:async()=>{},note:async()=>{},restart:async()=>{actions.push('restart');return true},
+      alternatives:async()=>decks,...overrides};
+    const selected=await recoverDeckSelection(decks[0],miss(),options).catch(e=>e.code);
+    return {state,actions,selected};
+  };
+  const {state,actions,selected}=await run();
+  assert.deepEqual(actions,['one','restart','one','two','three']);
+  assert.deepEqual(state.skippedDecks,['one','two']);
+  assert.equal(selected.id,'three');
+  assert.deepEqual(state.plannedDeck,{ordinal:2,id:'three'});
+  assert.deepEqual([state.deadline,state.games,state.wins],[1000,1,1]);
+  for(const change of [{deckSelection:'one'},{randomTrial:{balanced:true}}]){
+    const r=await run(change);
+    assert.deepEqual(r.actions,['one','restart','one']);
+    assert.equal(r.selected,'DECK_NOT_CONFIRMED');
+  }
+  for(const change of [{trackedGame:{}},{queuePending:true},{pendingSettlement:{}}])
+    assert.deepEqual((await run(change)).actions,[]);
+  assert.deepEqual((await run({deckRestartFor:2})).actions,['one','two','three']);
+  assert.deepEqual((await run({},{safe:async()=>false})).actions,[]);
+  assert.deepEqual((await run({},{restart:async()=>false})).actions,['one']);
+  assert.equal((await run({},{scan:async()=>{}})).selected.id,'one');
+});
 test('menu selection searches pages and confirms the intended title in the right game mode',async()=>{
   const deck={id:'1',name:'Deck',binding:{title:a,mode:a,tile:a}};
   let page=1,chosen=false;const clicks=[];

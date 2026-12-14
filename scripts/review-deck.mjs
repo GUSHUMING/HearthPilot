@@ -30,6 +30,7 @@ async function runCodex(strategy,evidence,draft) {
     await writeFile(format,JSON.stringify(schema));
     const prompt=[
       '你是炉石传说狂野'+deckProfiles.get(evidence.profile).name+'复盘教练。依据随附的本套牌攻略和对局记录，使用简体中文。',
+      evidence.profile==='warlock-discard'?'重点复核弃牌目标、最高费并列时的随机性、弃牌收益、手牌和场上空位，以及灵魂弹幕是否有确定斩杀。':
       evidence.profile==='warrior-pirate-rage'?'重点复核战斧的灌能、受伤随从增益、二选一法术和过载后的费用。':
       evidence.profile==='warrior-pirate'?'重点复核一费海盗、空降、舰载火炮的触发顺序、冲锋伤害、武器与可见斩杀。':
       evidence.profile==='warrior-control'?'重点复核对方下一波伤害、护甲、单解与群解的时机、清场后的残留和疲劳。':'重点复核可见斩杀、低费铺场、打脸与交换、暗影直伤及增伤的顺序。',
@@ -168,7 +169,7 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href===import.met
     const selected=flags.filter(f=>f.startsWith('--deck='));
     const profile=selected[0]?.slice(7)??reviewDeck;
     if (!dir || dir.startsWith('-') || selected.length>1 || !deckProfiles.has(profile)||flags.some(f=>!['--apply','--legacy-deck=priest-shadow','--deck='+profile].includes(f))) {
-      throw Error('用法：node scripts/review-deck.mjs <批次目录> [--deck=priest-shadow|warrior-control|warrior-pirate|warrior-pirate-rage] [--apply] [--legacy-deck=priest-shadow]');
+      throw Error('用法：node scripts/review-deck.mjs <批次目录> [--deck='+[...deckProfiles.keys()].join('|')+'] [--apply] [--legacy-deck=priest-shadow]');
     }
     console.log(JSON.stringify(await reviewBatch(resolve(dir),{profile,apply:flags.includes('--apply'),legacyDeck:flags.includes('--legacy-deck=priest-shadow')})));
   } catch(e) { console.error(e.message); process.exitCode=1 }

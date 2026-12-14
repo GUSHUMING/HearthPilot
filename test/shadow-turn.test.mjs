@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {commonFirstAction,prepare,resolve} from '../src/choose.mjs';
 import {constrainActions} from '../src/policy.mjs';
 import {publicState} from '../src/power.mjs';
+import {shadowBurnLethal} from '../src/shadow-turn.mjs';
 
 const hero=(id,hp)=>({entityId:id,CARDTYPE:'HERO',name:'Hero',HEALTH:hp});
 const power={entityId:3,cardId:'EX1_625t',CARDTYPE:'HERO_POWER',name:'Mind Spike',text:'Deal $2 damage.',COST:2};
@@ -93,6 +94,42 @@ test('a direct rule never calls a simultaneous death a win',()=>{
   state.me.hand=[{entityId:4,cardId:'VAC_419',name:'Acupuncture',CARDTYPE:'SPELL',text:'Deal $4 damage to both heroes.',COST:1}];
   const p=prepare(state,constrainActions(state,[actions[0],actions[1]]));
   assert.equal(p.lethal,undefined);
+});
+const attendant={entityId:7,cardId:'SW_446',name:'Voidtouched Attendant',CARDTYPE:'MINION',
+  ATK:1,HEALTH:3,COST:1,baseCost:1,text:'Both heroes take one extra damage from all sources.'};
+const swinger={entityId:8,CARDTYPE:'MINION',name:'Attacker',ATK:3,HEALTH:3};
+test('an Attendant played before a swing and Mind Blast adds exactly one to each hit',()=>{
+  const {state}=position(9,10,3);
+  state.opponent.uncertainDamageEffects=false;
+  state.me.board.push(swinger);
+  state.me.hand=[attendant,blast];
+  const actions=[move('attack',8,2),move('blast',5),move('summon',7)];
+  const before=structuredClone(state);
+  const r=shadowBurnLethal(state,actions);
+  assert.equal(r.action,actions[2]);
+  assert.deepEqual(r.proof.actions,['summon','attack','blast']);
+  assert.deepEqual(state,before);
+  state.opponent.board[0].ARMOR=1;
+  assert.equal(shadowBurnLethal(state,actions),null);
+  state.opponent.board[0].ARMOR=0;
+  state.opponent.secretCount=1;
+  assert.equal(shadowBurnLethal(state,actions),null);
+});
+test('enemy Attendant also boosts a swing and self-damage, silence removes both bonuses',()=>{
+  const {state}=position(6,9,1);
+  state.opponent.uncertainDamageEffects=false;
+  state.me.board.push(swinger);
+  state.opponent.board.push({...attendant});
+  state.me.hand=[{entityId:9,cardId:'VAC_419',name:'Acupuncture',CARDTYPE:'SPELL',COST:1}];
+  const actions=[move('hit',8,2),move('burn',9)];
+  const proof=()=>shadowBurnLethal(state,actions);
+  assert.equal(proof().proof.ownEffectiveHealth,1);
+  state.me.board[0].HEALTH=5;
+  assert.equal(proof(),null);
+  state.opponent.board[1].SILENCED=1;
+  assert.equal(proof(),null);
+  state.opponent.board[0].HEALTH=7;
+  assert.equal(proof().proof.ownEffectiveHealth,1);
 });
 test('the same first option skips the model, distinct targets and mulligan choices stay distinct',()=>{
   const face=move('face',3,2),trade=move('trade',3,63);

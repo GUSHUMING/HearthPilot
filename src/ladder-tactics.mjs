@@ -1,5 +1,6 @@
 import {tagOn, textOf} from './mechanics.mjs';
 import {heroHp} from './lethal.mjs';
+import {deckName} from './deck.mjs';
 
 const cost=card=>Number(card?.COST??card?.baseCost??Infinity);
 const attack=card=>Number(card.ATK??card.baseAttack??0);
@@ -12,6 +13,37 @@ const unshielded=card=>!['DIVINE_SHIELD','IMMUNE'].some(tag=>tagOn(card,tag));
 const staysDown=card=>!tagOn(card,'REBORN')&&(tagOn(card,'SILENCED')||
   (!tagOn(card,'DEATHRATTLE')&&!/\bdeathrattle:/i.test(textOf(card))));
 const face=(action,enemy)=>enemy&&action.targetId===enemy.entityId;
+const knownDamage=opp=>opp?.secretCount===0&&(opp.uncertainDamageEffects===false||opp.shadowEffectsKnown===true);
+
+export function shadowDeaconGuard(state,actions,pick){
+  if(!pick||state?.me?.heroClass!=='PRIEST'||deckName(state)!=='priest-shadow'||!knownDamage(state.opponent))return null;
+  const {me,opponent,choice}=state;
+  const mine=hero(me.board),foe=hero(opponent.board);
+  if(!mine||!foe||!unshielded(foe))return null;
+  const enemy=minions(opponent.board),friends=minions(me.board);
+  const pressure=boardAttack([...enemy,foe]),life=heroHp(mine);
+  const aura=[...friends,...enemy].filter(c=>c.cardId==='SW_446'&&!tagOn(c,'SILENCED')).length;
+  if(choice){
+    if(choice.type!=='GENERAL'||choice.source?.cardId!=='BE_012'||pick.type!=='CHOICE'||
+       life>pressure||Number(mine.DAMAGE??0)<5||heroHp(foe)<=6*(1+aura)||
+       friends.some(c=>tagOn(c,'TAUNT')||/healing.*damage/i.test(textOf(c))))return null;
+    const offered=a=>choice.entities.find(c=>c.entityId===a.entityId)?.cardId;
+    if(offered(pick)!=='BE_013t1'||!enemy.some(c=>attack(c)>=3&&canAttack(c)&&unshielded(c)&&
+       health(c)>0&&health(c)<=5&&staysDown(c)&&!tagOn(c,'STEALTH')&&!tagOn(c,'ELUSIVE')))return null;
+    const action=actions.find(a=>a.type==='CHOICE'&&offered(a)==='BE_013t3');
+    return action?{action,guard:'shadow_deacon_glare',reason:'Visible board threatens lethal. Glare heals and removes an attacker.'}:null;
+  }
+  const deacon=me.hand?.find(c=>c.entityId===pick.entityId&&c.cardId==='BE_012');
+  if(pick.type!=='POWER'||deacon?.POWERED_UP!==0||me.pendingShadowEchoes?.length||
+     friends.some(c=>Number(c.SPELLPOWER)>0||/spell damage/i.test(textOf(c))))return null;
+  for(const id of ['BE_223','DS1_233','VAC_419']){
+    if(id==='VAC_419'&&life-4-aura<pressure+8)continue;
+    const action=actions.find(a=>a.type==='POWER'&&a.targetId==null&&me.hand.some(c=>
+      c.entityId===a.entityId&&c.cardId===id&&cost(c)+cost(deacon)<=me.mana));
+    if(action)return {action,guard:'shadow_activate_deacon',reason:'Cast a Shadow spell while Dark Deacon is still in hand.'};
+  }
+  return null;
+}
 
 export function shadowTacticalVetoes(state,actions){
   const {me,opponent}=state;
@@ -28,6 +60,10 @@ export function shadowTacticalVetoes(state,actions){
   const cards=new Map([...hand,...own].map(c=>[c.entityId,c]));
   const source=id=>cards.get(id);
   const spikes=actions.filter(a=>source(a.entityId)?.cardId==='EX1_625t'&&face(a,foe));
+  const openFace=foe&&unshielded(foe)&&knownDamage(opponent)&&!attackers.length;
+  const unusedDamage=openFace&&
+    (spikes.some(a=>!tagOn(source(a.entityId),'EXHAUSTED')&&cost(source(a.entityId))<=me.mana)||
+     actions.some(a=>face(a,foe)&&friends.some(c=>c.entityId===a.entityId&&attack(c)>0&&canAttack(c))));
   const attendant=hand.find(c=>c.cardId==='SW_446'&&actions.some(a=>a.entityId===c.entityId&&a.targetId==null));
   const pressureClear=actions.some(a=>{
     const attacker=source(a.entityId),target=victims.get(a.targetId);
@@ -55,8 +91,12 @@ export function shadowTacticalVetoes(state,actions){
       if((second||(faceSwing&&spare>=0))&&heroHp(foe)>2+activeAttendants)delayed.add(spike.id);
     }
   }
+  // The Salesman's Deathrattle passes the general friendly-damage filter.
+  // With no spell damage, don't spend Spike killing it for a zero-damage Oil.
   return a=>delayed.has(a.id)?'shadowAttendantFirst':
-    a.type==='END_TURN'&&(pressureClear||canDevelopDraw)?'shadowUseTacticalAction':null;
+    openFace&&spikes.length&&spellDamage===0&&source(a.entityId)?.cardId==='EX1_625t'&&
+      source(a.targetId)?.cardId==='WW_331'?'shadowKeepSalesman':
+    a.type==='END_TURN'&&(pressureClear||canDevelopDraw||unusedDamage)?'shadowUseTacticalAction':null;
 }
 
 export function lifestealTradeNotes(state,actions){

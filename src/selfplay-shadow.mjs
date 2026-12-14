@@ -89,7 +89,7 @@ const pickId=e=>PICK.exec(e?.cardId??'')?.[1]??null;
 
 function choiceView(state,s,notes){
   // Ritual of C'Thun's Glare picks its enemy minion as a TARGET choice; the simulator offers it as 'glare'.
-  if(state.choice?.type==='TARGET'&&state.choice.source?.cardId==='BE_726'){
+  if(state.choice?.type==='TARGET'&&['BE_726','BE_012','BE_013t3'].includes(state.choice.source?.cardId)){
     const options=state.choice.entities.map(e=>e.entityId);
     return options.length?{kind:'glare',options}:null;
   }

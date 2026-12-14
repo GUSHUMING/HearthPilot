@@ -9,13 +9,20 @@ export const networkModels=Object.freeze({
   'priest-shadow':'priest-shadow-0.2.0',
   'warrior-control':'warrior-control-0.2.0',
 });
-// Only fixed-deck requests may opt into an experiment. Legacy and auto stay on production.
+// Explicit trial requests remain fixed-deck only.
 export const candidateModels=Object.freeze({
-  'priest-shadow':'priest-shadow-0.2.0+E379',
+  'warlock-discard':'warlock-discard-0.1.0+E420',
+  'priest-shadow':'priest-shadow-0.2.0+E421',
   'warrior-control':'warrior-control-0.2.0+E379',
   'warrior-pirate':'warrior-pirate-0.1.0+E404',
   'warrior-pirate-rage':'warrior-pirate-rage-0.1.0+E406'
 });
+// Only E415 has been opted into auto. Keep production aliases and E389 intact.
+export const pinnedModels=Object.freeze({'warlock-discard':'warlock-discard-0.1.0+E415'});
+export const automaticModels=Object.freeze({...networkModels,...pinnedModels});
+const pinnedDigests={
+  'warlock-discard':'dd9a90802c4b8c1cf04fc5a8dd171ebda7cc8cad6922770b20c07d77baab1650'
+};
 // Opt-in timed random trials use separate, pinned files. No production alias changes.
 export const randomTrialModels=Object.freeze({
   'priest-shadow':'priest-shadow-0.2.0+E389',
@@ -73,12 +80,14 @@ export async function trialForBatch(exchange,{driver,selection,deadline,checkpoi
   return plan;
 }
 const candidateDigests={
+  'warlock-discard':'305b1d2c08a9c3ff2262263a3d15010c78fa9e673dca8b49257bdb5de0f914e3',
   'warrior-pirate-rage':'710b7eddf73d7ae414cb5d017ed26f587826b4cd7c41aadbe37b861299afc036',
-  'priest-shadow':'10e306f36f36d32c03e752c35f4a275f1258796fb5472c571b9dbd3409c37e21',
+  'priest-shadow':'92012d903a3d13a1bd483fe752be08dc5efba46efff5675090366917aada80cd',
   'warrior-control':'941e7b0c41266e8606492dac0f60a0e158abbdf5b8e74f2873f620f40a525080',
   'warrior-pirate':'7e1e30814ef516f77aec91bc00e4a1f9063f252bbe4c4834ac49dee2df80156e'
 };
 const candidateLists={
+  'warlock-discard':'7ab211ca60e58b7cbc158678cf2d64aa7f2c4978564e79f56e7392e4decd62b0',
   'warrior-pirate-rage':'fbc2768490052b002c2244acd2ebca4471e8eec0c6e4617592a97822f9980cec',
   'priest-shadow':'2b7355c0ccffe4b275a541f42c037f1925f59ad7cb9fd5afb117fc5d34a98b6f',
   'warrior-control':'fb965467de29bedc58356f77e480c2f415b35b20ca36c0e061f81b96954bc4dd',
@@ -87,10 +96,11 @@ const candidateLists={
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 export function verifyNetwork(profile,model,net,digest,list){
   const trial=Object.hasOwn(randomTrialModels,profile)&&randomTrialModels[profile]===model;
-  if(trial||Object.hasOwn(candidateModels,profile)&&candidateModels[profile]===model){
+  const pinned=Object.hasOwn(pinnedModels,profile)&&pinnedModels[profile]===model;
+  if(trial||pinned||Object.hasOwn(candidateModels,profile)&&candidateModels[profile]===model){
     if(!list?.cards||candidateLists[profile]!==sha256(JSON.stringify(Object.entries(list.cards).sort())))
       throw Error('候选网络与训练牌表不符。');
-    if((trial?trialDigests:candidateDigests)[profile]!==digest||net.decks?.[0]!==profile)
+    if((trial?trialDigests:pinned?pinnedDigests:candidateDigests)[profile]!==digest||net.decks?.[0]!==profile)
       throw Error('候选权重校验失败，请重新同步。');
   }else if(!Object.hasOwn(networkModels,profile)||networkModels[profile]!==model||net.decks?.length!==2||!net.decks.every(deck=>deck===profile)){
     throw Error('权重与套牌不符');
@@ -98,11 +108,11 @@ export function verifyNetwork(profile,model,net,digest,list){
 }
 export const networkPath=model=>'models/selfplay/'+model+'.json';
 // Status runs frequently. Cache only the display result. The runner always verifies again.
-export function candidateProbe(root='.'){
+export function candidateProbe(root='.',registry=candidateModels){
   const checked=new Map();
   return async profile=>{
-    if(!Object.hasOwn(candidateModels,profile))return false;
-    const model=candidateModels[profile],file=join(root,networkPath(model)),list=join(root,'decks',profile,'list.json');
+    if(!Object.hasOwn(registry,profile))return false;
+    const model=registry[profile],file=join(root,networkPath(model)),list=join(root,'decks',profile,'list.json');
     try{
       const info=await Promise.all([stat(file),stat(list)]);
       const key=info.map(x=>[x.size,x.mtimeMs,x.ctimeMs].join('/')).join('|');
@@ -120,7 +130,8 @@ const positive=value=>Number.isSafeInteger(value)&&value>0?value:0;
 // an Unknown row, or a final row after a recovery. Never count it twice.
 export function batchMetrics(state){
   const metrics={};
-  for(const key of ['menuWaits','inputBlocks','clientDisconnects']){
+  if(state.skippedDecks?.length)metrics.skippedDeckCount=state.skippedDecks.length;
+  for(const key of ['menuWaits','inputBlocks','clientDisconnects','clientRestarts','vmReboots']){
     if(positive(state[key]))metrics[key]=state[key];
   }
   const rows=state.results??[];

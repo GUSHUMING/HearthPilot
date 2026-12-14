@@ -54,6 +54,15 @@ async function listen(t,server){
   return 'http://127.0.0.1:'+server.address().port;
 }
 
+test('a discard guide keeps its own slot even if neither pirate guide is present',async t=>{
+  const calls=[];
+  const url=await listen(t,guestApi({token:'fixture',start:(...args)=>{calls.push(args);return {running:true}}}));
+  const post=discardStrategy=>fetch(url+'/start',{method:'POST',headers:{authorization:'Bearer fixture'},
+    body:JSON.stringify({count:1,deck:'5',driver:'candidate',discardStrategy})});
+  assert.equal((await post('弃'.repeat(11000))).status,400);
+  assert.equal((await post('discard')).status,202);
+  assert.deepEqual(calls,[[1,undefined,undefined,'5',undefined,'candidate',undefined,undefined,'discard']]);
+});
 test('dashboard controls only the authenticated guest and handles a disconnected guest',async t=>{
   const dir=await mkdtemp(join(tmpdir(),'lushi-guest-test-'));
   t.after(()=>rm(dir,{recursive:true,force:true}));

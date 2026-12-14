@@ -7,6 +7,7 @@ const recoveryReasons=new Map([
   ['menu_unready','未能确认套牌选择页'],
   ['match_rejected','战网拒绝了匹配请求'],
   ['client_disconnected','炉石已断线'],
+  ['deck_rescan','重启炉石后重新核验套牌'],
   ['game_unresponsive','对局无响应'],
   ['input_blocked','输入受阻'],
   ['queue_pending','尚未确认匹配结果'],

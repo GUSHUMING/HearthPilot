@@ -133,6 +133,18 @@ test('game deck dropdown submits a fixed ID or random with the chosen batch limi
   assert.equal(app.get('decktitle').textContent,'每局随机');
 });
 
+test('discard is a fixed-deck candidate and appears in history and guides',async()=>{
+  const decks=[{id:'5',name:'弃牌术',size:30,profile:'warlock-discard',available:true}];
+  const app=await dashboard({isolated:true,ready:true,running:false,decks,decisionDriverVersion:2,
+    candidateNetworks:{'warlock-discard':'warlock-discard-0.1.0+E415'}});
+  assert.equal(app.get('candidate-option').textContent,'试用 warlock-discard-0.1.0+E415');
+  assert.equal(app.get('candidate-option').disabled,false);
+  assert.equal(app.get('selfplay-option').disabled,true);
+  assert.equal(html.match(/value="warlock-discard">弃牌术/g)?.length,2);
+  app.get('game-driver').value='candidate';
+  await app.click('start');
+  assert.deepEqual(app.requests[0].body,{count:2,deck:'5',driver:'candidate'});
+});
 test('trial weights require explicit selection and a fixed supported deck',async()=>{
   const decks=[{id:'1',name:'海盗战',size:30,profile:'warrior-pirate',available:true}];
   const app=await dashboard({isolated:true,ready:true,running:false,decks,decisionDriverVersion:2,

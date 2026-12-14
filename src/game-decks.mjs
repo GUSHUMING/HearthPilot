@@ -9,6 +9,7 @@ export const deckProfiles=new Map([
   ['warrior-control',{name:'40 张防战',hero:'WARRIOR',size:40}],
   ['warrior-pirate-rage',{name:'海盗战 2',hero:'WARRIOR',size:30}],
   ['warrior-pirate',{name:'海盗战',hero:'WARRIOR',size:30}],
+  ['warlock-discard',{name:'弃牌术',hero:'WARLOCK',size:30}],
 ]);
 
 // Each contents packet replaces the collection. A subsequent matchmaking
@@ -84,11 +85,11 @@ export function createDeckCatalog(logRoot,bindingsFile,{readList=readFile}={}){
     const key=entries=>JSON.stringify(entries.sort((a,b)=>a[0].localeCompare(b[0])));
     for(const profile of deckProfiles.keys()){
       const base=new URL('../decks/'+profile+'/',import.meta.url);
-      // Existing two-deck VMware installs predate the optional pirate deck.
+      // Older VMware installs may lack newer optional decks.
       // Only a missing optional file is tolerated, never a corrupt definition.
       let raw;
       try{raw=await readList(new URL('list.json',base),'utf8')}
-      catch(error){if(['warrior-pirate','warrior-pirate-rage'].includes(profile)&&error.code==='ENOENT')continue;throw error}
+      catch(error){if(['warrior-pirate','warrior-pirate-rage','warlock-discard'].includes(profile)&&error.code==='ENOENT')continue;throw error}
       const list=JSON.parse(raw);
       profiles.set(key(Object.entries(list.cards).map(([id,n])=>[id.replace(/^CORE_/,''),n])),profile);
     }

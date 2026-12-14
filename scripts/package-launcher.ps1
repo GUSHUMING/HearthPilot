@@ -13,7 +13,8 @@ try {
         'data/cards.enUS.json', 'data/opponent-prior.json', 'src/*.mjs', 'src/input-worker.ps1',
         'decks/priest-shadow/list.json', 'decks/priest-shadow/mulligan.json', 'decks/priest-shadow/strategy.md',
         'decks/warrior-control/list.json', 'decks/warrior-control/mulligan.json', 'decks/warrior-control/strategy.md',
-        'decks/warrior-pirate-rage/list.json','decks/warrior-pirate-rage/mulligan.json','decks/warrior-pirate-rage/strategy.md',
+        'decks/warlock-discard/list.json','decks/warlock-discard/mulligan.json','decks/warlock-discard/strategy.md',
+    'decks/warrior-pirate-rage/list.json','decks/warrior-pirate-rage/mulligan.json','decks/warrior-pirate-rage/strategy.md',
     'decks/warrior-pirate/list.json', 'decks/warrior-pirate/mulligan.json', 'decks/warrior-pirate/strategy.md',
         'runtime/ranked-continuous.mjs', 'runtime/health.mjs', 'runtime/rank.mjs',
         'scripts/bootstrap.ps1', 'scripts/build-launcher.ps1', 'scripts/prepare-sandbox.ps1', 'scripts/package-launcher.ps1',
@@ -28,7 +29,7 @@ try {
         'test/sandbox-game-install.test.mjs', 'test/model-relay.test.mjs', 'test/timed-ranked.test.mjs',
         'test/power.test.mjs', 'test/shadow-priest-decisions.test.mjs'
     )
-    foreach($model in 'priest-shadow-0.2.0','warrior-control-0.2.0','priest-shadow-0.2.0+E379','warrior-control-0.2.0+E379','warrior-pirate-0.1.0+E404','warrior-pirate-rage-0.1.0+E406'){
+    foreach($model in 'priest-shadow-0.2.0','warrior-control-0.2.0','priest-shadow-0.2.0+E421','warrior-control-0.2.0+E379','warrior-pirate-0.1.0+E404','warrior-pirate-rage-0.1.0+E406','warlock-discard-0.1.0+E415','warlock-discard-0.1.0+E420'){
         $network="models/selfplay/$model.json"
         if(& git ls-files -- $network){$paths+=$network}
     }

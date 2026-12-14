@@ -40,7 +40,7 @@ if(Test-Dashboard){
     try{$state=Invoke-RestMethod "$url/api/overview" -TimeoutSec 15}
     catch{if($UpdateModelRelay -or $UpdateBattleControls){throw}}
     $requiresUpdate=$state -and (($UpdateModelRelay -and $state.modelRelayVersion -lt 5) -or
-        $state.battleControlsVersion -lt 12 -or ($env:LUSHI_VMWARE_STATE -and [int]$state.consoleMirrorVersion -lt 1))
+        $state.battleControlsVersion -lt 16 -or ($env:LUSHI_VMWARE_STATE -and [int]$state.consoleMirrorVersion -lt 1))
     $idle=$state -and $state.guest.isolated -and -not $state.guest.running -and -not $state.review.running
     if($requiresUpdate -and -not $idle -and ($UpdateModelRelay -or $UpdateBattleControls)){
         throw '请在沙盒已连接且对局和复盘均已结束时更新控制台。'

@@ -4,13 +4,14 @@ import {copyFile,mkdir,readFile,readdir,writeFile,stat} from 'node:fs/promises';
 import {dirname,join,resolve} from 'node:path';
 import {setTimeout as wait} from 'node:timers/promises';
 import {resolveGuest} from '../dashboard/server.mjs';
-import {candidateModels,candidateProbe,networkModels,networkPath} from '../vm/batch-driver.mjs';
+import {candidateModels,candidateProbe,automaticModels,pinnedModels,networkPath} from '../vm/batch-driver.mjs';
 
 const id=randomUUID(),state=resolve('.local/vmware'),exchange=join(state,'connection');
 const seed=resolve('.local/sandbox/seed'),folder=join(seed,'candidates-'+id);
-const models=[...Object.values(networkModels),...Object.values(candidateModels)];
+const models=[...new Set([...Object.values(automaticModels),...Object.values(candidateModels)])];
 const paths=['dashboard/public/app.css','dashboard/public/app.js','dashboard/public/index.html','vm/guest-service.mjs','vm/batch-driver.mjs','vm/batch-evidence.mjs','runtime/ranked-continuous.mjs',
   'scripts/model-check.mjs','data/cards.enUS.json','src/input-worker.ps1',
+  'decks/warlock-discard/strategy.md','decks/warlock-discard/mulligan.json',
   'decks/warrior-pirate-rage/strategy.md','decks/warrior-pirate-rage/mulligan.json',
   'decks/warrior-pirate/strategy.md','decks/warrior-pirate/mulligan.json',
   ...Object.keys(candidateModels).map(deck=>'decks/'+deck+'/list.json'),
@@ -31,9 +32,11 @@ for(const path of paths){
   await mkdir(dirname(to),{recursive:true});
   await copyFile(path,to);
 }
-const valid=candidateProbe(folder);
-for(const profile of Object.keys(candidateModels)){
-  if(!await valid(profile))throw Error('候选牌表或权重不符 '+profile);
+for(const registry of [candidateModels,pinnedModels]){
+  const valid=candidateProbe(folder,registry);
+  for(const profile of Object.keys(registry)){
+    if(!await valid(profile))throw Error('牌表或权重不符 '+registry[profile]);
+  }
 }
 const hashes=new Map();
 for(const model of models){

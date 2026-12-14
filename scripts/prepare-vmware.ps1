@@ -40,7 +40,7 @@ if ($SupervisorUpdate) {
     $seedPath=Join-Path $sandbox 'seed'
     $updatePath=Join-Path $seedPath "supervisor-$SupervisorUpdate"
     New-Item -Path $updatePath -ItemType Directory | Out-Null
-    foreach ($part in 'vm/batch-driver.mjs','vm/guest-service.mjs','vm/batch-supervisor.mjs','vm/batch-evidence.mjs','runtime/ranked-continuous.mjs','src/loop.mjs','src/runner-lifecycle.mjs','src/sandbox-recovery.mjs','src/select-game-deck.mjs','src/game-decks.mjs','src/rename-retry.mjs','src/ranked-workarea.mjs','src/ranked-settlement.mjs','src/win.mjs','src/input-worker.ps1','src/layout.mjs','src/execute.mjs') {
+    foreach ($part in 'vm/batch-driver.mjs','vm/guest-service.mjs','src/timed-recovery.mjs','vm/batch-supervisor.mjs','vm/batch-evidence.mjs','runtime/ranked-continuous.mjs','src/loop.mjs','src/runner-lifecycle.mjs','src/sandbox-recovery.mjs','src/select-game-deck.mjs','src/game-decks.mjs','src/rename-retry.mjs','src/ranked-workarea.mjs','src/ranked-settlement.mjs','src/win.mjs','src/input-worker.ps1','src/layout.mjs','src/execute.mjs') {
         $destination=Join-Path $updatePath $part
         New-Item -ItemType Directory -Path (Split-Path $destination -Parent) -Force | Out-Null
         Copy-Item -LiteralPath (Join-Path $root $part) -Destination $destination

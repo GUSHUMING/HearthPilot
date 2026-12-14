@@ -264,6 +264,7 @@ export function createDashboard({runtime=join(root,'runtime'),sandbox=join(root,
       ...(running&&(s.batchDeck==='random'||(Array.isArray(s.decks)&&s.decks.some(d=>d.id===s.batchDeck)))?{batchDeck:s.batchDeck}:{}),
       ...(batch&&typeof batch==='object'?{batch}:{}),canRecoverMatch,recoveryInGuest,
       timedBatches:s.timedBatches===true||!!marker,deadline,
+      ...(s.timedVMRecovery===true?{timedVMRecovery:true,...(running&&s.rebooting===true?{rebooting:true}:{})}:{}),
       lastBatch:typeof lastBatch==='string'?legacyMessage(lastBatch.slice(0,240)):'',reason,label:guestLabel};
   }
   // Reading every legacy Power log on a cold VM can take longer than
@@ -296,7 +297,8 @@ export function createDashboard({runtime=join(root,'runtime'),sandbox=join(root,
       throw error;
     });
     const rageGuide=await readFile(join(root,'decks','warrior-pirate-rage','strategy.md'),'utf8').catch(e=>{if(e.code==='ENOENT')return '';throw e});
-    const guides={'warrior-pirate-rage':rageGuide,'priest-shadow':guide,'warrior-control':warriorGuide,'warrior-pirate':pirateGuide};
+    const discardGuide=await readFile(join(root,'decks','warlock-discard','strategy.md'),'utf8').catch(e=>{if(e.code==='ENOENT')return '';throw e});
+    const guides={'warlock-discard':discardGuide,'warrior-pirate-rage':rageGuide,'priest-shadow':guide,'warrior-control':warriorGuide,'warrior-pirate':pirateGuide};
     const catalog=new Map((g.decks??[]).map(d=>[d.id,d.profile]));
     for(const row of games)if(!row.deck&&catalog.has(row.deckId))row.deck=catalog.get(row.deckId);
     const statsByDeck=Object.fromEntries([...deckProfiles.keys()].map(profile=>[profile,summarize(games.filter(g=>g.deck===profile))]));
@@ -312,7 +314,7 @@ export function createDashboard({runtime=join(root,'runtime'),sandbox=join(root,
       Object.assign(guestStatus,{ready:false,readinessCode:operation.kind,
         reason:operation.kind==='opening'?'正在打开炉石，请留意战网提示。':'正在重启炉石并返回套牌页。'});
     }
-    return {games,stats:summarize(games),statsByDeck,guide,guides,guest:guestStatus,historyWarning:h.warning??'',modelSelectionVersion:1,ollamaRoutingVersion:1,modelRelayVersion:MODEL_RELAY_VERSION,battleControlsVersion:12,guestLocal,
+    return {games,stats:summarize(games),statsByDeck,guide,guides,guest:guestStatus,historyWarning:h.warning??'',modelSelectionVersion:1,ollamaRoutingVersion:1,modelRelayVersion:MODEL_RELAY_VERSION,battleControlsVersion:16,guestLocal,
       ...(vmware?{consoleMirrorVersion:mirrorVersion,gameNotice}:{}),
       model:model?{provider:model.provider,name:model.model,...(model.provider==='openai'?{hasApiKey:!!model.apiKey}:{})}:null,batches,review:reviewState,token};
   }
@@ -435,6 +437,8 @@ export function createDashboard({runtime=join(root,'runtime'),sandbox=join(root,
                 payload.warriorStrategy=await readFile(warriorGuidePath,'utf8');
               if(g.decks?.some(d=>d.profile==='warrior-pirate'&&(deck==='random'||d.id===deck)))
                 payload.pirateStrategy=await readFile(pirateGuidePath,'utf8');
+              if(g.decks?.some(d=>d.profile==='warlock-discard'&&(deck==='random'||d.id===deck)))
+                payload.discardStrategy=await readFile(join(root,'decks','warlock-discard','strategy.md'),'utf8');
               if(g.decks?.some(d=>d.profile==='warrior-pirate-rage'&&(deck==='random'||d.id===deck)))
                 payload.rageStrategy=await readFile(join(root,'decks','warrior-pirate-rage','strategy.md'),'utf8');
             }

@@ -46,7 +46,7 @@ test('pinned candidates pass digest validation and live legal menus, including p
     const digest=createHash('sha256').update(await readFile(file)).digest('hex');
     verifyNetwork(profile,model,weights,digest,deck);
     assert.equal(await candidateProbe()(profile),true);
-    assert.throws(()=>verifyNetwork(profile,model,weights,digest,list),/牌表/);
+    assert.throws(()=>verifyNetwork(profile,model,weights,digest,{cards:{...deck.cards,INVALID:1}}),/牌表/);
     assert.throws(()=>verifyNetwork(profile,model,weights,'bad',deck),/权重/);
     assert.throws(()=>verifyNetwork(profile,model,{decks:['wrong']},digest,deck),/权重/);
     assert.throws(()=>verifyNetwork(profile,networkModels[profile],weights,digest));
@@ -55,7 +55,7 @@ test('pinned candidates pass digest validation and live legal menus, including p
     const {state}=fixture(),pirate=profile.startsWith('warrior-pirate');
     const id=pirate?'CFM_637':Object.keys(deck.cards).find(k=>cards[k].type==='MINION');
     const hand=[C(id,41)],board=[C(deck.hero,1,{HEALTH:30}),C(deck.power,3,{CARDTYPE:'HERO_POWER'})];
-    Object.assign(state.me,{hand,board,handCount:1,heroClass:profile.startsWith('warrior')?'WARRIOR':'PRIEST',
+    Object.assign(state.me,{hand,board,handCount:1,heroClass:cards[deck.hero].cardClass,
       deckCount:(pirate?33:Object.values(deck.cards).reduce((a,b)=>a+b))-1});
     const drawn=ent(hand[0],1,'HAND');
     if(pirate)Object.assign(drawn,{created:true,hoggerCopy:true});

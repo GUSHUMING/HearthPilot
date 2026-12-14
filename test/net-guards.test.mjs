@@ -336,6 +336,24 @@ test('Cursed Catacombs is kept when no mana would be left for its Temporary card
   assert.equal(guardPick({...f.state,me:{...f.state.me,mana:1}},f.options,livePick(f)),null,'1 mana left');
 });
 
+test('zero-mana Catacombs skips a second copy and keeps the next viable move',()=>{
+  const f=fx('g16-catacombs-no-mana'),pick=livePick(f);
+  const original=f.state.me.hand.find(c=>c.entityId===pick.entityId);
+  const other={...pick,id:'other',entityId:9001};
+  const attack={id:'attack',type:'POWER',entityId:9002,targetId:9003};
+  f.state.me.hand.push({...original,entityId:other.entityId});
+  const actions=[...f.options,other,attack];
+  const top=[pick,other].map(a=>({kind:'play',id:a.entityId}));
+  const choose=ranked=>guardPick(f.state,actions,pick,ranked)?.action;
+  assert.equal(choose([...top,{kind:'end'}]),opt(f,'o0'));
+  assert.equal(choose(top),opt(f,'o0'));
+  assert.equal(choose([...top,{kind:'attack',id:9002,targetId:9003}]),attack);
+  // A cost increase on one copy need not affect the other one.
+  original.COST=1;
+  f.state.me.mana=1;
+  assert.equal(choose(top),other);
+});
+
 test('a Temporary Discover with nothing affordable takes the dead King Llane',()=>{
   const f=fx('g16-catacombs-take-llane');
   const g=guardPick(f.state,f.options,livePick(f));

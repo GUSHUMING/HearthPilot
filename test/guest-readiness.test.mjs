@@ -42,6 +42,28 @@ test('VMware without the host relay can run a verified fixed deck using local po
   assert.equal(started.selection,'1');
 });
 
+test('offline auto accepts a fixed discard deck only with verified E415 weights',async()=>{
+  let started,verified=false;
+  const {control}=fixture({
+    allowNetworkOnly:true,fetchTags:async()=>{throw Error('offline')},
+    catalog:async()=>[{id:'42',binding:{},profile:'warlock-discard'}],
+    candidateReady:async()=>true,
+    pinnedReady:async profile=>profile==='warlock-discard'&&verified,
+    runBatch:async request=>{started=request}
+  });
+  await assert.rejects(control.start(1,undefined,undefined,'42',undefined,'auto'),/固定套牌/);
+  verified=true;
+  await control.start(1,undefined,undefined,'42',undefined,'auto');
+  assert.equal(started.driver,'auto');
+  assert.equal(started.networkOnly,true);
+  await yieldTurn();
+  started=null;
+  await control.start(undefined,undefined,undefined,'42',undefined,'auto',undefined,undefined,undefined,
+    {selection:'42',driver:'auto',deadline:Date.now()+60000});
+  assert.equal(started.driver,'auto');
+  assert.equal(started.networkOnly,true);
+});
+
 test('idle status is read-only and reports the current menu independently of previous failures',async()=>{
   const {control,state,calls}=fixture();
   state.menu=offline;
@@ -73,6 +95,18 @@ test('a random batch refreshes each deck prompt in its own profile before runnin
   assert.equal((await control.status()).batchDeck,undefined);
 });
 
+test('discard guide and fixed candidate stay separate from warrior strategies',async()=>{
+  const started=[],saved=[];
+  const {control}=fixture({
+    catalog:async()=>[{id:'5',profile:'warlock-discard',binding:{}}],
+    candidateReady:async profile=>profile==='warlock-discard',
+    saveStrategy:async (text,profile)=>saved.push([profile,text]),
+    runBatch:async ({selection,driver})=>started.push({selection,driver})
+  });
+  await control.start(1,undefined,undefined,'5',undefined,'candidate',undefined,undefined,'discard guide');
+  assert.deepEqual(saved,[['warlock-discard','discard guide']]);
+  assert.deepEqual(started,[{selection:'5',driver:'candidate'}]);
+});
 test('candidate mode requires its own installed profile and saves the pirate guide separately',async()=>{
   const started=[],saved=[];
   const {control}=fixture({

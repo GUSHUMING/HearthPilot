@@ -233,6 +233,13 @@ test('strategy selection validates the deck and forwards the chosen driver to a 
   assert.equal((await start('4','candidate')).status,200);
   assert.equal(starts.at(-1).pirateStrategy,undefined);
   assert.match(starts.at(-1).rageStrategy,/过载/);
+  decks.push({id:'5',profile:'warlock-discard',available:true});
+  assert.equal((await start('5','candidate')).status,409);
+  status.candidateNetworks['warlock-discard']='warlock-discard-0.1.0+E420';
+  assert.equal((await start('5','candidate')).status,200);
+  assert.equal(starts.at(-1).rageStrategy,undefined);
+  assert.equal(starts.at(-1).discardStrategy,overview.guides['warlock-discard']);
+  assert.match(starts.at(-1).discardStrategy,/Soul Barrage/);
 });
 
 test('the installed pre-selector guest gets only the matching one-time network request',async t=>{

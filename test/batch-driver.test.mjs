@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {batchNetwork,claimNetworkRequest,stageNetworkRequest,decisionDriver,networkModels} from '../vm/batch-driver.mjs';
+import {batchNetwork,claimNetworkRequest,stageNetworkRequest,decisionDriver,networkModels,automaticModels,candidateProbe} from '../vm/batch-driver.mjs';
 import {batchDeadline} from '../src/batch-limit.mjs';
 
 test('an existing guest only claims its requested deck and cutoff, once',async t=>{
@@ -31,6 +31,10 @@ test('the language model is the default and only named drivers are accepted',()=
 });
 
 test('automatic selection uses the current played deck and falls back for missing weights',async t=>{
+  assert.deepEqual(automaticModels,{...networkModels,'warlock-discard':'warlock-discard-0.1.0+E415'});
+  assert.equal(batchNetwork('warlock-discard','auto',automaticModels),'warlock-discard-0.1.0+E415');
+  assert.equal(batchNetwork('warlock-discard','language',automaticModels),null);
+  assert.equal(await candidateProbe()('warlock-discard'),true);
   assert.equal(batchNetwork('priest-shadow','auto',networkModels),'priest-shadow-0.2.0');
   assert.equal(batchNetwork('warrior-control','auto',networkModels),'warrior-control-0.2.0');
   assert.equal(batchNetwork('warrior-control','auto',{}),null);
