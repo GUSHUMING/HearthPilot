@@ -148,7 +148,7 @@ test('discard is a fixed-deck candidate and appears in history and guides',async
 test('trial weights require explicit selection and a fixed supported deck',async()=>{
   const decks=[{id:'1',name:'海盗战',size:30,profile:'warrior-pirate',available:true}];
   const app=await dashboard({isolated:true,ready:true,running:false,decks,decisionDriverVersion:2,
-    candidateNetworks:{'warrior-pirate':'warrior-pirate-0.1.0+E404'}});
+    candidateNetworks:{'warrior-pirate':'warrior-pirate-0.1.0+E435'}});
   assert.equal(app.get('game-driver').value,'auto');
   assert.equal(app.get('candidate-option').disabled,false);
   app.get('game-driver').value='candidate';

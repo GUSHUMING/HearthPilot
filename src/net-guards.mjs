@@ -5,9 +5,9 @@
 import {fromState,hero,hpOf,moves,apply} from './sim.mjs';
 import {isCoin} from './power.mjs';
 import {simRoot} from './net-search.mjs';
-import {buffDevelopmentActions} from './policy.mjs';
+import {buffDevelopmentActions,dukeSetup} from './policy.mjs';
 import {eggHaunt} from './egg-guard.mjs';
-import {shadowDeaconGuard} from './ladder-tactics.mjs';
+import {distributorFirst,pirateWaveGuard,pirateWeaponGuard,shadowDeaconGuard,shadowPreserveGuard} from './ladder-tactics.mjs';
 
 const BOARD_BUFF=/give your (?:other )?minions \+\d+\/\+\d+/i;
 const DRAW_POWER=/draw a card/i;
@@ -328,6 +328,15 @@ function catacombsWithoutMana(state,actions,pick,top){
 // ruling it enforces. `npm run regress` reports a guard as retirable once a model answers all of them; that model is
 // then listed in RETIRED and the guard stays off while it drives (test/zakajz-live.test.mjs keeps the two in step).
 export const GUARD_QUESTIONS={
+  pirate_wave_order:['fx:pirate-wave-captain','fx:pirate-wave-trade','fx:pirate-wave-hold','fx:pirate-wave-before',
+    'fx:pirate-wave-attack','fx:pirate-wave-cannon','fx:pirate-wave-setup'],
+  rage_wave_order:['fx:rage-wave-captain','fx:rage-wave-trade','fx:rage-wave-hold','fx:rage-wave-before',
+    'fx:rage-wave-attack','fx:rage-wave-cannon','fx:rage-wave-setup','fx:rage-wave-axe','fx:rage-wave-wipe'],
+  pirate_weapon_order:['fx:pirate-hook-1215','fx:pirate-weapon-setup','fx:pirate-weapon-save'],
+  rage_weapon_order:['fx:rage-hook-1215','fx:rage-weapon-save'],
+  pirate_distributor_first:['fx:pirate-distributor-captain','fx:pirate-distributor-hook','fx:pirate-distributor-land'],
+  rage_distributor_first:['fx:rage-distributor-captain','fx:rage-distributor-hook'],
+  shadow_preserve_attacker:['fx:ranked1215-g20-sear','fx:ranked1215-g90-spike'],
   shadow_activate_deacon:['fx:ranked1214-g2-deacon'],
   shadow_deacon_glare:['fx:ranked1214-g1-glare'],
   kazakus_rushed_trial:['fx:ranked1029-g14-kazakus-rushed-trial'],
@@ -335,7 +344,11 @@ export const GUARD_QUESTIONS={
   temporary_discover_dead_card:['fx:ranked1029-g16-catacombs-take-llane'],
 };
 // model name -> the guards it no longer needs
-export const RETIRED={};
+export const RETIRED={
+  'warrior-pirate-rage-0.1.0+E432':['rage_weapon_order'],
+  'warrior-pirate-0.1.0+E435':['pirate_weapon_order'],
+  'warrior-pirate-rage-0.1.0+E435':['rage_weapon_order'],
+};
 export const guardOn=(model,name)=>!(RETIRED[model]??[]).includes(name);
 
 // null: keep the network's pick. Otherwise {action,guard,reason}. `model` is the network that made the pick (RETIRED).
@@ -343,6 +356,8 @@ export function guardPick(state,actions,pick,top=[],{model=null}={}){
   const on=name=>!(RETIRED[model]??[]).includes(name);
   const deacon=shadowDeaconGuard(state,actions,pick);
   if(deacon&&on(deacon.guard))return deacon;
+  const preserve=on('shadow_preserve_attacker')&&shadowPreserveGuard(state,actions,pick);
+  if(preserve)return preserve;
   if(pick?.type==='CHOICE'&&state?.choice){
     const t=temporaryDiscover(state,actions,pick,top);
     if(t)return {action:t.action,guard:'affordable_temporary_discover',reason:`${t.card} (${t.cost}) over ${t.over}: ${t.mana} mana and the card is Temporary`};
@@ -357,6 +372,12 @@ export function guardPick(state,actions,pick,top=[],{model=null}={}){
   // minions die at the start of the next turn.
   const bw=boardWipe(state,actions,pick,top);
   if(bw)return bw;
+  const wave=pirateWaveGuard(state,actions,pick);
+  if(wave&&on(wave.guard))return wave;
+  const distributor=distributorFirst(state,actions,pick);
+  if(distributor&&on(distributor.guard))return distributor;
+  const weapon=pirateWeaponGuard(state,actions,pick);
+  if(weapon&&on(weapon.guard))return weapon;
   const cw=on('catacombs_without_mana')&&catacombsWithoutMana(state,actions,pick,top);
   if(cw)return {action:cw.action,guard:'catacombs_without_mana',reason:`${cw.card} would leave ${cw.left} mana for its Temporary card`};
   const s=fromState(state,actions,{full:true});
@@ -366,6 +387,10 @@ export function guardPick(state,actions,pick,top=[],{model=null}={}){
     const a=actions.find(x=>[...egg.haunts].some(id=>playOf(x,id))&&egg.eggs.has(x.targetId));
     if(a&&a!==pick)return {action:a,guard:'haunt_own_egg',reason:'Haunt on our Egg of Khelos: Taunt, +3 Health, Reborn'};
   }
+  const setup=on('discard_before_duke')&&dukeSetup(state,actions);
+  if(setup&&((setup.before!=null&&pick.entityId===setup.before)||
+    (setup.dukes.some(c=>c.entityId===pick.entityId)&&pick.targetId===hero(s,'opp')?.id)))
+    return {action:setup.action,guard:'discard_before_duke',reason:`discard first for +${setup.growth} attack, then recheck the board`};
   if(isMinionAttack(s,pick)){
     const b=buffPlay(state,actions,s);
     if(b)return {action:b.action,guard:'buff_before_attack',reason:`${b.card} before the attack`};

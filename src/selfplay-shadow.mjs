@@ -7,6 +7,7 @@ import {encode,obsSize,actSize} from './selfplay-encode.mjs';
 import {loadList,rawCard,cardDb} from './selfplay.mjs';
 import {deckName} from './deck.mjs';
 import {tapFirst,tapBeforeAttackLive,guardOn} from './net-guards.mjs';
+import {armorPowerAmount} from './ladder-tactics.mjs';
 
 export const SHADOW_LOG=new URL('../runtime/shadow.jsonl',import.meta.url);
 // One network per deck; a deck without one is not shadowed and not followed. JEV_NET_MODEL names a file instead.
@@ -102,6 +103,20 @@ function choiceView(state,s,notes){
   if(state.choice.entities.every(pickId)){
     const ids=state.choice.entities.map(pickId);
     return {kind:ids[0].startsWith('BE_013')?'cthun':ids[0].startsWith('CAP_405tb')?'kaz3':'kaz1',options:ids};
+  }
+  // Chamber can display newly created copies (SETASIDE) rather than the
+  // original hand entities. Keep the client option ids for clicking, but
+  // evaluate the discard against the hand, without renaming deck cards.
+  if(state.choice.source?.cardId==='WON_103'){
+    const left=new Set(s.hand);
+    const ids=state.choice.entities.map(e=>{
+      const c=s.hand.find(x=>x.id===e.entityId&&left.has(x))??
+        s.hand.find(x=>left.has(x)&&e.cardId&&x.raw?.cardId===e.cardId);
+      if(!c){notes.push('unmatched Chamber option: '+e.entityId);return e.entityId}
+      left.delete(c);
+      return c.id;
+    });
+    return {kind:'site',options:ids};
   }
   if(options.every(id=>s.hand.some(c=>c.id===id)))return {kind:'site',options};
   for(const id of options){
@@ -217,10 +232,10 @@ export function shadowView(parsed,state,actions,{cards=cardDb(),list=loadList(de
     s.power={id:spike.entityId,name:spike.name,cost:Number(spike.baseCost??2),damage:2,target:'any',
       used:Number(spike.EXHAUSTED)>0};
   }
-  const armorPower=(state.me.board??[]).find(c=>c.CARDTYPE==='HERO_POWER'&&/(?:^|_)HERO_01bp2?$/i.test(c.cardId??''));
+  const armorPower=(state.me.board??[]).find(c=>armorPowerAmount(c)>0);
   if(armorPower){
     s.power={id:armorPower.entityId,name:armorPower.name,cost:num(armorPower.COST??armorPower.baseCost??2),
-      armor:/bp2$/i.test(armorPower.cardId)?4:2,used:Number(armorPower.EXHAUSTED)>0};
+      armor:armorPowerAmount(armorPower),used:Number(armorPower.EXHAUSTED)>0};
   }
   if(armorPower||state.me.heroClass==='WARRIOR'){
     const hero=(state.me.board??[]).find(c=>c.CARDTYPE==='HERO');
@@ -260,6 +275,10 @@ export function shadowView(parsed,state,actions,{cards=cardDb(),list=loadList(de
   for(const x of [...s.timers,...s.them.timers])if(x.unknown){notes.push('kazakus picks not reconstructed');break}
   delete s.game;
   const legal=actions.map(a=>legalMove(parsed,state,a));
+  if(s.choice?.kind==='site'&&state.choice.source?.cardId==='WON_103'){
+    const ids=new Map(state.choice.entities.map((e,i)=>[e.entityId,s.choice.options[i]]));
+    for(const m of legal)if(m.kind==='choose'&&ids.has(m.id))m.id=ids.get(m.id);
+  }
   const byAction=new Map(actions.map((a,i)=>[a.id,i]));
   return {s,legal,byAction,notes};
 }

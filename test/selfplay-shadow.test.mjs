@@ -250,3 +250,25 @@ test('the live summary leaves single-option steps out of the agreement rates',as
   add(stats,row(1,true,0));add(stats,row(4,true,0));add(stats,row(5,false,2));add(stats,row(6,false,4));
   assert.deepEqual(stats.mirror,{positions:3,forced:1,matched:3,top1:1,top3:2});
 });
+
+test('Warrior portrait variants project the available armor power into the live observation',()=>{
+  const f=fixture(),list=loadList('warrior-control');
+  f.state.me.heroClass='WARRIOR';
+  f.state.me.board=[C('HERO_01c',1,{HEALTH:40})];
+  f.state.me.hand=[];
+  f.actions=f.actions.filter(a=>a.entityId===3||a.type==='END_TURN');
+  const net=loadNet('models/selfplay/warrior-control-0.2.0.json');
+  const view=()=>shadowView(f.parsed,f.state,f.actions,{cards,list});
+  const variants=Object.values(cards).filter(c=>c.type==='HERO_POWER'&&['Armor Up!','Tank Up!'].includes(c.name));
+  assert.ok(variants.some(c=>c.id==='CS2_102_H3'));
+  for(const c of variants){
+    f.state.me.board[1]=C(c.id,3,{CARDTYPE:'HERO_POWER',COST:2});
+    const v=view();
+    assert.equal(v.s.power.armor,c.name==='Armor Up!'?2:4,c.id);
+    assert.equal(assertEncoded(v,net).obs[19],1,c.id);
+    f.state.me.board[1].EXHAUSTED=1;
+    assert.equal(assertEncoded(view(),net).obs[19],0,c.id);
+  }
+  f.state.me.board[1]=C('HERO_09bp',3,{CARDTYPE:'HERO_POWER'});
+  assert.equal(view().s.power?.armor,undefined);
+});

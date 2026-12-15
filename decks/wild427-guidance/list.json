@@ -1,0 +1,26 @@
+{
+  "hero": "HERO_09",
+  "power": "HERO_09bp",
+  "deckCode": "AAEBAa0GCIW4Ao/OA932A4f3A8/GBc/2BfTgB/OJCAvRwQLlzAK0zgKnywPi3gOitgSaoAbM1QbFlAeyxQeZ/AcAAA==",
+  "cards": {
+    "KAR_114": 1,
+    "SCH_259": 1,
+    "SW_433": 1,
+    "SW_441": 1,
+    "ETC_335": 1,
+    "TTN_429": 1,
+    "CAP_805": 1,
+    "BE_013": 1,
+    "UNG_029": 2,
+    "ICC_213": 2,
+    "ICC_235": 2,
+    "SCH_302": 2,
+    "DMF_187": 2,
+    "TSC_210": 2,
+    "DEEP_026": 2,
+    "VAC_457": 2,
+    "TLC_816": 2,
+    "CATA_308": 2,
+    "LEG_CS3_028": 2
+  }
+}

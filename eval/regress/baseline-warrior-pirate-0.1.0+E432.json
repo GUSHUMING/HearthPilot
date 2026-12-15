@@ -1,0 +1,56 @@
+{
+ "model": "warrior-pirate-0.1.0+E432",
+ "file": "models/selfplay/warrior-pirate-0.1.0+E432.json",
+ "deck": "warrior-pirate",
+ "at": "2026-12-15T01:00:17.130Z",
+ "parsed": "synth",
+ "summary": {
+  "pass": 0,
+  "ok": 0,
+  "fail": 3,
+  "unsupported": 0,
+  "error": 0,
+  "categories": 0
+ },
+ "questions": [
+  {
+   "id": "fx:pirate-distributor-captain",
+   "kind": "position",
+   "evidence": "user",
+   "top": "o2",
+   "result": "fail",
+   "pBest": 0.0072,
+   "pForbidden": 0.9899,
+   "notes": [
+    "deck trimmed 27->16",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:pirate-distributor-hook",
+   "kind": "position",
+   "evidence": "user",
+   "top": "o1",
+   "result": "fail",
+   "pBest": 0.1752,
+   "pForbidden": 0.8246,
+   "notes": [
+    "deck trimmed 31->16",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:pirate-distributor-land",
+   "kind": "position",
+   "evidence": "user",
+   "top": "o1",
+   "result": "fail",
+   "pBest": 0.0993,
+   "pForbidden": 0.9001,
+   "notes": [
+    "deck trimmed 31->16",
+    "discardCount unknown"
+   ]
+  }
+ ]
+}

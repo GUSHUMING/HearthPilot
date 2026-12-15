@@ -164,8 +164,8 @@ const visibleTags=['COST','ATK','HEALTH','DAMAGE','ARMOR','DURABILITY','ZONE_POS
 // Only what can change the decision. The full fingerprint also covers optionsId, step, status and playstate, which churn on every options print and animation and were discarding correct decisions.
 function material(s){
   return {turn:s.turn,
-    me:{playerId:s.me.playerId,mana:s.me.mana,maxMana:s.me.maxMana,current:s.me.current,hand:s.me.hand,board:s.me.board,deckCount:s.me.deckCount,fatigue:s.me.fatigue,drawHazards:s.me.drawHazards,pendingShadowEchoes:s.me.pendingShadowEchoes},
-    opponent:{mana:s.opponent.mana,board:s.opponent.board,handCount:s.opponent.handCount,secretCount:s.opponent.secretCount,uncertainDamageEffects:s.opponent.uncertainDamageEffects,shadowEffectsKnown:s.opponent.shadowEffectsKnown,initialHealth:s.opponent.initialHealth,publicPlays:s.opponent.publicPlays},
+    me:{playerId:s.me.playerId,mana:s.me.mana,maxMana:s.me.maxMana,current:s.me.current,hand:s.me.hand,board:s.me.board,deckCount:s.me.deckCount,fatigue:s.me.fatigue,drawHazards:s.me.drawHazards,pendingShadowEchoes:s.me.pendingShadowEchoes,warptoothsSpent:s.me.warptoothsSpent},
+    opponent:{mana:s.opponent.mana,board:s.opponent.board,handCount:s.opponent.handCount,secretCount:s.opponent.secretCount,uncertainDamageEffects:s.opponent.uncertainDamageEffects,shadowEffectsKnown:s.opponent.shadowEffectsKnown,pirateEffectsKnown:s.opponent.pirateEffectsKnown,initialHealth:s.opponent.initialHealth,publicPlays:s.opponent.publicPlays},
     choice:s.choice&&{id:s.choice.id,type:s.choice.type,min:s.choice.min,max:s.choice.max,entities:s.choice.entities,source:s.choice.source}};
 }
 export function publicState(parsed,playerId,cards={}){
@@ -185,7 +185,7 @@ export function publicState(parsed,playerId,cards={}){
     return m?.tags.ZONE==='PLAY'&&m.tags.SILENCED!=='1'&&Number(m.tags.CONTROLLER)===playerId&&/deathrattle:[^.]*discard it/i.test((cards[m.cardId]?.text??'').replace(/<[^>]+>/g,''));
   }).map(e=>[Number(e.tags.TAG_SCRIPT_DATA_NUM_1),{sourceEntityId:Number(e.tags.ATTACHED),enchantmentId:e.id,condition:'source_minion_death',confidence:1}]));
   function card(e){const def=cards[e.cardId]??{};return {entityId:e.id,cardId:e.cardId,name:def.name,text:def.text,baseCost:def.cost,baseAttack:def.attack,baseHealth:def.health,...Object.fromEntries(visibleTags.filter(t=>t in e.tags).map(t=>[t,/^\d+$/.test(e.tags[t])?Number(e.tags[t]):e.tags[t]])),
-    ...(e.cardId==='BE_012'&&e.tags.ZONE==='HAND'&&Number(e.tags.CONTROLLER)===playerId?{POWERED_UP:Number(e.tags.POWERED_UP??0)}:{}),
+    ...((e.cardId==='BE_012'||e.cardId==='TTN_469')&&e.tags.ZONE==='HAND'&&Number(e.tags.CONTROLLER)===playerId?{POWERED_UP:Number(e.tags.POWERED_UP??0)}:{}),
     ...(Number(e.tags.CONTROLLER)===playerId&&e.tags.ZONE==='HAND'&&temporary.has(e.id)?{temporary:temporary.get(e.id)}:{}),
     // Slime 'em! stores visible copies in SETASIDE, grouped by the clear's creator.
     // Only expose our own pool; copied tags are storage metadata, not a prediction
@@ -209,6 +209,11 @@ export function publicState(parsed,playerId,cards={}){
     state.turnClock={startedAt:parsed.turnStart,seconds};
   // Public occupied secret slots only; never export the hidden card identity.
   state.opponent.secretCount=all.filter(e=>Number(e.tags.CONTROLLER)===3-playerId&&e.tags.ZONE==='SECRET').length;
+  // The two Hogger lists can have two copies of Warptooth. Only discount
+  // the four-hit payoff when both have already been seen outside hand/deck.
+  if(state.me.heroClass==='WARRIOR'&&!state.me.hand.some(c=>c.cardId==='JAIL_421')&&
+    all.filter(e=>e.cardId==='JAIL_421'&&Number(e.tags.CONTROLLER)===playerId&&
+      ['PLAY','GRAVEYARD'].includes(e.tags.ZONE)).length>=2)state.me.warptoothsSpent=true;
   if(state.me.heroClass==='PRIEST'||state.me.heroClass==='WARRIOR'){
     // An attachment to a player/hero may replace damage, change costs or trigger
     // a second effect. Preserve only whether that uncertainty exists.
@@ -217,6 +222,15 @@ export function publicState(parsed,playerId,cards={}){
     const capped=all.some(e=>affected.has(e.id)&&Object.entries(e.tags).some(([tag,value])=>
         /^(?:CANT_BE_DAMAGED|CANT_DROP_BELOW_1|HEAVILY_ARMORED|DAMAGE_CAP)$/.test(tag)&&Number(value)>0));
     state.opponent.uncertainDamageEffects=capped||effects.length>0;
+    if(state.me.heroClass==='WARRIOR'&&!capped&&effects.length&&effects.every(e=>{
+      const h=parsed.entities.get(Number(e.tags.ATTACHED));
+      // Crowley's aura is already counted from the live captain. The enemy
+      // Shattershambler affects only its owner's next Deathrattle play.
+      if(e.cardId==='CAP_106e')return h?.playerId===playerId&&state.me.board.some(c=>
+        c.cardId==='CAP_106'&&c.CARDTYPE==='MINION'&&!c.SILENCED&&!c.DORMANT);
+      if(e.cardId==='TID_078e')return h?.playerId===3-playerId;
+      return e.cardId==='REV_018e'&&h?.tags.CARDTYPE==='HERO'&&Number(h.tags.HEALTH)===40;
+    }))state.opponent.pirateEffectsKnown=true;
     // Keep the generic planner conservative. The shadow proof accounts for
     // Renathal's displayed health, Attendant auras and the player's Flay.
     if(state.me.heroClass==='PRIEST'&&!capped&&effects.length&&effects.every(e=>{
@@ -275,6 +289,7 @@ export function candidates(parsed,state){
   if(!state.me.current||state.step!=='MAIN_ACTION')return [];
   const result=[];
   const seenForgeCasts=new Set();
+  const oilTrades=new Set();
   for(const o of parsed.options?.items??[]){
     if(o.unsupported){
       // Only the two verified card identities determine the left/right choice.
@@ -300,6 +315,17 @@ export function candidates(parsed,state){
     if(o.error!=='NONE')continue;
     const e=parsed.entities.get(o.entityId);
     if(!e||Number(e.tags.CONTROLLER)!==state.me.playerId||!['HAND','PLAY'].includes(e.tags.ZONE))continue;
+    // The client reports two POWER options for Snake Oil. The targeted one
+    // casts it. Only the separate, targetless option can trade it.
+    if(e.tags.ZONE==='HAND'&&e.cardId==='WW_331t'&&o.type==='POWER'&&!o.targets.length){
+      const cast=parsed.options.items.some(x=>x.entityId===o.entityId&&x.type==='POWER'&&x.targets?.length);
+      if(cast&&state.me.mana>=1&&state.me.deckCount>0&&Number(e.tags.TRADEABLE??1)===1&&
+         state.me.hand?.some(c=>c.entityId===o.entityId&&c.cardId===e.cardId)&&!oilTrades.has(o.entityId)){
+        result.push({id:'o'+o.index,type:'TRADE',option:o.index,entityId:o.entityId});
+        oilTrades.add(o.entityId);
+      }
+      continue;
+    }
     if(e.tags.ZONE==='HAND'&&o.type==='POWER'&&!o.targets.length){
       const card=state.me.hand?.find(c=>c.entityId===o.entityId);
       if(forgeable(card)){

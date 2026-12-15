@@ -116,7 +116,7 @@ test('candidate mode requires its own installed profile and saves the pirate gui
     runBatch:async ({selection,driver})=>started.push({selection,driver})
   });
   const start=deck=>control.start(1,undefined,undefined,deck,undefined,'candidate','guide');
-  assert.deepEqual((await control.status()).candidateNetworks,{'warrior-pirate':'warrior-pirate-0.1.0+E404'});
+  assert.deepEqual((await control.status()).candidateNetworks,{'warrior-pirate':'warrior-pirate-0.1.0+E435'});
   await assert.rejects(start('random'),/固定套牌/);
   await assert.rejects(start('2'),/已安装策略网络/);
   await start('1');

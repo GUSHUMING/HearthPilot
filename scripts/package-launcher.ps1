@@ -29,7 +29,7 @@ try {
         'test/sandbox-game-install.test.mjs', 'test/model-relay.test.mjs', 'test/timed-ranked.test.mjs',
         'test/power.test.mjs', 'test/shadow-priest-decisions.test.mjs'
     )
-    foreach($model in 'priest-shadow-0.2.0','warrior-control-0.2.0','priest-shadow-0.2.0+E421','warrior-control-0.2.0+E379','warrior-pirate-0.1.0+E404','warrior-pirate-rage-0.1.0+E406','warlock-discard-0.1.0+E415','warlock-discard-0.1.0+E420'){
+    foreach($model in 'priest-shadow-0.2.0','warrior-control-0.2.0','priest-shadow-0.2.0+E421','warrior-control-0.2.0+E424','warrior-pirate-0.1.0+E435','warrior-pirate-rage-0.1.0+E435','warlock-discard-0.1.0+E415','warlock-discard-0.1.0+E420'){
         $network="models/selfplay/$model.json"
         if(& git ls-files -- $network){$paths+=$network}
     }

@@ -22,7 +22,7 @@ export function inspect(cards,deckCode){
     copies+=n;
     let raw=c&&rawCard(c,1);
     if(c?.id==='TOY_330')raw=assembleZilliax(raw,sideboards(list,cardDb()).modules,cardDb());
-    if(raw&&modelOf({game:{},full:true,additive:true},handCard(raw,true)))recognized+=n;
+    if(raw&&modelOf({game:{},full:true,additive:true,hasWild:true},handCard(raw,true)))recognized+=n;
     else missing.push({id:c?.id??dbf,name:c?.name??'?',n});
   }
   return {copies,recognized,missing};

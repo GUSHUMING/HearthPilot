@@ -2,6 +2,8 @@
 // Random summons/damage, draws and choices remain observation boundaries.
 export function discardModel(c){
   const t=c.text??'';
+  const barrage=/^when you play or discard this, deal (\d+) damage randomly split among all enemies\.?$/i.exec(t);
+  if(barrage)return {kind:'barrage',damage:Number(barrage[1])};
   const random=/^When you play or discard this, summon (a|an|one|two|three|\d+) random (\d+)-Cost minions?\.?$/i.exec(t);
   if(random)return {kind:'randomBodies',n:({a:1,an:1,one:1,two:2,three:3}[random[1].toLowerCase()]??Number(random[1])),cost:Number(random[2])};
   if(c.type==='MINION'

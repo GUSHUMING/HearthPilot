@@ -1,0 +1,186 @@
+{
+ "model": "warrior-pirate-rage-0.1.0+E435",
+ "file": "models/selfplay/warrior-pirate-rage-0.1.0+E435.json",
+ "deck": "warrior-pirate-rage",
+ "at": "2026-12-15T02:16:54.370Z",
+ "parsed": "synth",
+ "summary": {
+  "pass": 3,
+  "ok": 0,
+  "fail": 10,
+  "unsupported": 0,
+  "error": 0,
+  "categories": 0
+ },
+ "questions": [
+  {
+   "id": "fx:rage-distributor-captain",
+   "kind": "position",
+   "evidence": "user",
+   "top": "o2",
+   "result": "fail",
+   "pBest": 0.1251,
+   "pForbidden": 0.8418,
+   "notes": [
+    "deck trimmed 27->16",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:rage-distributor-hook",
+   "kind": "position",
+   "evidence": "user",
+   "top": "o1",
+   "result": "fail",
+   "pBest": 0.4958,
+   "pForbidden": 0.4998,
+   "notes": [
+    "deck trimmed 31->16",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:rage-hook-1215",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "o2t1",
+   "result": "pass",
+   "pBest": 0.8684,
+   "pForbidden": 0.1305,
+   "notes": [
+    "deck trimmed 31->20",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:rage-weapon-save",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "o1t1",
+   "result": "pass",
+   "pBest": 0.9872,
+   "pForbidden": 0.0009,
+   "notes": [
+    "deck trimmed 32->20",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:rage-wave-attack",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "o1",
+   "result": "fail",
+   "pBest": 0.4609,
+   "pForbidden": 0.5381,
+   "notes": [
+    "deck trimmed 31->19",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:rage-wave-cannon",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "o1",
+   "result": "fail",
+   "pBest": 0.2118,
+   "pForbidden": 0.7847,
+   "notes": [
+    "deck trimmed 30->19",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:rage-wave-setup",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "o2t1",
+   "result": "fail",
+   "pBest": 0.0001,
+   "pForbidden": 0.3571,
+   "notes": [
+    "deck trimmed 31->21",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:rage-wave-axe",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "o2t1",
+   "result": "fail",
+   "pBest": 0,
+   "pForbidden": 0.3115,
+   "notes": [
+    "deck trimmed 30->21",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:rage-wave-captain",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "o1",
+   "result": "fail",
+   "pBest": 0.0342,
+   "pForbidden": 0.527,
+   "notes": [
+    "deck trimmed 31->19",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:rage-wave-trade",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "o1",
+   "result": "fail",
+   "pBest": 0.0304,
+   "pForbidden": 0.5289,
+   "notes": [
+    "deck trimmed 31->19",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:rage-wave-hold",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "o1",
+   "result": "fail",
+   "pBest": 0.0049,
+   "pForbidden": 0.995,
+   "notes": [
+    "deck trimmed 31->19",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:rage-wave-before",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "o1",
+   "result": "pass",
+   "pBest": 0.9904,
+   "pForbidden": 0.0083,
+   "notes": [
+    "deck trimmed 31->19",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:rage-wave-wipe",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "o4t3",
+   "result": "fail",
+   "pBest": 0,
+   "pForbidden": 0.3269,
+   "notes": [
+    "deck trimmed 28->24",
+    "discardCount unknown"
+   ]
+  }
+ ]
+}

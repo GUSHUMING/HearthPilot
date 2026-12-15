@@ -1,4 +1,4 @@
-import {rankedContentBox,handGrab,mulligan,mulliganConfirm,hero,heroPower,endTurn} from './layout.mjs';
+import {rankedContentBox,handGrab,mulligan,mulliganConfirm,hero,heroPower,endTurn,ownDeck} from './layout.mjs';
 
 const radius=3;
 const validRect=r=>r&&[r.left,r.top,r.right,r.bottom].every(Number.isSafeInteger)&&r.left<r.right&&r.top<r.bottom;
@@ -17,7 +17,7 @@ function validate(area){
 function targets({width,height}){
   const box=rankedContentBox(width,height),points=[];
   for(let n=1;n<=10;n++)for(let i=0;i<n;i++)points.push(handGrab(box,i,n));
-  points.push(endTurn(box),hero(box),hero(box,'you'),heroPower(box),mulliganConfirm(box));
+  points.push(endTurn(box),hero(box),hero(box,'you'),heroPower(box),mulliganConfirm(box),ownDeck(box));
   for(const n of [3,4])for(let i=0;i<n;i++)points.push(mulligan(box,i,n));
   // Play, bottom result caption, both page controls and the nine deck tiles.
   points.push({x:1867*width/2560,y:1174*height/1440},{x:width/2,y:1354*height/1440});

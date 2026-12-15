@@ -26,7 +26,7 @@ import {holdValue,holdGuidance} from './fodder-hold.mjs';
 import {fromState} from './sim.mjs';
 import {shadowBurnLethal,shadowTurnAdvice} from './shadow-turn.mjs';
 import {deckName} from './deck.mjs';
-import {lifestealTradeNotes,warriorClearOptions} from './ladder-tactics.mjs';
+import {lifestealTradeNotes,pirateCannonLethal,pirateVolleyLethal,warriorClearOptions} from './ladder-tactics.mjs';
 
 // A queued nonlethal plan must pass the same fresh-state preservation ruling.
 // Historical engines omit this hook; the bridge keeps their behavior frozen.
@@ -138,7 +138,7 @@ function prepareDecision(state,full,{planner,directRules,admission,chamber,prese
   return {state,acts:full,crit,plans:{},defenses};
  }
  if(directRules){
-  const lethal=shadowBurnLethal(state,full);
+  const lethal=pirateCannonLethal(state,full)??pirateVolleyLethal(state,full)??shadowBurnLethal(state,full);
   if(lethal)return {lethal,rest:[]};
  }
  let crit=criteria(state,full),plans={},searchStats,comboPick;

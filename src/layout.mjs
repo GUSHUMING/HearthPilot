@@ -22,6 +22,7 @@ export const L={
   hero:{me:0.7667,you:0.1764,x:0.500},                 // 1280,1104 / 1280,254
   heroPower:{x:0.5914,me:0.7486,you:0.2188},           // 1514,1078 / 1514,315
   endTurn:{x:0.8125,y:0.4528},                         // 2080,652
+  ownDeck:{x:1348/1600,y:535/900},                    // own deck, archived g2t10.jpg
   mulligan:{y:0.500,step:0.156,confirm:{x:0.500,y:0.806}},
   discover:{y:0.486,step:0.2027},                      // MEASURED 2026-09-20: centres 756/1282/1794, y 700
   maxBoard:7,
@@ -105,6 +106,7 @@ export function dropSlot(box,slot,n,side='me'){
 export const hero=(box,side='me')=>at(box,L.hero.x,L.hero[side]);
 export const heroPower=(box,side='me')=>at(box,L.heroPower.x,L.heroPower[side]);
 export const endTurn=box=>at(box,L.endTurn.x,L.endTurn.y);
+export const ownDeck=box=>at(box,L.ownDeck.x,L.ownDeck.y);
 export const mulliganConfirm=box=>at(box,L.mulligan.confirm.x,L.mulligan.confirm.y);
 export function mulligan(box,i,n){
   if(n<1||i<0||i>=n)throw Error(`mulligan index ${i} of ${n}`);

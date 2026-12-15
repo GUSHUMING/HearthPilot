@@ -1,12 +1,13 @@
 # Apply desktop/resource settings to an EXISTING, SHUT-DOWN VMware VM.
 # Create its Windows 11 disk, UEFI and vTPM using VMware's wizard first.
 param([Parameter(Mandatory=$true)][string]$VmxPath,
-      [ValidateSet(4,6)][int]$VCpus=4,[switch]$CpuOnly)
+      [ValidateSet(4,6)][int]$VCpus=4,[switch]$CpuOnly,[switch]$LockDisplayOnly)
 $ErrorActionPreference='Stop'
 $target=(Resolve-Path -LiteralPath $VmxPath).Path
 if([IO.Path]::GetExtension($target) -ne '.vmx'){throw 'Expected a .vmx file'}
 $lockDir=$target+'.lck'
 if(Test-Path -LiteralPath $lockDir){throw 'Power off the VM and close its VMware tab before configuring it'}
+if($LockDisplayOnly -and ($CpuOnly -or $PSBoundParameters.ContainsKey('VCpus'))){throw 'Do not combine display locking with CPU settings'}
 if($CpuOnly -and !$PSBoundParameters.ContainsKey('VCpus')){throw 'Specify -VCpus for CPU-only changes'}
 # Round-trip even non-UTF8 VMX files byte for byte outside the ASCII settings.
 $encoding=[Text.Encoding]::GetEncoding(28591)
@@ -17,9 +18,19 @@ if($original -match '(?im)^\s*checkpoint\.vmState\s*=\s*"[^"]+"' -or
     throw 'VM is suspended or not cleanly powered off'
 }
 $text=$original
-$settings=@{numvcpus="$VCpus";'cpuid.coresPerSocket'="$VCpus"}
-if(!$CpuOnly){
-    $settings+=@{memsize='12288';'mks.enable3d'='TRUE';'svga.autodetect'='FALSE';'svga.maxWidth'='2560';'svga.maxHeight'='1440'}
+if($LockDisplayOnly){
+    # Broadcom 311172. Keep the resolution selected in Windows when the console resizes.
+    $settings=[ordered]@{
+        'guestInfo.svga.wddm.modeset'='FALSE'
+        'guestInfo.svga.wddm.modesetCCD'='FALSE'
+        'guestInfo.svga.wddm.modesetLegacySingle'='FALSE'
+        'guestInfo.svga.wddm.modesetLegacyMulti'='FALSE'
+    }
+}else{
+    $settings=@{numvcpus="$VCpus";'cpuid.coresPerSocket'="$VCpus"}
+    if(!$CpuOnly){
+        $settings+=@{memsize='12288';'mks.enable3d'='TRUE';'svga.autodetect'='FALSE';'svga.maxWidth'='2560';'svga.maxHeight'='1440'}
+    }
 }
 foreach($key in $settings.Keys){
     $line=$key+' = "'+$settings[$key]+'"'

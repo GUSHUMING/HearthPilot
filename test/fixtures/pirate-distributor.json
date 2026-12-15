@@ -1,0 +1,405 @@
+[
+ {
+  "id": "captain",
+  "state": {
+   "status": "RUNNING",
+   "step": "MAIN_ACTION",
+   "turn": 11,
+   "me": {
+    "playerId": 1,
+    "heroClass": "WARRIOR",
+    "handCount": 4,
+    "deckCount": 16,
+    "mana": 6,
+    "maxMana": 6,
+    "current": true,
+    "board": [
+     {
+      "entityId": 30,
+      "cardId": "HERO_01",
+      "CARDTYPE": "HERO",
+      "name": "Garrosh Hellscream",
+      "text": "",
+      "COST": 0,
+      "HEALTH": 30,
+      "DAMAGE": 8
+     },
+     {
+      "entityId": 31,
+      "cardId": "HERO_01bp",
+      "CARDTYPE": "HERO_POWER",
+      "name": "Armor Up!",
+      "text": "<b>Hero Power</b>\nGain $d2 Armor.",
+      "COST": 2
+     },
+     {
+      "entityId": 40,
+      "cardId": "TOY_518",
+      "CARDTYPE": "MINION",
+      "name": "Treasure Distributor",
+      "text": "After you summon a Pirate, give it +1 Attack.",
+      "COST": 1,
+      "ATK": 1,
+      "HEALTH": 2,
+      "EXHAUSTED": 1,
+      "ZONE_POSITION": 1
+     },
+     {
+      "entityId": 41,
+      "cardId": "DRG_024",
+      "CARDTYPE": "MINION",
+      "name": "Sky Raider",
+      "text": "<b>Battlecry:</b>& Add a random Pirate to your hand.",
+      "COST": 1,
+      "ATK": 2,
+      "HEALTH": 2,
+      "EXHAUSTED": 1,
+      "ZONE_POSITION": 2
+     }
+    ],
+    "hand": [
+     {
+      "entityId": 50,
+      "cardId": "JAIL_421",
+      "CARDTYPE": "MINION",
+      "name": "Warptooth",
+      "text": "[x]<b>Charge</b>. If four friendly\ncharacters take damage on\none of your turns, summon\n  this from hand or deck.",
+      "COST": 4,
+      "ATK": 3,
+      "HEALTH": 3,
+      "CHARGE": 1,
+      "ZONE_POSITION": 1
+     },
+     {
+      "entityId": 51,
+      "cardId": "CAP_106",
+      "CARDTYPE": "MINION",
+      "name": "Captain Crowley",
+      "text": "[x]Your Cannoneers fire\nan additional shot.\n<b>Battlecry</b>: Summon\n two 1/1 Cannoneers.",
+      "COST": 5,
+      "ATK": 4,
+      "HEALTH": 5,
+      "ZONE_POSITION": 2
+     },
+     {
+      "entityId": 52,
+      "cardId": "TOY_518",
+      "CARDTYPE": "MINION",
+      "name": "Treasure Distributor",
+      "text": "After you summon a Pirate, give it +1 Attack.",
+      "COST": 1,
+      "ATK": 1,
+      "HEALTH": 2,
+      "ZONE_POSITION": 3
+     },
+     {
+      "entityId": 53,
+      "cardId": "CAP_106",
+      "CARDTYPE": "MINION",
+      "name": "Captain Crowley",
+      "text": "[x]Your Cannoneers fire\nan additional shot.\n<b>Battlecry</b>: Summon\n two 1/1 Cannoneers.",
+      "COST": 5,
+      "ATK": 4,
+      "HEALTH": 5,
+      "ZONE_POSITION": 4
+     }
+    ]
+   },
+   "opponent": {
+    "playerId": 2,
+    "heroClass": "ROGUE",
+    "handCount": 8,
+    "deckCount": 18,
+    "mana": 0,
+    "maxMana": 5,
+    "secretCount": 0,
+    "uncertainDamageEffects": false,
+    "board": [
+     {
+      "entityId": 60,
+      "cardId": "HERO_03",
+      "CARDTYPE": "HERO",
+      "name": "Valeera Sanguinar",
+      "text": "",
+      "COST": 0,
+      "HEALTH": 30,
+      "DAMAGE": 5
+     },
+     {
+      "entityId": 61,
+      "cardId": "HERO_03bp",
+      "CARDTYPE": "HERO_POWER",
+      "name": "Dagger Mastery",
+      "text": "<b>Hero Power</b>\nEquip a 1/2 Dagger.",
+      "COST": 2
+     }
+    ]
+   }
+  },
+  "options": [
+   {
+    "type": "END_TURN",
+    "id": "o0",
+    "option": 0
+   },
+   {
+    "type": "POWER",
+    "option": 1,
+    "id": "o1",
+    "entityId": 50
+   },
+   {
+    "type": "POWER",
+    "option": 2,
+    "id": "o2",
+    "entityId": 51
+   },
+   {
+    "type": "POWER",
+    "option": 3,
+    "id": "o3",
+    "entityId": 52
+   },
+   {
+    "type": "POWER",
+    "option": 4,
+    "id": "o4",
+    "entityId": 53
+   },
+   {
+    "type": "POWER",
+    "option": 5,
+    "id": "o5",
+    "entityId": 31
+   }
+  ]
+ },
+ {
+  "id": "hook",
+  "state": {
+   "status": "RUNNING",
+   "step": "MAIN_ACTION",
+   "turn": 5,
+   "me": {
+    "playerId": 1,
+    "heroClass": "WARRIOR",
+    "handCount": 2,
+    "deckCount": 16,
+    "mana": 3,
+    "maxMana": 3,
+    "current": true,
+    "board": [
+     {
+      "entityId": 30,
+      "cardId": "HERO_01",
+      "CARDTYPE": "HERO",
+      "name": "Garrosh Hellscream",
+      "text": "",
+      "COST": 0,
+      "HEALTH": 30,
+      "DAMAGE": 8
+     },
+     {
+      "entityId": 31,
+      "cardId": "HERO_01bp",
+      "CARDTYPE": "HERO_POWER",
+      "name": "Armor Up!",
+      "text": "<b>Hero Power</b>\nGain $d2 Armor.",
+      "COST": 2
+     }
+    ],
+    "hand": [
+     {
+      "entityId": 50,
+      "cardId": "CAP_105",
+      "CARDTYPE": "SPELL",
+      "name": "Hook n' Heave",
+      "text": "<b>Discover</b> a Pirate.\nSummon two 1/1 Cannoneers.",
+      "COST": 2,
+      "ZONE_POSITION": 1
+     },
+     {
+      "entityId": 51,
+      "cardId": "TOY_518",
+      "CARDTYPE": "MINION",
+      "name": "Treasure Distributor",
+      "text": "After you summon a Pirate, give it +1 Attack.",
+      "COST": 1,
+      "ATK": 1,
+      "HEALTH": 2,
+      "ZONE_POSITION": 2
+     }
+    ]
+   },
+   "opponent": {
+    "playerId": 2,
+    "heroClass": "ROGUE",
+    "handCount": 8,
+    "deckCount": 18,
+    "mana": 0,
+    "maxMana": 2,
+    "secretCount": 0,
+    "uncertainDamageEffects": false,
+    "board": [
+     {
+      "entityId": 60,
+      "cardId": "HERO_03",
+      "CARDTYPE": "HERO",
+      "name": "Valeera Sanguinar",
+      "text": "",
+      "COST": 0,
+      "HEALTH": 30,
+      "DAMAGE": 5
+     },
+     {
+      "entityId": 61,
+      "cardId": "HERO_03bp",
+      "CARDTYPE": "HERO_POWER",
+      "name": "Dagger Mastery",
+      "text": "<b>Hero Power</b>\nEquip a 1/2 Dagger.",
+      "COST": 2
+     }
+    ]
+   }
+  },
+  "options": [
+   {
+    "type": "END_TURN",
+    "id": "o0",
+    "option": 0
+   },
+   {
+    "type": "POWER",
+    "option": 1,
+    "id": "o1",
+    "entityId": 50
+   },
+   {
+    "type": "POWER",
+    "option": 2,
+    "id": "o2",
+    "entityId": 51
+   },
+   {
+    "type": "POWER",
+    "option": 3,
+    "id": "o3",
+    "entityId": 31
+   }
+  ]
+ },
+ {
+  "id": "land",
+  "state": {
+   "status": "RUNNING",
+   "step": "MAIN_ACTION",
+   "turn": 9,
+   "me": {
+    "playerId": 1,
+    "heroClass": "WARRIOR",
+    "handCount": 2,
+    "deckCount": 16,
+    "mana": 5,
+    "maxMana": 5,
+    "current": true,
+    "board": [
+     {
+      "entityId": 30,
+      "cardId": "HERO_01",
+      "CARDTYPE": "HERO",
+      "name": "Garrosh Hellscream",
+      "text": "",
+      "COST": 0,
+      "HEALTH": 30,
+      "DAMAGE": 8
+     },
+     {
+      "entityId": 31,
+      "cardId": "HERO_01bp",
+      "CARDTYPE": "HERO_POWER",
+      "name": "Armor Up!",
+      "text": "<b>Hero Power</b>\nGain $d2 Armor.",
+      "COST": 2
+     }
+    ],
+    "hand": [
+     {
+      "entityId": 50,
+      "cardId": "CAP_102",
+      "CARDTYPE": "SPELL",
+      "name": "Land Ho!",
+      "text": "[x]Draw 2 cards.\nSummon two 1/1\nCannoneers.",
+      "COST": 4,
+      "ZONE_POSITION": 1
+     },
+     {
+      "entityId": 51,
+      "cardId": "TOY_518",
+      "CARDTYPE": "MINION",
+      "name": "Treasure Distributor",
+      "text": "After you summon a Pirate, give it +1 Attack.",
+      "COST": 1,
+      "ATK": 1,
+      "HEALTH": 2,
+      "ZONE_POSITION": 2
+     }
+    ]
+   },
+   "opponent": {
+    "playerId": 2,
+    "heroClass": "ROGUE",
+    "handCount": 8,
+    "deckCount": 18,
+    "mana": 0,
+    "maxMana": 4,
+    "secretCount": 0,
+    "uncertainDamageEffects": false,
+    "board": [
+     {
+      "entityId": 60,
+      "cardId": "HERO_03",
+      "CARDTYPE": "HERO",
+      "name": "Valeera Sanguinar",
+      "text": "",
+      "COST": 0,
+      "HEALTH": 30,
+      "DAMAGE": 5
+     },
+     {
+      "entityId": 61,
+      "cardId": "HERO_03bp",
+      "CARDTYPE": "HERO_POWER",
+      "name": "Dagger Mastery",
+      "text": "<b>Hero Power</b>\nEquip a 1/2 Dagger.",
+      "COST": 2
+     }
+    ]
+   }
+  },
+  "options": [
+   {
+    "type": "END_TURN",
+    "id": "o0",
+    "option": 0
+   },
+   {
+    "type": "POWER",
+    "option": 1,
+    "id": "o1",
+    "entityId": 50
+   },
+   {
+    "type": "POWER",
+    "option": 2,
+    "id": "o2",
+    "entityId": 51
+   },
+   {
+    "type": "POWER",
+    "option": 3,
+    "id": "o3",
+    "entityId": 31
+   }
+  ]
+ }
+]

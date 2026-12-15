@@ -12,6 +12,10 @@ import {NZOTH_POWERS,boarFeatures} from './boarlock.mjs';
 // and trials, offered as card ids) and the tokens it summons or shuffles. They enter the vocabulary
 // only when the list holds the maker, so the lists of the older nets keep the vocabulary they had.
 const MADE={
+  WW_331:['WW_331t'],
+  CAP_802:['CAP_802t'],CAP_404:['CAP_400t2t'],SW_433:['SW_433t3','SW_433t3a'],
+  JAIL_504:['JAIL_504t','JAIL_504t2','JAIL_504t3','JAIL_504t3p','JAIL_504tt01'],
+  ETC_076:['ETC_076t'],WW_051:['WW_051t'],TTN_429:['TTN_429t','TTN_429t2','TTN_429t3'],
   VAC_907:constellations,
   RLK_222:['RLK_222t1','RLK_222t2'],WW_372:['WW_372t'],TIME_873:['TIME_873t'],
   WW_0700:Array.from({length:7},(_,i)=>'WW_0700p'+(i+1)),
@@ -124,7 +128,7 @@ export const actSize=v=>KINDS.length+v.size+3+TARGET+v.size;
 const t=n=>(n??0)/10;
 const slot=(v,name)=>v.index.get(name)??v.size-1;
 const minions=bs=>bs.filter(b=>b.type==='MINION');
-const cost=(s,c,v)=>(v.extra||v.warrior||hasBoar(v)||c.raw?.cardId==='YOD_032')&&stateCost(c)?costOf(s,c):c.cost;
+const cost=(s,c,v)=>s.hasWild||(v.extra||v.warrior||hasBoar(v)||c.raw?.cardId==='YOD_032')&&stateCost(c)?costOf(s,c):c.cost;
 const afford=(s,c,v)=>v.corpses&&corpseCard(c)?(s.corpses??0)>=c.cost:cost(s,c,v)<=s.mana;
 const ready=b=>b.canAttack&&b.atk>0&&!b.frozen&&!b.dormant&&(b.attacks??0)<(b.maxAttacks??1);
 
@@ -196,6 +200,14 @@ function observe(s,v){
 // Whatever a step names: a body on the table, a card in hand, a location, a card still in the deck,
 // or a card of the database named by its id.
 function thing(s,id,v){
+  if(s.choice?.kind==='wildRes'){
+    const b=s.grave.find(x=>x.id===id);
+    if(b)return {name:b.name,cost:0,atk:b.atk,hp:b.maxHp,card:true,mine:true};
+  }
+  if(s.choice?.kind==='wildPriest'){
+    const r=s.game.classSpells.PRIEST[id];
+    if(r)return {name:r.name,cost:r.COST,atk:0,hp:0,card:true,mine:true};
+  }
   // Theotar exposes exactly the offered hand cards, never the rest of the enemy hand.
   if(s.choice?.kind==='theotarTake'&&s.choice.options.includes(id)){
     const card=s.them.hand.find(x=>x.id===id);

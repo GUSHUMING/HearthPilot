@@ -1,0 +1,25 @@
+{
+  "hero": "HERO_04",
+  "power": "HERO_04bp",
+  "deckCode": "AAEBAZ8FBvfQAp3sAszrA7jFBdaABtK5BgzYxwLZ/gL9uAPruQPTvQTi0wSZjgb1lQbt3waS4Aac6Aaf6AYAAA==",
+  "cards": {
+    "ICC_820": 1,
+    "GIL_203": 1,
+    "BAR_873": 1,
+    "ETC_418": 1,
+    "JAM_006": 1,
+    "VAC_507": 1,
+    "UNG_961": 2,
+    "BOT_909": 2,
+    "BT_020": 2,
+    "BT_025": 2,
+    "TID_098": 2,
+    "TID_077": 2,
+    "WW_336": 2,
+    "WW_051": 2,
+    "GDB_726": 2,
+    "GDB_728": 2,
+    "GDB_137": 2,
+    "GDB_138": 2
+  }
+}

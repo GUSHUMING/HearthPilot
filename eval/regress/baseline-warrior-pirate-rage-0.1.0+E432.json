@@ -1,0 +1,43 @@
+{
+ "model": "warrior-pirate-rage-0.1.0+E432",
+ "file": "models/selfplay/warrior-pirate-rage-0.1.0+E432.json",
+ "deck": "warrior-pirate-rage",
+ "at": "2026-12-15T01:00:17.294Z",
+ "parsed": "synth",
+ "summary": {
+  "pass": 0,
+  "ok": 0,
+  "fail": 2,
+  "unsupported": 0,
+  "error": 0,
+  "categories": 0
+ },
+ "questions": [
+  {
+   "id": "fx:rage-distributor-captain",
+   "kind": "position",
+   "evidence": "user",
+   "top": "o2",
+   "result": "fail",
+   "pBest": 0.0023,
+   "pForbidden": 0.9966,
+   "notes": [
+    "deck trimmed 27->16",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:rage-distributor-hook",
+   "kind": "position",
+   "evidence": "user",
+   "top": "o1",
+   "result": "fail",
+   "pBest": 0.0678,
+   "pForbidden": 0.9317,
+   "notes": [
+    "deck trimmed 31->16",
+    "discardCount unknown"
+   ]
+  }
+ ]
+}

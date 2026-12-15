@@ -232,7 +232,7 @@ function Sync-Networks([string]$SourceRoot=$seed) {
         Install-LushiGuestFile -Source (Join-Path $seed ("decks\$profile\"+$file)) -Destination (Join-Path $pirate $file)
     }
     }
-    foreach ($model in 'priest-shadow-0.2.0','warrior-control-0.2.0','priest-shadow-0.2.0+E421','warrior-control-0.2.0+E379','warrior-pirate-0.1.0+E404','warrior-pirate-rage-0.1.0+E406','warlock-discard-0.1.0+E415','warlock-discard-0.1.0+E420') {
+    foreach ($model in 'priest-shadow-0.2.0','warrior-control-0.2.0','priest-shadow-0.2.0+E421','warrior-control-0.2.0+E424','warrior-pirate-0.1.0+E435','warrior-pirate-rage-0.1.0+E435','warlock-discard-0.1.0+E415','warlock-discard-0.1.0+E420') {
         $source=Join-Path (Join-Path $seed 'models\selfplay') "$model.json"
         if ($model.Contains('+E') -and -not (Test-Path -LiteralPath $source -PathType Leaf)) { continue }
         $target=Join-Path $destination "$model.json"
@@ -520,7 +520,7 @@ try{
         $job = Start-Process -FilePath $resolution -ArgumentList '0 1 , 0 0 1920 1080' -WindowStyle Hidden -PassThru -Wait
         Start-Sleep -Seconds 2
         $screen = [Windows.Forms.SystemInformation]::PrimaryMonitorSize
-        if ($job.ExitCode -ne 0 -or [math]::Abs($screen.Width * 9 - $screen.Height * 16) -gt 16) {
+        if ($job.ExitCode -ne 0 -or $screen.Width -ne 1920 -or $screen.Height -ne 1080) {
             throw "VMware 分辨率工具返回 $($job.ExitCode)，当前屏幕 $($screen.Width)×$($screen.Height)。"
         }
         Report 'display_ready' "虚拟机屏幕已设为 $($screen.Width)×$($screen.Height)。"

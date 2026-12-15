@@ -1,0 +1,23 @@
+{
+  "hero": "HERO_09",
+  "power": "HERO_09bp",
+  "deckCode": "AAEBAa0GAtfOA7v3Aw6hBJEPurYD9PEDrfcD3aQFhY4GxKgG1cEG5OoG1uAH4foH5PoH/IkIAAA=",
+  "cards": {
+    "SCH_514": 1,
+    "SW_448": 1,
+    "DS1_233": 2,
+    "GVG_009": 2,
+    "YOD_032": 2,
+    "SW_012": 2,
+    "SW_446": 2,
+    "NX2_019": 2,
+    "WW_331": 2,
+    "TOY_381": 2,
+    "VAC_419": 2,
+    "GDB_310": 2,
+    "CAP_802": 2,
+    "BE_221": 2,
+    "BE_223": 2,
+    "BE_012": 2
+  }
+}

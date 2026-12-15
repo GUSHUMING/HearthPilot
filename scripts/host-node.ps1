@@ -1,4 +1,5 @@
-﻿$ErrorActionPreference='Stop'
+﻿param([string]$RunningExecutable)
+$ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 # The host dashboard starts Codex under the signed-in user's account. Use
 # installed Node first: a binary on a Low-labelled project volume inherits
@@ -6,7 +7,18 @@ $root=Split-Path $PSScriptRoot -Parent
 $installed=Get-Command node.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
 $candidates=@()
 if(Get-Command Get-AppxPackage -ErrorAction SilentlyContinue){
-    $pkg=Get-AppxPackage 'OpenAI.CodexPrimaryRuntime*' -ErrorAction SilentlyContinue | Sort-Object Version -Descending | Select-Object -First 1
+    $packages=@(Get-AppxPackage 'OpenAI.CodexPrimaryRuntime*' -ErrorAction SilentlyContinue | Sort-Object Version -Descending)
+    $pkg=$packages | Select-Object -First 1
+    # An idle dashboard can predate a runtime update. Only recognize a runner
+    # from a still-registered package of the same publisher. New launches
+    # always select the latest runtime.
+    if($RunningExecutable -and $pkg.PublisherId){
+        foreach($other in $packages){
+            if(!$other.InstallLocation -or $other.PublisherId -ne $pkg.PublisherId){continue}
+            $previous=Join-Path $other.InstallLocation 'dependencies\node\bin\node.exe'
+            if($previous -eq $RunningExecutable){$candidates+=$previous;break}
+        }
+    }
     if($pkg.InstallLocation){$candidates+=Join-Path $pkg.InstallLocation 'dependencies\node\bin\node.exe'}
 }
 if($installed){$candidates+=$installed.Source}

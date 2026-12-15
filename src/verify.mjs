@@ -55,6 +55,13 @@ export function verdict(before,action,after){
   // A location or hero power that asks "pick one" shows the prompt before its own tags move.
   const opened=!!after.choice&&after.choice.id!==before.choice?.id;
   const fromHand=hand0.some(c=>c.entityId===action.entityId);
+  if(action.type==='TRADE'){
+    if(!fromHand||gone.length)return 'misfire';
+    // A zero-cost cast also removes the Oil. Wait for the exchange, including
+    // the replacement card and the mana charge, before acknowledging the drag.
+    if(byId(hand1,action.entityId)||!hand1.some(c=>!byId(hand0,c.entityId)))return 'pending';
+    return after.me.mana===before.me.mana-1&&after.me.deckCount===before.me.deckCount?'ok':'pending';
+  }
   if(fromHand){
     if(!hand1.some(c=>c.entityId===action.entityId))return 'ok';
     // Our card is still there but another one left: the drag picked up its neighbour.

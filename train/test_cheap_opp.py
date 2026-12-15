@@ -164,6 +164,11 @@ with tempfile.TemporaryDirectory() as tmp:
     assert all(len(x.split(',')) == len(lines[0].split(',')) for x in lines)
     ck = torch.load(Path(tmp) / 'policy.pt', weights_only=True)
     assert set(ck['opp']) == {'warlock-discard'} and ck['iters'] == 4
+    counters = ck['opponent_run']['warlock-discard']
+    # Counters restart at resume, even though the global iteration number continues.
+    assert counters['updates'] == 2
+    assert counters['decisions'] == sum(int(line.split(',')[12]) for line in lines[-2:])
+    assert counters['games'] >= counters['wins'] + counters['draws']
     own = torch.load(Path(tmp) / 'ckpt' / 'opp-warlock-discard-iter-0003.pt', weights_only=True)
     assert own['deck'] == 'warlock-discard' and 'opp' not in own and own['net'].keys() == ck['net'].keys()
 print('cheap opponents ok')

@@ -1,7 +1,8 @@
 // Positive, realized sequencing witnesses. Memo holds only the preceding legal
 // alternatives, never a simulated reply, unobserved draw or prospective target.
 import {hero,hpOf} from './sim.mjs';
-import {active,pirate} from './pirate-warrior.mjs';
+import {active,count,pirate} from './pirate-warrior.mjs';
+import {shipHit,volley,weaponTrade} from './pirate-damage.mjs';
 
 const same=(a,b)=>a.kind===b.kind&&a.id===b.id&&a.targetId===b.targetId;
 const ready=b=>b?.type==='MINION'&&b.hp>0&&b.canAttack&&!b.frozen&&!b.dormant&&
@@ -52,6 +53,44 @@ function opened(s,next,legal,m,face){
 // A low-attack body survives while removing a known recurring enemy threat.
 // Skip near-lethal races and any removal with additional deaths or summons.
 const engines=new Set(['GVG_075','TOY_518','CAP_107t','CAP_104','TOY_381']);
+function pirateEvent(s,next,legal,m){
+  const face=hero(s,'opp'),me=hero(s,'me'),after=hero(next,'me');
+  if(!face||!me||!after||face.immune||face.ds||after.hp<=0||hero(next,'opp')?.hp<=0||
+     s.them.weapon?.cardId==='BT_781'||s.them.timers?.length||live(s,'YOD_022'))return null;
+  const dealt=hpOf(face)-hpOf(hero(next,'opp'));
+  const handCannon=s.weapon?.cardId==='CAP_103';
+  const {shots,hit,damage}=volley(count(s,'CAP_107t'),count(s,'CAP_106'),count(s,'CAP_104'));
+  if(m.kind==='play'){
+    const played=next.me.find(b=>b.id===m.id);
+    if(!played||!pirate(played)||hpOf(me)!==hpOf(after))return null;
+    const added=next.me.filter(b=>pirate(b)&&!s.me.some(a=>a.id===b.id));
+    // Reward actual stats and completed hits, never a prospective random shot.
+    if(added.length>1&&s.me.some(b=>active(b,'TOY_518')&&!b.canAttack&&!b.attacks)&&
+       added.every(b=>b.atk>(s.game.allById?.[b.cardId]??s.game.tokens?.[b.cardId])?.ATK))return 'burnGain';
+    if(s.opp.length===1&&count(s,'GVG_075')&&dealt===shipHit*count(s,'GVG_075')*added.length)
+      return 'burnGain';
+    return null;
+  }
+  if(m.kind!=='attack'||m.id!==me.id||!s.weapon)return null;
+  if(m.targetId===face.id){
+    if(handCannon&&shots&&s.opp.length===1&&dealt===me.atk+damage&&hpOf(after)===hpOf(me)&&
+       s.me.some(b=>['CAP_107t','CAP_106','CAP_104'].includes(b.cardId)&&!b.silenced&&!b.canAttack&&!b.attacks))
+      return 'burnGain';
+    return null;
+  }
+  const t=s.opp.find(b=>b.id===m.targetId);
+  if(s.opp.length!==2||!t||t.ds||t.reborn||t.lifesteal||t.immune||t.dormant||t.module||
+     /deathrattle/i.test(t.text)||next.opp.length!==1||next.me.length!==s.me.length||
+     hpOf(me)-hpOf(after)!==t.atk||dealt!==(handCannon?damage:0)||
+     hpOf(face)<=me.atk+damage*(handCannon?2:1))return null;
+  const saved=legal.filter(a=>a.kind==='attack'&&a.targetId===t.id&&a.id!==me.id)
+    .map(a=>s.me.find(b=>b.id===a.id)).filter(b=>ready(b)&&!b.ds&&b.hp<=t.atk&&b.atk>=t.hp);
+  const trade=weaponTrade({swing:me.atk,life:me.hp,armor:me.armor??0,retaliation:t.atk,enemyHp:t.hp,
+    pressure:s.them.weapon?.atk??0,engine:engines.has(t.cardId)&&!t.silenced,taunt:t.taunt,
+    savedAttack:t.taunt&&saved.length?Math.min(...saved.map(b=>b.atk)):0,
+    shots:handCannon?2*shots:0,hit});
+  return trade&&trade.after>(s.them.weapon?.atk??0)+6&&trade.value>0?'cleanTrade':null;
+}
 function engineTrade(s,next,legal,m,face){
   const t=s.opp.find(b=>b.id===m.targetId),a=s.me.find(b=>b.id===m.id);
   if(!engines.has(t?.cardId)||t.silenced||t.module||t.reborn||t.ds||t.poison||t.lifesteal||
@@ -69,8 +108,13 @@ export function deckEvent(before,legal,chosen,result,memo,profile){
   const next=result?.s;
   if(!['priest-shadow','warrior-pirate','warrior-pirate-rage'].includes(profile)||!before.game||before.choice||
      !result?.exact||!next||next.choice||before.turn!==next.turn||before.seat!==next.seat||
-     legal.length<2||!legal.some(m=>same(m,chosen))||before.them.weapon||
-     before.them.secretCount||before.them.secrets?.length||live(before,'CAP_104'))return null;
+     legal.length<2||!legal.some(m=>same(m,chosen))||
+     before.them.secretCount||before.them.secrets?.length)return null;
+  if(profile!=='priest-shadow'){
+    const event=pirateEvent(before,next,legal,chosen);
+    if(event)return event;
+  }
+  if(before.them.weapon||live(before,'CAP_104'))return null;
   const face=hero(before,'opp'),target=hero(next,'opp');
   if(!face||face.immune||face.stealth||face.ds||face.id!==target?.id||
      !(target.hp>0&&hero(next,'me')?.hp>0)||hpOf(hero(before,'me'))!==hpOf(hero(next,'me')))return null;

@@ -134,6 +134,8 @@ export class Arena{
     }
     const seats=this.pairing(seed);
     if(this.swap&&seed&1)seats.reverse();
+    // Aya forces the Coin. Swap the controller labels along with the lists.
+    if(this.lists[seats[0]].cards.JAIL_504&&!this.lists[seats[1]].cards.JAIL_504)seats.reverse();
     Object.assign(t,{s:newGame({lists:seats.map(i=>this.lists[i]),seed}),seed,steps:0,memo:[{},{}],seats,restarted:false,
       ...(this.rival?{mine:seed&1,pick:RIVALS[this.rival](seed)}:{})});
     return this.settle(t);

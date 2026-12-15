@@ -1,0 +1,25 @@
+{
+  "hero": "HERO_03",
+  "power": "HERO_03bp",
+  "deckCode": "AAEBAaIHBvTdBMygBe6eBqCzBsGXB6XYBwztAoYJgrQC9bsC590D890DvYAEt7MEwaEF38MFjNYGw/gHAAA=",
+  "cards": {
+    "REV_938": 1,
+    "RLK_567": 1,
+    "DEEP_014": 1,
+    "TOY_519": 1,
+    "TLC_515": 1,
+    "JAIL_504": 1,
+    "EX1_144": 2,
+    "EX1_145": 2,
+    "KAR_711": 2,
+    "CFM_630": 2,
+    "DMF_515": 2,
+    "DMF_519": 2,
+    "DED_004": 2,
+    "TSC_916": 2,
+    "RLK_573": 2,
+    "ETC_076": 2,
+    "VAC_460": 2,
+    "BE_721": 2
+  }
+}

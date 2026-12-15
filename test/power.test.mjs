@@ -221,3 +221,39 @@ test('Flay markers in hand are not player echoes, Deacon tracks activation, dama
  assert.deepEqual(state().me.pendingShadowEchoes,['flay','foresight']);
  assert.equal(state().opponent.shadowEffectsKnown,undefined);
 });
+
+test('the held Stoneskin Armorer changes decision state when its Battlecry activates',()=>{
+ const parser=createParser().feed(fixture+'\n'+power('FULL_ENTITY - Creating ID=24 CardID=TTN_469\ntag=ZONE value=HAND\ntag=CONTROLLER value=1\ntag=CARDTYPE value=MINION')+'\n');
+ const state=()=>publicState(parser.result(),1);
+ const held=s=>s.me.hand.find(c=>c.cardId==='TTN_469');
+ const before=state();
+ assert.equal(held(before).POWERED_UP,0);
+ parser.feed(power('TAG_CHANGE Entity=24 tag=POWERED_UP value=1')+'\n');
+ const after=state();
+ assert.equal(held(after).POWERED_UP,1);
+ assert.notEqual(before.decisionFingerprint,after.decisionFingerprint);
+});
+
+test('Crowley with an opposing Shattershambler still has known Pirate damage, unknown effects invalidate it',()=>{
+ const entities=new Map([[1,{id:1,playerId:1,tags:{CONTROLLER:'1'}}],[2,{id:2,playerId:2,tags:{CONTROLLER:'2'}}]]);
+ const add=(id,cardId,tags)=>entities.set(id,{id,cardId,tags:{ZONE:'PLAY',CONTROLLER:'1',CARDTYPE:'ENCHANTMENT',...tags}});
+ add(3,'warrior',{CARDTYPE:'HERO',HEALTH:'30'});
+ add(4,'foe',{CARDTYPE:'HERO',HEALTH:'40',CONTROLLER:'2'});
+ add(5,'REV_018e',{ATTACHED:'4',CONTROLLER:'2'});
+ add(6,'CAP_106',{CARDTYPE:'MINION'});
+ add(7,'CAP_106e',{ATTACHED:'1'});
+ add(8,'TID_078e',{ATTACHED:'2',CONTROLLER:'2'});
+ const state=()=>publicState({entities,choices:new Map(),game:{tags:{TURN:'11'}}},1,{warrior:{cardClass:'WARRIOR'}});
+ const before=state();
+ assert.equal(before.opponent.pirateEffectsKnown,true);
+ assert.equal(before.opponent.uncertainDamageEffects,true);
+ entities.get(6).tags.SILENCED='1';
+ assert.ok(!state().opponent.pirateEffectsKnown);
+ delete entities.get(6).tags.SILENCED;
+ entities.get(4).tags.DAMAGE_CAP='1';
+ assert.ok(!state().opponent.pirateEffectsKnown);
+ delete entities.get(4).tags.DAMAGE_CAP;
+ add(9,'unknown',{ATTACHED:'1'});
+ assert.ok(!state().opponent.pirateEffectsKnown);
+ assert.notEqual(before.decisionFingerprint,state().decisionFingerprint);
+});

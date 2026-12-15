@@ -96,7 +96,7 @@ function outcome(s){
 
 // Nothing hidden and nothing unmodelled may change the arithmetic of a visible swing.
 // Both direct shadow rules share this domain, so a new rule cannot widen it by accident.
-function shadowDomain(state,{burn=false}={}){
+function shadowDomain(state,{burn=false,oil=false}={}){
   if(state.choice||deckName(state)!=='priest-shadow'||state.opponent?.secretCount!==0||
     (state.opponent.uncertainDamageEffects!==false&&!(burn&&state.opponent.shadowEffectsKnown===true)))return null;
   const all=[...state.me.board,...(state.me.hand??[]),...state.opponent.board];
@@ -113,16 +113,32 @@ function shadowDomain(state,{burn=false}={}){
     if(c.CARDTYPE==='WEAPON'&&c.cardId==='CS2_082'&&!c.text)continue; // Rogue's plain Wicked Knife
     if(['WEAPON','LOCATION'].includes(c.CARDTYPE)&&(burn||c.text))return null;
     if(c.CARDTYPE!=='MINION'||Number(c.SILENCED)||Number(c.DORMANT))continue;
+    if(oil&&c.cardId==='GDB_310'&&state.me.board.includes(c))continue;
     if([angel,attendant,bomber,'YOD_032','WW_331','SW_444','BE_012'].includes(c.cardId))continue;
     if(c.text&&!/^(?:(?:taunt|rush|charge|windfury|stealth|divine shield)[\s,.]*)+$/i.test(body(c,'me').text))return null;
   }
   return {entities,foe,own,emptyBurn};
 }
 
+// Do not let a draw replace the last point of damage. Only prove the
+// immediate cast, without extending the multi-step search through Spellburst.
+export function oilFinisher(state,actions){
+  const hand=state.me?.hand??[];
+  if(!hand.some(c=>c.cardId==='WW_331t')||!state.opponent?.board||!state.me.board)return null;
+  const oracles=state.me.board.filter(c=>c.cardId==='GDB_310'&&c.CARDTYPE==='MINION'&&!Number(c.SILENCED)&&!Number(c.DORMANT));
+  if(!oracles.length||state.me.drawHazards?.length)return null;
+  const domain=shadowDomain(state,{burn:true,oil:true});
+  if(!domain||Number(domain.foe.DIVINE_SHIELD)||hpOf(body(domain.foe,'opp'))>oracles.length)return null;
+  return actions.find(a=>a.type==='POWER'&&a.targetId===domain.foe.entityId&&hand.some(c=>
+    c.cardId==='WW_331t'&&c.entityId===a.entityId&&(c.COST??c.baseCost)<=state.me.mana))??null;
+}
+
 // A hard rule has a narrower domain than the ranking heuristic. Enumerate only
 // visible actions whose damage is accounted for, stopping when either hero dies.
 // Execute one legal step, then obtain a fresh position to prove the rest again.
 export function shadowBurnLethal(state,full){
+  const oil=oilFinisher(state,full);
+  if(oil)return {action:oil,source:'shadow_burn_lethal',proof:{actions:[oil.id]}};
   const domain=shadowDomain(state,{burn:true});
   if(!domain)return null;
   const {entities,foe}=domain;

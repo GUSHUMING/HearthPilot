@@ -87,7 +87,7 @@ export async function next({shot,skip}={}){
  const p=prepare(s.state,full,{planner:PLANNER,admission:trace.admission});
  const onlyLegal=p.forced?.source==='forced_legal_action'&&rawActions.length===1;
  const singleFirst=p.forced?.source==='forced_single_first'&&!(FOLLOW_NET||NET_ADVICE);
- const shortcut=p.lethal?.source==='shadow_burn_lethal'?p.lethal:
+ const shortcut=['shadow_burn_lethal','pirate_cannon_lethal'].includes(p.lethal?.source)?p.lethal:
   onlyLegal||singleFirst||p.forced?.source==='forced_lethal'||p.forced?.source==='control_armor_up'?p.forced:null;
  if(shortcut){
   await record({createdAt:new Date().toISOString(),plannerVersion,state:s.state,options:full,rawOptions:rawActions,

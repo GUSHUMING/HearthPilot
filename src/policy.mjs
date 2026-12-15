@@ -1,5 +1,6 @@
 import {isCurse,roles,mulliganWR,mulliganKept,mulliganRelative,bodies,summoned,buffImpact,valuableBuff,buffManaReserve} from './describe.mjs';
 import {lethalStrike,enemyHero,heroHp,faceDamage} from './lethal.mjs';
+import {discardGrowth,discardModel} from './discard-model.mjs';
 import {canCastForgeable,forgeable,isCoin} from './power.mjs';
 import {deckFor,deckName} from './deck.mjs';
 import {mulliganTable} from './mulligan-table.mjs';
@@ -14,8 +15,8 @@ import {handRetentionAssessment} from './hand-retention.mjs';
 import {search,score,actionFor} from './plan.mjs';
 import {FODDER_HOLD_VERSION,holdValue} from './fodder-hold.mjs';
 import {releasing} from './rule-release.mjs';
-import {shadowTacticalVetoes,warriorTacticalVetoes} from './ladder-tactics.mjs';
-import {shadowBurnLethal} from './shadow-turn.mjs';
+import {armorPowerAmount,shadowTacticalVetoes,warriorTacticalVetoes} from './ladder-tactics.mjs';
+import {shadowBurnLethal,oilFinisher} from './shadow-turn.mjs';
 const isDH=state=>deckFor(state).name==='dh-void';
 
 // Explicit user correction: early tempo takes precedence over speculative combos.
@@ -226,18 +227,21 @@ function drawKills(state){
  if(!board.some(c=>c.CARDTYPE==='HERO'))return ()=>false;
  return a=>{
   const c=hand.find(x=>x.entityId===a.entityId)??board.find(x=>x.entityId===a.entityId&&x.CARDTYPE==='HERO_POWER');
-  const n=drawCount(c,state),dmg=n?selfDamageCost(c)+worstDraw(state,n,{played:hand.includes(c)}):0;
+  const n=a.type==='TRADE'?1:drawCount(c,state),dmg=n?selfDamageCost(c)+worstDraw(state,n,{played:hand.includes(c)}):0;
   const armorBeforeDraw=c?.name==='Shield Block'?5:0;
   return dmg>0&&dmg>=hp+armorBeforeDraw;
  };
 }
 function wastedBurn(state,actions){
  const hero=enemyHero(state);
+ const oil=oilFinisher(state,actions);
  const mine=(state.me?.board??[]).find(c=>c.CARDTYPE==='HERO');
  const hand=state.me?.hand??[];
  const room=faceDamage(state,actions);
  return a=>{
   const card=hand.find(c=>c.entityId===a.entityId);
+  // Jam Session buffs the selected ally and damages everyone else.
+  if(a===oil||a.type==='TRADE'||card?.cardId==='JAM_013')return false;
   const m=card?.CARDTYPE==='SPELL'&&BURN.exec(flat(card.text));
   if(!m)return false;
   if(mine&&a.targetId===mine.entityId)return true;
@@ -260,14 +264,16 @@ function wastedBurn(state,actions){
 // User ruling (2026-09-25, game 8): turn 3, Coin + Soul Barrage into an empty board -- six to the
 // face of a 30-hp hero. 「應該是打手下，而不是離斬殺很遠還用法術打臉」. A random-split spell with no
 // enemy minion is pure face damage; outside burn range it waits for a board to clear.
-function splitToFace(state){
+function splitToFace(state,actions){
  const hand=state.me?.hand??[];
  const minions=(state.opponent?.board??[]).some(c=>c.CARDTYPE==='MINION');
  const foe=enemyHero(state);
  const far=!!foe&&heroHp(foe)>BURN_RANGE;
+ const face=far&&!minions?faceDamage(state,actions):0;
  return a=>{
   if(minions||!far)return false;
   const card=hand.find(c=>c.entityId===a.entityId);
+  if(card?.cardId==='RLK_534'&&face+discardModel({type:card.CARDTYPE,text:textOf(card)}).damage>=heroHp(foe))return false;
   return card?.CARDTYPE==='SPELL'&&SPLITS_DAMAGE.test(flat(card.text));
  };
 }
@@ -689,6 +695,50 @@ function occultistPick(state,actions){
  return splitBurnWaits(state,actions,a=>picks(a)?inHand(a.targetId):null);
 }
 
+// Evaluate the Duke's *offered* face attack, never a Rush-only body or a
+// projection through Taunt. The damage ceiling can justify keeping a play
+// available, but a random split must never become a queued lethal.
+export function dukeSetup(state,actions){
+ if(state.choice||deckName(state)!=='warlock-discard')return null;
+ const board=state.me?.board??[],hand=state.me?.hand??[],foe=enemyHero(state);
+ if(!foe||on(foe,'IMMUNE')||on(foe,'DIVINE_SHIELD')||state.opponent?.secretCount>0||state.opponent?.uncertainDamageEffects)return null;
+ const dukes=board.filter(c=>c.cardId==='CATA_493'&&!on(c,'SILENCED')&&!on(c,'FROZEN')&&!on(c,'DORMANT')
+   &&actions.some(a=>a.entityId===c.entityId&&a.targetId===foe.entityId));
+ if(!dukes.length)return null;
+ const growth=dukes.reduce((sum,c)=>sum+discardGrowth({name:c.name,text:textOf(c)}),0);
+ const gap=heroHp(foe)-faceDamage(state,actions);
+ if(!growth||gap<=0)return null;
+ const mana=Number(state.me.mana),cards=new Map(hand.map(c=>[c.entityId,c]));
+ const barrages=hand.filter(c=>c.cardId==='RLK_534');
+ const damage=c=>discardModel({type:c.CARDTYPE,text:textOf(c)}).damage??0;
+ const plays=actions.filter(a=>cards.get(a.entityId)?.cardId==='CATA_490'&&cards.has(a.targetId)
+   &&costOf(cards.get(a.entityId))<=mana);
+ const setup=action=>({action,dukes,growth});
+ for(const a of plays){
+  const lost=cards.get(a.targetId);
+  if(lost.cardId!=='RLK_534')continue;
+  const left=mana-costOf(cards.get(a.entityId));
+  const other=barrages.find(c=>c.entityId!==lost.entityId&&costOf(c)<=left);
+  if(gap>growth+damage(lost)+(other?damage(other):0))continue;
+  // A ready Chamber costs no mana. Keep the second discard available
+  // before using up the chosen discard or spending the Duke's attack.
+  if(other&&gap>growth+damage(lost)){
+   const site=actions.find(x=>board.some(c=>c.entityId===x.entityId&&c.cardId==='WON_103'
+    &&!on(c,'EXHAUSTED')&&!Number(c.LOCATION_ACTION_COOLDOWN)));
+   const risk=drawImpact(state,2,{played:true});
+   if(site&&risk.damageMax!=null&&risk.damageMax<myHeroHp(state)&&!risk.burnMax&&!risk.fatigueDraws)
+    return {...setup(site),before:a.entityId};
+  }
+  return setup(a);
+ }
+ // A guaranteed +2 can itself finish the game without any missiles.
+ if(gap<=growth){
+  const body=plays.find(a=>bodiesOnDiscard(cards.get(a.targetId)));
+  if(body)return setup(body);
+ }
+ return null;
+}
+
 // User ruling (2026-09-30, game 4, turn 4): 「這邊 先鴨嘴龍再buff」. Two mana, Entropic
 // Continuity and Platysaur in hand; Jev buffed first, and Platysaur came down after as a bare
 // 1/2. strategy.md already said bodies before buffs and the plan text even named Platysaur as
@@ -1006,18 +1056,28 @@ const locationResting=state=>{
 // check allows, our minions' attacks wait; they come back once the hero has swung.
 function weaponFirst(state,out){
  const board=state.me?.board??[];
- const hero=board.find(c=>c.CARDTYPE==='HERO');
- if(!hero||!board.some(c=>c.CARDTYPE==='WEAPON'))return out;
+ const hero=board.find(c=>c.CARDTYPE==='HERO'),weapon=board.find(c=>c.CARDTYPE==='WEAPON');
+ if(!hero||!weapon)return out;
  const swings=out.filter(a=>a.entityId===hero.entityId&&isAttackAction(state,a));
  if(!swings.length)return out;
+ // A sweep can kill a ready attacker. Keep its actual targets available
+ // while the Pirate ordering check compares attacking with playing first.
+ if(['warrior-pirate','warrior-pirate-rage'].includes(deckName(state))&&
+    (state.me.hand??[]).some(c=>out.some(a=>a.entityId===c.entityId)&&
+      (['JAM_013','EDR_570'].includes(c.cardId)||c.CARDTYPE==='MINION'&&
+        board.some(b=>b.cardId==='YOD_022'&&!on(b,'SILENCED')&&!on(b,'DORMANT')))))return out;
+ if(deckName(state)==='warlock-discard'&&lethalStrike(state,out))return out;
  // User ruling (2026-09-29, game 16, turn 20): 「遇到聖盾手下，應該先讓低攻擊的人先破盾」. The hero
  // at 9 Health popped a 7/9 Chronological Drake's shield itself while a 1-Attack Boneweb Egg could
  // have. A Divine Shield is popped by the smallest attacker, so a minion with less Attack than
  // the hero may still swing into one.
  const foe=new Map((state.opponent?.board??[]).map(c=>[c.entityId,c]));
- const heroAtk=Number(hero.ATK??0);
+ const heroAtk=Number(hero.ATK??weapon.ATK??0);
  const pops=a=>on(foe.get(a.targetId),'DIVINE_SHIELD')&&Number(board.find(c=>c.entityId===a.entityId)?.ATK??0)<heroAtk;
- return out.filter(a=>!isAttackAction(state,a)||a.entityId===hero.entityId||pops(a));
+ // A weapon that cannot finish a defender must not hide an advantageous
+ // trade into it. Otherwise freeTradesEnd sees only hero attacks and passes.
+ const trades=deckName(state)==='warlock-discard'?freeTrades(state,out).filter(a=>hpNow(foe.get(a.targetId))>heroAtk):[];
+ return out.filter(a=>!isAttackAction(state,a)||a.entityId===hero.entityId||pops(a)||trades.includes(a));
 }
 // User ruling (2026-10-10 batch game 18, our turn 4): Chronoclaws went on and its swing discarded
 // Soul Barrage -- 4 + 5 damage spent on a 0/2 Bloated Leech that our minions could trade into for
@@ -1051,7 +1111,7 @@ export function freeTrades(state,actions){
  return actions.filter(a=>{
   if(!isAttackAction(state,a))return false;
   const t=foe.get(a.targetId),me=board.find(c=>c.entityId===a.entityId);
-  if(!t||me?.CARDTYPE!=='MINION'||on(t,'DIVINE_SHIELD')||on(t,'POISONOUS'))return false;
+  if(!t||me?.CARDTYPE!=='MINION'||on(t,'DIVINE_SHIELD')||on(t,'POISONOUS')||on(t,'IMMUNE')||on(t,'DORMANT'))return false;
   const kills=Number(me.ATK??0)>=hpNow(t)||on(me,'POISONOUS');
   return kills&&(hpNow(me)>Number(t.ATK??0)||on(me,'DIVINE_SHIELD'));
  });
@@ -1175,6 +1235,13 @@ export function vetoes(state){
   if(p&&selfDamageCost(p)>0&&boardLethal)return 'boardLethalTap';
   if(p&&tapExposesBoardLethal(state,p))return 'tapExposesBoardLethal';
   if(resting(a))return 'locationResting';
+  // On turn one after Armor Vendor, a spare crystal cannot even buy
+  // Armor Up. Preserve Coin for a later clear. Keep spell triggers and
+  // actual Coin -> armor lines available on other Warrior boards.
+  if(h&&isCoin(h)&&deckName(state)==='warrior-control'&&coinDead&&state.me.maxMana===1&&
+     state.me.mana===0&&hand.length<9&&state.opponent?.secretCount===0&&
+     board.every(c=>c.CARDTYPE==='HERO'||c.CARDTYPE==='HERO_POWER'||c.cardId==='YOP_032')&&
+     !state.opponent.board?.some(c=>c.CARDTYPE==='MINION'))return 'deadCoin';
   if(h&&isCoin(h)&&deckName(state)!=='warrior-control'){
    if(coinDead)return 'deadCoin';
    if(coinTap)return 'coinOnlyTaps';
@@ -1274,7 +1341,7 @@ export function constrainActions(state,actions,{trace,admission=combinationAdmis
  if(passiveEggCoin(state))prefer('passiveEggCoin',out.filter(a=>!(state.me?.hand??[]).some(c=>c.entityId===a.entityId&&isCoin(c))));
  prefer('castBeforeSwing',castBeforeSwing(state,out));
  {const burn=wastedBurn(state,actions);prefer('wastedBurn',out.filter(a=>!burn(a)));}
- {const split=splitToFace(state);prefer('splitToFace',out.filter(a=>!split(a)));}
+ {const split=splitToFace(state,out);prefer('splitToFace',out.filter(a=>!split(a)));}
  {const od=overdrawWaits(state);prefer('overdrawWaits',out.filter(a=>!od(a)));}
  prefer('guldanWaits',guldanWaits(state,out));
  prefer('noIdleTurn',noIdleTurn(state,out));
@@ -1293,8 +1360,10 @@ export function constrainActions(state,actions,{trace,admission=combinationAdmis
   if(next.length)took('wastedFodder',next);
  }
  prefer('doomedPick',doomedPick(state,out));
- prefer('boardFirstDiscard',boardFirstDiscard(state,out));
- prefer('occultistPick',occultistPick(state,out));
+ if(!dukeSetup(state,out)){
+  prefer('boardFirstDiscard',boardFirstDiscard(state,out));
+  prefer('occultistPick',occultistPick(state,out));
+ }
  prefer('swarmOccultist',swarmOccultist(state,out));
  prefer('counterFirst',counterFirst(state,out));
  const g=guaranteedDiscard(state,legal);
@@ -1500,7 +1569,7 @@ export function forcedAction(state,actions){
    state.opponent?.secretCount===0&&state.opponent.uncertainDamageEffects===false){
   const board=[...(state.me.board??[]),...(state.opponent.board??[])];
   const quiet=board.every(c=>c.CARDTYPE==='HERO'||(c.CARDTYPE==='HERO_POWER'&&!/passive/i.test(c.text??'')));
-  const power=state.me.board?.find(c=>c.cardId==='HERO_01bp');
+  const power=state.me.board?.find(c=>armorPowerAmount(c)>0);
   const use=power&&actions.find(a=>a.type==='POWER'&&a.entityId===power.entityId&&a.targetId==null);
   const hero=state.me.board?.find(c=>c.CARDTYPE==='HERO');
   const wantsZeroArmor=!Number(hero?.ARMOR)&&(state.me.hand??[]).some(c=>c.cardId==='TOY_907');

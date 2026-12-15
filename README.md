@@ -5,9 +5,9 @@
 | 狂野套牌 | 策略选择 | 牌表与说明 |
 | --- | --- | --- |
 | 暗牧 | 正式版 0.2.0 或试用 E421 | [牌表](decks/priest-shadow/list.json) |
-| 40 张防战 | 正式版 0.2.0 或试用 E379 | [牌表](decks/warrior-control/list.json) |
-| 海盗战 | 固定套牌后试用 E404 | [牌表](decks/warrior-pirate/list.json) |
-| 海盗战2 | 固定套牌后试用 E406 | [牌表](decks/warrior-pirate-rage/list.json) |
+| 40 张防战 | 正式版 0.2.0 或试用 E424 | [牌表](decks/warrior-control/list.json) |
+| 海盗战 | 固定套牌后试用 E435 | [牌表](decks/warrior-pirate/list.json) |
+| 海盗战2 | 固定套牌后试用 E435 | [牌表](decks/warrior-pirate-rage/list.json) |
 | 弃牌术 | 自动匹配 E415，固定套牌可试用 E420 | [牌表](decks/warlock-discard/list.json) · [导入代码与对照结果](docs/wild-candidates.md#弃牌术-e415) |
 
 首次使用请阅读[本地配置与隐私说明](docs/PRIVACY.md)。只需离线模拟时，使用 Node.js 24 在项目目录运行 `npm ci`，然后执行 `npm run selfplay -- 20 1 warrior-pirate-rage priest-shadow`。

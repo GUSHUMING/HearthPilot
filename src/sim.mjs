@@ -12,12 +12,14 @@
 
 import {textOf,heroAttackGain,ignoresTaunt,immediateDraws} from './mechanics.mjs';
 import {drawImpact} from './draw-risk.mjs';
+import {wildModel,wildTargets,wildCost,wildSeatKeys,createWildRules} from './wild-meta.mjs';
 import {assessEffect} from './effect-state.mjs';
 import {discardModel,discardGrowth} from './discard-model.mjs';
 import {addNzothMoves,boarDeaths,boarSpell,hasRattle,nzothTargets} from './boarlock.mjs';
 import {matchupObjective} from './matchup-objective.mjs';
 import {highlanderModel,singleton,finley,removeTop,discountBottom,loadBullet,boomboss,explode,feedHamm,constellations} from './highlander.mjs';
 import {active as activePirateEffect,count as pirateEffects,pirate,pirateModel,applauseDraws,captains} from './pirate-warrior.mjs';
+import {shipHit,volley as pirateVolley} from './pirate-damage.mjs';
 const flat=t=>textOf({text:t});
 const on=(c,tag)=>c?.[tag]===1||c?.[tag]==='1';
 const num=v=>Number(v??0);
@@ -107,7 +109,7 @@ export function fromState(state,actions=[],{full=false}={}){
     b.rushOnly=b.canAttack&&!!oppHero&&!b.targets.has(oppHero.id)&&(!tauntUp||b.rush);
     b.maxAttacks=b.windfury?2:1;
   }
-  const plays=new Set(actions.filter(a=>a.targetId==null&&(state.me.hand??[]).some(c=>c.entityId===a.entityId)).map(a=>a.entityId));
+  const plays=new Set(actions.filter(a=>a.type!=='TRADE'&&a.targetId==null&&(state.me.hand??[]).some(c=>c.entityId===a.entityId)).map(a=>a.entityId));
   // A battlecry that discards a chosen card is offered once per hand target.
   const inHand=id=>(state.me.hand??[]).some(c=>c.entityId===id);
   for(const a of actions)if(a.targetId!=null&&inHand(a.entityId)&&inHand(a.targetId))plays.add(a.entityId);
@@ -118,7 +120,7 @@ export function fromState(state,actions=[],{full=false}={}){
     for(const c of state.me.hand??[])if(c.CARDTYPE==='MINION'&&cost(c)<=num(state.me.mana))plays.add(c.entityId);
   const aims=new Map(),sites=[];
   if(full){
-    for(const a of actions)if(inHand(a.entityId)){
+    for(const a of actions)if(a.type!=='TRADE'&&inHand(a.entityId)){
       plays.add(a.entityId);
       if(a.targetId!=null&&!inHand(a.targetId))aims.set(a.entityId,[...(aims.get(a.entityId)??[]),a.targetId]);
     }
@@ -246,7 +248,6 @@ const drawFrom=(s,n)=>{
 // is its Deathrattle (Boneweb Egg; Platysaur through drawMinionModel).
 const DISCOVER_DECK=/^discover another card from your deck\. make it temporary\.?$/i;
 const BOLT=/^deal (\d+) damage\. discard a random card\.?$/i;
-const BARRAGE=/^when you play or discard this, deal (\d+) damage randomly split among all enemies\.?$/i;
 const SPLIT=/^deal (\d+) damage (?:randomly )?split among all enemies\.?$/i;
 const SITE_DISCARD_DRAW=/^look at 3 cards in your hand and choose one to discard\. draw two cards\.?$/i;
 export function fullModel(c){
@@ -254,7 +255,7 @@ export function fullModel(c){
   if(c?.type==='SPELL'){
     if(DISCOVER_DECK.test(c.text))return {kind:'discover'};
     const b=BOLT.exec(c.text);if(b)return {kind:'bolt',damage:Number(b[1])};
-    const r=BARRAGE.exec(c.text);if(r)return {kind:'barrage',damage:Number(r[1])};
+    const r=discardModel(c);if(r.kind==='barrage')return r;
     // Tachyon Barrage: the split damage, then the Shreds.
     let split=0,shreds=0;
     for(const p of c.text.split(/(?<=\.)\s+/).filter(Boolean)){
@@ -567,6 +568,10 @@ export function gameModel(c){
 // What a card costs to play now. Live tags already carry every aura; self-play adds Mawman
 // Cultist's on either board and Cult Neophyte's tax for this turn.
 export function costOf(s,c){
+  const n=baseCostOf(s,c);
+  return s.game&&s.hasWild?wildCost(s,c,n):n;
+}
+function baseCostOf(s,c){
   if(!s.game)return c.cost;
   // decks/warrior: the four cards whose price follows the Armor, the last spell or the game's events.
   // Read every time: Safety Goggles is free at 0 Armor and paid after its own 6 Armor.
@@ -622,7 +627,7 @@ const auraOf=t=>{
 };
 // s.game only: Hand of Gul'dan cast from hand draws like its discard does.
 const castDraw=c=>{const d=c.type==='SPELL'?discardModel(c):null;return d?.kind==='draw'?{kind:'draw',n:d.n}:null};
-const readModel=(s,c)=>cardModel(c)??(s.additive?drawMinionModel(c):null)??(s.full?fullModel(c):null)??(s.game?castDraw(c)??gameModel(c):null);
+const readModel=(s,c)=>(s.game&&s.hasWild?wildModel(c):null)??cardModel(c)??(s.additive?drawMinionModel(c):null)??(s.full?fullModel(c):null)??(s.game?castDraw(c)??gameModel(c):null);
 // The models read the card ID, type, flat text, the raw text a draw count comes from, and --
 // for a discard-summoned body -- whether it has Health; the search flags pick which models run.
 // Nothing else, so the answer is kept under those. A plotted trial carries its own length and is
@@ -632,7 +637,7 @@ const freeze=o=>{if(o&&typeof o==='object'){for(const v of Object.values(o))free
 const level=(m,k)=>{let v=m.get(k);if(!v)m.set(k,v=new Map());return v};
 export const modelOf=(s,c)=>{
   if(c.trial)return readModel(s,c);
-  const flags=(s.additive?1:0)|(s.full?2:0)|(s.game?4:0)|(c.hp>0?8:0);
+  const flags=(s.additive?1:0)|(s.full?2:0)|(s.game?4:0)|(c.hp>0?8:0)|(s.hasWild?16:0);
   const byCard=level(MODELS,c.cardId??c.raw?.cardId);
   const byRaw=level(level(level(byCard,flags),c.type),c.text),raw=c.raw?.text;
   let m=byRaw.get(raw);
@@ -688,9 +693,13 @@ function discard(s,mode,pickId){
     for(let i=0;i<model.n&&room(s)>0;i++)summonDiscard(s,spider(s));
     return {exact:true,note:'discard summons up to two 2/1 Spiders before the buff'};
   }
+  if(model.kind==='barrage'){
+    // The limited planner treats random damage as a terminal effect, as
+    // it does for a cast Barrage. The full search knows the target pool.
+    if(!s.game&&!s.full)return {exact:false,note:'discard triggers split damage; observe and replan'};
+    return splitDamage(s,model.damage);
+  }
   if(s.game){
-    const hit=BARRAGE.exec(lost.text);
-    if(hit)volley(s,Number(hit[1]));
     if(model.kind==='draw')pull(s,model.n);
     else if(lost.raw?.cardId==='WW_441')pull(s,2);
     if(model.kind==='randomBodies')conjure(s,model.n,model.cost);
@@ -718,7 +727,17 @@ export function moves(s){
   const wall=oppAlive.some(guards);
   const bypass=s.me.some(b=>b.hp>0&&b.ignoreTaunt);
   for(const a of s.me){
-    if(s.game&&a.cardId==='BE_017'&&!a.silenced&&addNzothMoves(s,a,out))continue;
+    if(s.hasWild&&a.cardId==='BE_013'&&!a.silenced&&(a.godUsed?.length??0)<4){
+      if(!a.dormant&&!a.frozen&&a.hp>0&&(a.godPlays??0)<2)
+        for(const id of abilities(s,a.godUsed))out.push({kind:'use',id:a.id,targetId:id});
+      continue;
+    }
+    if(s.game&&a.cardId==='TTN_429'&&wild.titanMoves(s,a,out))continue;
+    if(s.game&&a.cardId==='BE_017'&&!a.silenced){
+      const loop=s.armyLoop;
+      const stalled=loop?.count>=6&&loop.mark===armyProgress(s);
+      if(addNzothMoves(s,a,out,stalled))continue;
+    }
     if(!a.canAttack||a.hp<=0||a.atk<=0||a.frozen||a.dormant||a.attacks>=a.maxAttacks)continue;
     for(const t of oppAlive){
       if(t.stealth||t.dormant||t.immune)continue;
@@ -740,8 +759,10 @@ export function moves(s){
   if(s.power&&!s.power.used&&powerCost(s)<=s.mana&&h
     &&(s.power.damage&&s.game
       ?true
-      :s.power.draw||s.power.bless||s.power.armor||!h.frozen&&!h.exhausted&&h.attacks<h.maxAttacks)){
-    if(s.power.damage&&s.game){
+      :s.power.draw||s.power.bless||s.power.armor||s.power.cardId==='HERO_04bp'||s.power.cardId==='HERO_03bp'||!h.frozen&&!h.exhausted&&h.attacks<h.maxAttacks)){
+    if(s.power.cardId==='HERO_04bp'&&room(s)<=0){
+      // Reinforce needs a slot.
+    }else if(s.power.damage&&s.game){
       for(const id of powerTargets(s))out.push({kind:'power',id:s.power.id,targetId:id});
     }else out.push({kind:'power',id:s.power.id});
   }
@@ -752,6 +773,11 @@ export function moves(s){
     // A magnetic minion with a friendly Mech may merge even with the board full: it never lands.
     const hosts=m?.magnetic?s.me.filter(x=>x.type==='MINION'&&x.race==='MECHANICAL'&&x.hp>0&&!x.dormant):[];
     if(!m||((m.kind==='minion'||m.kind==='location')&&free<=0&&!hosts.length))continue;
+    if(m.kind==='awaitSpell')continue;
+    if(m.wild){
+      const targets=wildTargets(s,c);
+      if(targets){for(const t of targets)out.push({kind:'play',id:c.id,targetId:t.id});continue}
+    }
     if(m.kind==='brawl'&&[...s.me,...s.opp].filter(b=>b.type==='MINION'&&b.hp>0&&!b.dormant).length<2)continue;
     if(m.xl==='RLK_222'&&s.crystals>=5){
       for(const t of [...s.me,...s.opp])if(t.hp>0&&!t.dormant&&!t.immune&&!(t.stealth&&t.side==='opp'))
@@ -810,7 +836,7 @@ export function moves(s){
   // Forge (whole games only): a FORGE card the model can still play, for two mana.
   if(s.game)for(const c of s.hand)if(c.raw?.FORGE!=null&&!c.forged&&s.mana>=2&&modelOf(s,c))out.push({kind:'forge',id:c.id});
   if(s.game&&s.mana>=1&&s.deck.length)for(const c of s.hand)
-    if(SNAKE_OIL.test(c.text))out.push({kind:'trade',id:c.id});
+    if(SNAKE_OIL.test(c.text)||['DED_004','DED_527','SW_023','SW_441'].includes(c.raw?.cardId))out.push({kind:'trade',id:c.id});
   if(s.game)out.push({kind:'end'});
   return out;
 }
@@ -928,6 +954,11 @@ function applyStep(s0,m){
     const i=s.hand.findIndex(c=>c.id===m.id),[card]=s.hand.splice(i,1);
     s.mana--;
     pull(s,1);
+    if(card.raw.cardId==='DED_527')card.raw={...card.raw,HEALTH:card.raw.HEALTH+2};
+    if(card.raw.cardId==='DED_004'){
+      const spells=s.hand.filter(x=>x.type==='SPELL');
+      if(spells.length){const x=spells[roll(s,spells.length)];x.cost=Math.max(0,x.cost-1)}
+    }
     const at=roll(s,s.deck.length+1);
     s.deck=[...s.deck.slice(0,at),card.raw,...s.deck.slice(at)];
     return {s,exact:true,note:''};
@@ -935,6 +966,7 @@ function applyStep(s0,m){
   if(m.kind==='choose'){
     const {kind}=s.choice;
     s.choice=null;settle(s,kind,m.id);
+    if(!s.choice&&s.questPending){s.questPending=false;wild.quest(s)}
     if(!s.choice&&s.repeatXl){
       const id=s.repeatXl;delete s.repeatXl;
       resolveHighlander(s,id);
@@ -978,6 +1010,8 @@ function applyStep(s0,m){
       return {s,exact:true,note:''};
     }
     s.mana-=powerCost(s);s.power.used=true;h.atk+=s.power.gain;
+    if(s.game&&s.power.cardId==='HERO_04bp'){tokens(s,{name:'Silver Hand Recruit',atk:1,hp:1,n:1,with:''});return {s,exact:true,note:''}}
+    if(s.game&&s.power.cardId==='HERO_03bp'){wild.roguePower(s);return {s,exact:true,note:''}}
     // Blessing of the Moon: three Priest cards the mana left can pay for after the cut; the pick is Temporary.
     if(s.power.bless&&s.game){
       const cut=s.power.bless,picks=sample(s,blessPool(s).filter(r=>Math.max(0,cost(r)-cut)<=s.mana),3).map(r=>r.cardId);
@@ -1028,6 +1062,8 @@ function applyStep(s0,m){
     a.attacks++;a.stealth=false;
     if(a.type==='HERO'&&s.weapon?.durability!=null){
       s.weapon.durability--;
+      if(s.game&&s.weapon.cardId==='DEEP_014')pull(s,1);
+      if(s.game&&s.weapon.cardId==='GDB_726'&&s.weapon.durability<=0)s.librams=(s.librams??0)+1;
       if(s.weapon.durability<=0){a.atk=Math.max(0,a.atk-s.weapon.atk);s.weapon=null;if(s.game){a.lifesteal=false;s.cardEvents=(s.cardEvents??0)+1}}
     }
     for(const b of [a,t])if(b.hp<=0&&b.type==='MINION'&&ON_DEATH.test(ownText(b.text))&&!enemyDrawOnly(b)&&!(s.game&&b.cardId==='SCH_526')){exact=false;notes.push(`${b.name} dies with a Deathrattle/Reborn`)}
@@ -1070,7 +1106,16 @@ function applyStep(s0,m){
     return {s,exact:true,note:''};
   }
   if(m.kind==='use'){
+    if(s.game&&m.ability){wild.titan(s,m);return {s,exact:true,note:''}}
     if(s.game&&m.targetId!=null){
+      const god=s.hasWild&&s.me.find(b=>b.id===m.id&&b.cardId==='BE_013');
+      if(god){
+        god.godPlays=(god.godPlays??0)+1;
+        god.godUsed=[...(god.godUsed??[]),m.targetId];
+        god.canAttack=false;
+        pickAbility(s,m.targetId,{self:god.id,times:god.godTimes??1});
+        return {s,exact:true,note:''};
+      }
       const nzoth=s.me.find(b=>b.id===m.id&&b.cardId==='BE_017');
       if(nzoth){useNzoth(s,nzoth,m.targetId);return {s,exact:true,note:''}}
     }
@@ -1095,6 +1140,10 @@ function applyStep(s0,m){
     const i=s.hand.findIndex(c=>c.id===m.id),c=s.hand[i],model=modelOf(s,c);
     s.mana-=costOf(s,c);s.hand.splice(i,1);
     s.cardEvents=(s.cardEvents??0)+1;                            // Ceaseless counts every card played
+    if(model.kind==='wild'){
+      wild.spell(s,c,m.targetId,costOf(s0,c));
+      return {s,exact:true,note:''};
+    }
     const edge=i===0||i===s.hand.length;                          // Outcast: played from either end of the hand
     if(model.kind==='darkbomb'||model.kind==='shadowRounds'){
       let t=[...s.me,...s.opp].find(b=>b.id===m.targetId);
@@ -1403,16 +1452,10 @@ function applyStep(s0,m){
       else{s.uncertainDiscard=s.hand.map(c=>({id:c.id,name:c.name,cost:c.cost}));exact=false;notes.push(`random discard among ${s.hand.map(c=>c.name).join(', ')}; no particular outcome assumed`)}
       return {s,exact,note:notes.join('; ')};
     }
-    if(model.kind==='barrage'&&s.game){volley(s,model.damage);if(model.shreds)shuffleShreds(s,model.shreds);return {s,exact:true,note:''}}
     if(model.kind==='barrage'){
+      const result=splitDamage(s,model.damage);
       if(model.shreds)shuffleShreds(s,model.shreds);
-      const h=hero(s,'opp'),others=s.opp.filter(b=>b.type==='MINION'&&b.hp>0&&!b.dormant&&!b.immune),before=hpOf(h);
-      // Every point a minion cannot absorb lands on the hero: a floor, exact when the board is empty.
-      const least=Math.max(0,model.damage-others.reduce((n,b)=>n+b.hp+(b.ds?1:0),0));
-      if(h)for(let k=0;k<(others.length?least:model.damage);k++)hurt(s,{},h,1);
-      s.faceDealt+=before-hpOf(h);
-      if(!others.length&&!boosted(s))return {s,exact:true,note:''};
-      return {s,exact:false,note:`${model.damage} damage split at random among all enemies; at least ${least} to the hero; observe and replan`};
+      return {s,...result};
     }
     if(model.kind==='mana'){
       s.mana+=model.gain;
@@ -1532,7 +1575,7 @@ function applyStep(s0,m){
       if(model.deceptor&&(hero(s,'me')?.heroHurt||hero(s,'opp')?.heroHurt))drawShadowSpell(s);
       if(model.sweeper&&c.copyHeld)for(const t of s.opp)if(t.type==='MINION'&&!t.dormant)hurt(s,{},t,2);
       if(model.fillHand&&s.game)pull(s,Math.max(0,10-s.hand.length));
-      if(model.oldGod)oldGod(s,b,model.oldGod);
+      if(model.oldGod&&!s.hasWild)oldGod(s,b,model.oldGod);
       if(model.outcast&&edge){
         if(model.outcast.draw)pull(s,model.outcast.draw);
         if(model.outcast.hero){const h=hero(s,'me');h.atk+=model.outcast.hero;enableHero(s,h)}
@@ -1728,7 +1771,7 @@ export const searchSignature=s=>JSON.stringify([
 // re-read, so with s.game set the same steps finish: a draw takes the real top card of s.deck, a
 // random outcome is rolled from s.seed, a player's pick becomes a 'choose' step, and 'end' hands the
 // turn over. Everything the acting side owns sits on s; the other side's hidden half sits in s.them.
-const SEAT=['hand','deck','weapon','power','locations','sites','mana','crystals','fatigue','discardCount','seat','spellTax','timers',
+const SEAT=[...wildSeatKeys,'hand','deck','weapon','power','locations','sites','mana','crystals','fatigue','discardCount','seat','spellTax','timers',
   'died','cthunSeen','cthunStart','brox','studies','grave','rattles','slimePile','elderWord','playedKinds','lastKinds','shadowDone',
   'armorChanged','castSpellThisTurn','lastCastSpell','lostMinions','maxMana','overload'];
 
@@ -1766,6 +1809,8 @@ function pull(s,n,temp=false){
     const h=hero(s,'me');
     if(!s.deck.length){s.fatigue=(s.fatigue??0)+1;hurt(s,{},h,s.fatigue);continue}
     const [raw,...rest]=s.deck;s.deck=rest;
+    if(s.hasWild)s.drawnNow=(s.drawnNow??0)+1;
+    if(raw.cardId==='CAP_400t2t'){wild.imp(s);n++;continue}
     s.cardEvents=(s.cardEvents??0)+1;                            // one event: draw or overdraw destruction
     if(raw.cardId==='WW_372t'){
       n+=1+explode(s,roll);
@@ -1808,6 +1853,18 @@ function shuffleShreds(s,n){
   }
 }
 // Soul Barrage: one point at a time, each on a living enemy.
+// Casting and discarding Soul Barrage trigger the same volley. In a live search
+// credit only the guaranteed hits, then read the actual split before continuing.
+function splitDamage(s,n){
+  if(s.game){volley(s,n);return {exact:true,note:''}}
+  const h=hero(s,'opp'),others=s.opp.filter(b=>b.type==='MINION'&&b.hp>0&&!b.dormant&&!b.immune);
+  if(!h||h.immune)return {exact:false,note:'no damage assumed against an unavailable hero'};
+  const before=hpOf(h),least=Math.max(0,n-others.reduce((sum,b)=>sum+b.hp+(b.ds?1:0),0));
+  for(let k=0;k<least;k++)hurt(s,{},h,1);
+  s.faceDealt+=before-hpOf(h);
+  if(!others.length&&!boosted(s))return {exact:true,note:''};
+  return {exact:false,note:`${n} damage split at random among all enemies; at least ${before-hpOf(h)} to the hero; observe and replan`};
+}
 function volley(s,n){
   for(let k=0;k<n;k++){
     const live=s.opp.filter(b=>b.type==='HERO'||b.hp>0&&!b.dormant&&!b.immune);
@@ -1848,14 +1905,16 @@ function summonReserves(s,handId,deckId,start=s){
 function cannonHit(s,source,n){
   const live=s.opp.filter(t=>t.hp>0&&!t.dormant&&!t.immune);
   if(!live.length)return;
-  const t=live[roll(s,live.length)],before=hpOf(t);
+  // The only remaining enemy is a deterministic hit. Do not consume an
+  // RNG draw: tactical proofs reject any line that depends on a random roll.
+  const t=live.length===1?live[0]:live[roll(s,live.length)],before=hpOf(t);
   hurt(s,source,t,n);
   if(t.type==='HERO')s.faceDealt+=before-hpOf(t);
 }
 function fireCannoneers(s){
   for(const b of s.me)if(activePirateEffect(b,'CAP_107t')){
-    const shots=1+pirateEffects(s,'CAP_106');
-    for(let i=0;i<shots;i++)cannonHit(s,b,1+pirateEffects(s,'CAP_104'));
+    const {shots,hit}=pirateVolley(1,pirateEffects(s,'CAP_106'),pirateEffects(s,'CAP_104'));
+    for(let i=0;i<shots;i++)cannonHit(s,b,hit);
   }
 }
 function summonCannoneers(s){
@@ -1891,6 +1950,7 @@ function pirateBattlecry(s,b){
 }
 // A Deathrattle minion summoned this game, for N'Zoth, Dream's End's cost.
 function noteSummon(s,b,played=false){
+  if(s.hasWild&&b?.cardId==='BE_013')b.godTimes=CTHUN.every(id=>s.cthunSeen?.includes(id))?4:1;
   if(b&&/\bdeathrattle:/i.test(ownText(b.text)))s.rattles=(s.rattles??0)+1;
   if(s.game&&b&&pirate(b)){
     captains(s.me);
@@ -1901,7 +1961,7 @@ function afterPirateSummon(s,b){
   for(const x of s.me){
     if(x===b)continue;
     if(activePirateEffect(x,'TOY_518'))b.atk++;
-    if(activePirateEffect(x,'GVG_075'))cannonHit(s,x,2);
+    if(activePirateEffect(x,'GVG_075'))cannonHit(s,x,shipHit);
   }
 }
 // A card of the database the simulator summons: the Egg's stages, the Khelos they hatch.
@@ -1954,6 +2014,7 @@ function elderWord(s,model){
 function afterPlay(s0,s,m){
   const c=s0.hand.find(x=>x.id===m.id);
   if(!c)return;
+  if(s.hasWild)wild.after(s0,s,c,m);
   const raw=c.raw??{},kinds=[raw.school,...(raw.races??[])].filter(Boolean);
   // A Tickatus drawn by this play was not in hand to see the cost.
   for(const x of s.hand)if(x.raw?.cardId==='DMF_118'&&s0.hand.some(held=>held.id===x.id)
@@ -2013,9 +2074,9 @@ function cthun(s){
 }
 // One ability. While C'Thun's body is picking (s.god), it is multiplied by s.god.times.
 // s.god is shared between clones, so it is replaced, never changed in place.
-function pickAbility(s,id){
-  const god=s.god,times=god?.times??1;
-  if(god)s.god={...god,picked:[...god.picked,id]};
+function pickAbility(s,id,manual=null){
+  const god=manual??s.god,times=god?.times??1;
+  if(god&&!manual)s.god={...god,picked:[...god.picked,id]};
   s.cthunSeen=[...new Set([...(s.cthunSeen??[]),id])];
   if(id==='BE_013t1')volley(s,6*times);
   else if(id==='BE_013t2'){
@@ -2244,6 +2305,7 @@ function drawPick(s,n,pred){
     (s.deck??[]).forEach((d,i)=>{if(pred(d))hits.push(i)});
     if(!hits.length)return;
     const i=hits[roll(s,hits.length)],raw=s.deck[i];
+    if(s.hasWild)s.drawnNow=(s.drawnNow??0)+1;
     s.deck=s.deck.filter((_,j)=>j!==i);
     s.cardEvents=(s.cardEvents??0)+1;
     if(raw.cardId==='WW_372t'){
@@ -2287,10 +2349,11 @@ function imbue(s){
   s.power={...s.power,name:'Blessing of the Moon',cost:2,gain:0,draw:0,summon:0,heal:0,selfHit:0,bless:(s.power.bless??0)+1};
 }
 // The Priest cards Blessing of the Moon may offer: the collectible ones the simulator can play.
-const BLESS=new WeakMap();
+const BLESS=new WeakMap(),WILD_BLESS=new WeakMap();
 function blessPool(s){
-  let p=BLESS.get(s.game);
-  if(!p)BLESS.set(s.game,p=(s.game.priest??[]).filter(r=>modelOf(s,handCard(r,true))));
+  const cache=s.hasWild?WILD_BLESS:BLESS;
+  let p=cache.get(s.game);
+  if(!p)cache.set(s.game,p=(s.game.priest??[]).filter(r=>modelOf(s,handCard(r,true))));
   return p;
 }
 function resolveBullet(s){
@@ -2440,11 +2503,18 @@ function offer(s,kind,options){
   if(options.length>1)s.choice={kind,options};
   else settle(s,kind,options[0]);
 }
+const armyProgress=s=>[s.turn,boarDeaths(s),s.mana,s.hand.length,hpOf(hero(s,'opp'))].join(',');
 function useNzoth(s,b,id){
   b.nzothUsed=[...(b.nzothUsed??[]),id];
   b.nzothPlays=(b.nzothPlays??0)+1;
   b.canAttack=false;
   if(id==='BE_017t5'){
+    if(s.hasWild){
+      // Training has no turn timer. Repeating Army / Sheep / Dinomancer
+      // without a Boar can otherwise generate infinitely many fresh bodies.
+      const mark=armyProgress(s);
+      s.armyLoop={mark,count:s.armyLoop?.mark===mark?s.armyLoop.count+1:1};
+    }
     // Army resurrects different printed minions, not different entities.
     const dead=new Map();
     for(const rec of s.grave??[]){
@@ -2467,6 +2537,7 @@ function summonPrinted(s,raw){
 }
 
 function settle(s,kind,id){
+  if(kind.startsWith('wild')){wild.settle(s,kind,id);return}
   if(kind==='stars'){
     if(id==='VAC_907t1')pull(s,2);
     if(id==='VAC_907t2')ga(s,'me',5);
@@ -2477,7 +2548,7 @@ function settle(s,kind,id){
   if(kind==='band'){
     const h=hero(s,'me');
     h.band=h.band.filter(x=>x!==id);
-    const raw=s.game.allById[id]??s.game.tokens[id];
+    const raw=s.game.allById[id]??s.game.tokens[id]??s.game.wildCards?.[id];
     if(raw)gain(s,{...raw,entityId:-(++s.nextToken)});
     return;
   }
@@ -2599,6 +2670,7 @@ function bury(s){
 // the other side runs with the chairs swapped, so its payoffs land on its owner's board and hand.
 function rattle(s,b){
   if(b.silenced)return;
+  if(b.wisdom||b.plants)wild.death(s,b);
   if(b.cardId==='ETC_071'){
     const twice=t=>{for(let j=0;j<2&&t.hand.length;j++)discard(t,'pick',t.hand[roll(t,t.hand.length)].id)};
     pull(s,2);
@@ -2671,6 +2743,8 @@ function reap(s){
     for(const b of dead){
       // Infuse counts only friendly deaths while the axe is in hand, including off-turn deaths.
       const owner=b.side==='me'?s:s.them;
+      if(s.hasWild&&owner.hand.some(c=>c.raw?.cardId==='REV_938'))
+        owner.hand=owner.hand.map(c=>c.raw?.cardId==='REV_938'?{...c,infused:(c.infused??0)+1}:c);
       if(owner.hand.some(c=>c.raw?.cardId==='REV_933')){
         const hand=owner.hand.map(c=>{
           if(c.raw?.cardId!=='REV_933')return c;
@@ -2703,6 +2777,7 @@ export function beginTurn(s){
   s.crystals=Math.min(s.maxMana??10,s.crystals+1);
   s.mana=Math.max(0,s.crystals-(s.overload??0));s.overload=0;
   s.armorChanged=false;s.castSpellThisTurn=false;                  // decks/warrior: per-turn Armor and spell flags
+  if(s.hasWild)wild.start(s);
   if(s.power?.bullet)loadBullet(s,roll);
   else if(s.power)s.power.used=false;
   // decks/priest-shadow: Benedictus enters Shadowform on the first turn, before anything else.
@@ -2715,6 +2790,7 @@ export function beginTurn(s){
   for(const b of s.me){
     b.attacks=0;b.exhausted=false;b.rushOnly=false;
     if(b.cardId==='BE_017')b.nzothPlays=0;
+    if(s.hasWild&&b.cardId==='BE_013')b.godPlays=0;
     b.maxAttacks??=b.windfury?2:1;                                // the live view gives the opponent's board none (E-300)
     if(b.type==='HERO'){b.atk=s.weapon?.atk??0;b.canAttack=b.atk>0;b.lifesteal=weaponSteals(s.weapon)}
     else b.canAttack=!b.dormant;
@@ -2723,12 +2799,15 @@ export function beginTurn(s){
   for(const b of s.opp)if(b.chill){b.atk+=b.chill;b.chill=0}        // Kaldorei Priestess's -2 Attack wears off
   awaken(s);
   if(s.game&&s.timers?.length)fireTimers(s);                      // after the refresh: new bodies stay sick
-  pull(s,1);
+  if(s.hasWild&&s.weapon?.cardId==='SCH_259'&&s.deck.length>1&&!s.choice){
+    offer(s,'wildSphere',[s.deck[0].entityId,'bottom']);
+  }else pull(s,1);
   reap(s);
 }
 // End of turn: Temporary cards are discarded (their payoffs fire), the hero's Attack is its own
 // turn's only, then the other side begins.
 function passTurn(s){
+  if(s.hasWild)wild.finish(s);
   if(s.game)fireCannoneers(s);
   if(s.game)for(const b of s.me)if(activePirateEffect(b,'SW_030'))ga(s,'me',3);
   if(s.game)for(const b of s.me)if(b.module==='TOY_330t93'&&b.hp>0&&!b.silenced&&!b.dormant)hurt(s,{},hero(s,'me'),3);
@@ -2746,3 +2825,6 @@ function passTurn(s){
   beginTurn(f);
   return f;
 }
+
+const wild=createWildRules({hero,hpOf,roll,sample,gain,pull,drawPick,summonPrinted,hurt,ga,room,flip,grow,growCard,
+  silence,tokens,offer,cardOf,handCard,modelOf,costOf,spellBonus,enableHero,reap});

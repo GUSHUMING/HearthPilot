@@ -1,0 +1,186 @@
+{
+ "model": "warrior-pirate-0.1.0+E435",
+ "file": "models/selfplay/warrior-pirate-0.1.0+E435.json",
+ "deck": "warrior-pirate",
+ "at": "2026-12-15T02:16:54.194Z",
+ "parsed": "synth",
+ "summary": {
+  "pass": 7,
+  "ok": 0,
+  "fail": 6,
+  "unsupported": 0,
+  "error": 0,
+  "categories": 0
+ },
+ "questions": [
+  {
+   "id": "fx:pirate-distributor-captain",
+   "kind": "position",
+   "evidence": "user",
+   "top": "o2",
+   "result": "fail",
+   "pBest": 0.26,
+   "pForbidden": 0.719,
+   "notes": [
+    "deck trimmed 27->16",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:pirate-distributor-hook",
+   "kind": "position",
+   "evidence": "user",
+   "top": "o2",
+   "result": "pass",
+   "pBest": 0.7389,
+   "pForbidden": 0.261,
+   "notes": [
+    "deck trimmed 31->16",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:pirate-distributor-land",
+   "kind": "position",
+   "evidence": "user",
+   "top": "o2",
+   "result": "pass",
+   "pBest": 0.5674,
+   "pForbidden": 0.4324,
+   "notes": [
+    "deck trimmed 31->16",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:pirate-hook-1215",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "o2t1",
+   "result": "pass",
+   "pBest": 0.9103,
+   "pForbidden": 0.0773,
+   "notes": [
+    "deck trimmed 31->20",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:pirate-weapon-setup",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "o3",
+   "result": "pass",
+   "pBest": 0.9485,
+   "pForbidden": 0.0462,
+   "notes": [
+    "deck trimmed 29->22",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:pirate-weapon-save",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "o1t1",
+   "result": "pass",
+   "pBest": 0.9913,
+   "pForbidden": 0.0084,
+   "notes": [
+    "deck trimmed 32->20",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:pirate-wave-attack",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "o3t0",
+   "result": "pass",
+   "pBest": 0.9125,
+   "pForbidden": 0.0874,
+   "notes": [
+    "deck trimmed 31->19",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:pirate-wave-cannon",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "o1",
+   "result": "fail",
+   "pBest": 0.3109,
+   "pForbidden": 0.6886,
+   "notes": [
+    "deck trimmed 30->19",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:pirate-wave-setup",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "o2t1",
+   "result": "fail",
+   "pBest": 0.187,
+   "pForbidden": 0.3585,
+   "notes": [
+    "deck trimmed 31->21",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:pirate-wave-captain",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "o3t0",
+   "result": "fail",
+   "pBest": 0.0655,
+   "pForbidden": 0.1055,
+   "notes": [
+    "deck trimmed 31->19",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:pirate-wave-trade",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "o3t0",
+   "result": "fail",
+   "pBest": 0.0557,
+   "pForbidden": 0.0972,
+   "notes": [
+    "deck trimmed 31->19",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:pirate-wave-hold",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "o1",
+   "result": "fail",
+   "pBest": 0.0003,
+   "pForbidden": 0.9996,
+   "notes": [
+    "deck trimmed 31->19",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:pirate-wave-before",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "o1",
+   "result": "pass",
+   "pBest": 0.9964,
+   "pForbidden": 0.0033,
+   "notes": [
+    "deck trimmed 31->19",
+    "discardCount unknown"
+   ]
+  }
+ ]
+}

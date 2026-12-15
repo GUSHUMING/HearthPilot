@@ -40,7 +40,7 @@ if(Test-Dashboard){
     try{$state=Invoke-RestMethod "$url/api/overview" -TimeoutSec 15}
     catch{if($UpdateModelRelay -or $UpdateBattleControls){throw}}
     $requiresUpdate=$state -and (($UpdateModelRelay -and $state.modelRelayVersion -lt 5) -or
-        $state.battleControlsVersion -lt 16 -or ($env:LUSHI_VMWARE_STATE -and [int]$state.consoleMirrorVersion -lt 1))
+        $state.battleControlsVersion -lt 19 -or ($env:LUSHI_VMWARE_STATE -and [int]$state.consoleMirrorVersion -lt 1))
     $idle=$state -and $state.guest.isolated -and -not $state.guest.running -and -not $state.review.running
     if($requiresUpdate -and -not $idle -and ($UpdateModelRelay -or $UpdateBattleControls)){
         throw '请在沙盒已连接且对局和复盘均已结束时更新控制台。'
@@ -51,7 +51,7 @@ if(Test-Dashboard){
         $process=Get-Process -Id $listeners[0].OwningProcess
         $null=$process.Handle
         $record=Get-CimInstance Win32_Process -Filter "ProcessId=$($process.Id)"
-        $exe=& (Join-Path $PSScriptRoot 'host-node.ps1')
+        $exe=& (Join-Path $PSScriptRoot 'host-node.ps1') -RunningExecutable $record.ExecutablePath
         $expected='"'+$exe+'" dashboard/server.mjs'
         if($record.ExecutablePath -ne $exe -or $record.CommandLine.Trim() -ne $expected){
             throw '端口上的服务与项目启动命令不一致，请检查本机控制台。'

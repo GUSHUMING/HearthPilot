@@ -1537,6 +1537,682 @@
    ],
    "note": "With 4 mana and 30 health, use Acupuncture before Dark Deacon to activate its Battlecry.",
    "unsupported": null
+  },
+  {
+   "id": "fx:ranked1215-g20-sear",
+   "kind": "position",
+   "deck": "priest-shadow",
+   "source": {
+    "file": "test/fixtures/shadow-ranked1215.json",
+    "id": "sear",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "o1t2"
+   ],
+   "ok": [
+    "o2t4"
+   ],
+   "forbidden": [
+    "o3t1"
+   ],
+   "rulings": [
+    "R-229"
+   ],
+   "note": "With Needle equipped, kill the only 3/2 with Mind Sear and keep the 3/1 for face.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:ranked1215-g90-spike",
+   "kind": "position",
+   "deck": "priest-shadow",
+   "source": {
+    "file": "test/fixtures/shadow-ranked1215.json",
+    "id": "spike",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "o2t3"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o2t0"
+   ],
+   "rulings": [
+    "R-229"
+   ],
+   "note": "Free Mind Spike clears the sole Taunt, letting the 2/1 Angel attack face and survive.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:pirate-distributor-captain",
+   "kind": "position",
+   "deck": "warrior-pirate",
+   "source": {
+    "file": "test/fixtures/pirate-distributor.json",
+    "id": "captain",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "user",
+   "best": [
+    "o3"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o2",
+    "o4"
+   ],
+   "rulings": [
+    "R-230"
+   ],
+   "note": "Reconstructed from the user screenshot. Play the second Treasure Distributor before Captain Crowley and both Cannoneers.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:pirate-distributor-hook",
+   "kind": "position",
+   "deck": "warrior-pirate",
+   "source": {
+    "file": "test/fixtures/pirate-distributor.json",
+    "id": "hook",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "user",
+   "best": [
+    "o2"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o1"
+   ],
+   "rulings": [
+    "R-230"
+   ],
+   "note": "Constructed ordering case. Play Treasure Distributor before summoning two Cannoneers.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:pirate-distributor-land",
+   "kind": "position",
+   "deck": "warrior-pirate",
+   "source": {
+    "file": "test/fixtures/pirate-distributor.json",
+    "id": "land",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "user",
+   "best": [
+    "o2"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o1"
+   ],
+   "rulings": [
+    "R-230"
+   ],
+   "note": "Constructed ordering case. Play Treasure Distributor before summoning two Cannoneers.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:rage-distributor-captain",
+   "kind": "position",
+   "deck": "warrior-pirate-rage",
+   "source": {
+    "file": "test/fixtures/pirate-distributor.json",
+    "id": "captain",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "user",
+   "best": [
+    "o3"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o2",
+    "o4"
+   ],
+   "rulings": [
+    "R-230"
+   ],
+   "note": "Reconstructed from the user screenshot. Play the second Treasure Distributor before Captain Crowley and both Cannoneers.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:rage-distributor-hook",
+   "kind": "position",
+   "deck": "warrior-pirate-rage",
+   "source": {
+    "file": "test/fixtures/pirate-distributor.json",
+    "id": "hook",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "user",
+   "best": [
+    "o2"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o1"
+   ],
+   "rulings": [
+    "R-230"
+   ],
+   "note": "Constructed ordering case. Play Treasure Distributor before summoning two Cannoneers.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:pirate-hook-1215",
+   "kind": "position",
+   "deck": "warrior-pirate",
+   "source": {
+    "file": "test/fixtures/pirate-weapon-1215.json",
+    "id": "hook",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "o2t1"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o2t3"
+   ],
+   "rulings": [
+    "R-232"
+   ],
+   "note": "Actual pirate game 3, action 27. The smaller retaliation also opens a one-hit Cannoneer kill. No guaranteed ping.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:pirate-weapon-setup",
+   "kind": "position",
+   "deck": "warrior-pirate",
+   "source": {
+    "file": "test/fixtures/pirate-weapon-1215.json",
+    "id": "setup",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "o3"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o5t0"
+   ],
+   "rulings": [
+    "R-232"
+   ],
+   "note": "Constructed. Crowley before the last Hand Cannon swing adds four immediate shots.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:pirate-weapon-save",
+   "kind": "position",
+   "deck": "warrior-pirate",
+   "source": {
+    "file": "test/fixtures/pirate-weapon-1215.json",
+    "id": "save",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "o1t1"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o2t1"
+   ],
+   "rulings": [
+    "R-232"
+   ],
+   "note": "Constructed. The hero can afford the retaliation and keep the 2/2 ready to attack.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:rage-hook-1215",
+   "kind": "position",
+   "deck": "warrior-pirate-rage",
+   "source": {
+    "file": "test/fixtures/pirate-weapon-1215.json",
+    "id": "hook",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "o2t1"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o2t3"
+   ],
+   "rulings": [
+    "R-232"
+   ],
+   "note": "Actual pirate game 3, action 27. The smaller retaliation also opens a one-hit Cannoneer kill. No guaranteed ping.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:rage-weapon-save",
+   "kind": "position",
+   "deck": "warrior-pirate-rage",
+   "source": {
+    "file": "test/fixtures/pirate-weapon-1215.json",
+    "id": "save",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "o1t1"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o2t1"
+   ],
+   "rulings": [
+    "R-232"
+   ],
+   "note": "Constructed. The hero can afford the retaliation and keep the 2/2 ready to attack.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:pirate-wave-attack",
+   "kind": "position",
+   "deck": "warrior-pirate",
+   "source": {
+    "file": "test/fixtures/pirate-wave-1215.json",
+    "id": "attack",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "o3t0"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o1"
+   ],
+   "rulings": [
+    "R-233"
+   ],
+   "note": "Constructed. Use the ready 4/1 Skipper before it dies to its own trigger.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:pirate-wave-cannon",
+   "kind": "position",
+   "deck": "warrior-pirate",
+   "source": {
+    "file": "test/fixtures/pirate-wave-1215.json",
+    "id": "cannon",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "o4"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o1"
+   ],
+   "rulings": [
+    "R-233"
+   ],
+   "note": "Constructed. Spend the last Skipper wave before summoning the two Cannoneers.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:pirate-wave-setup",
+   "kind": "position",
+   "deck": "warrior-pirate",
+   "source": {
+    "file": "test/fixtures/pirate-wave-1215.json",
+    "id": "setup",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "o1"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o2t1"
+   ],
+   "rulings": [
+    "R-233"
+   ],
+   "note": "Constructed. A safe minion triggers Skipper to clear both 1/1s.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:rage-wave-attack",
+   "kind": "position",
+   "deck": "warrior-pirate-rage",
+   "source": {
+    "file": "test/fixtures/pirate-wave-1215.json",
+    "id": "attack",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "o3t0"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o1"
+   ],
+   "rulings": [
+    "R-233"
+   ],
+   "note": "Constructed. Use the ready 4/1 Skipper before it dies to its own trigger.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:rage-wave-cannon",
+   "kind": "position",
+   "deck": "warrior-pirate-rage",
+   "source": {
+    "file": "test/fixtures/pirate-wave-1215.json",
+    "id": "cannon",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "o4"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o1"
+   ],
+   "rulings": [
+    "R-233"
+   ],
+   "note": "Constructed. Spend the last Skipper wave before summoning the two Cannoneers.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:rage-wave-setup",
+   "kind": "position",
+   "deck": "warrior-pirate-rage",
+   "source": {
+    "file": "test/fixtures/pirate-wave-1215.json",
+    "id": "setup",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "o1"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o2t1"
+   ],
+   "rulings": [
+    "R-233"
+   ],
+   "note": "Constructed. A safe minion triggers Skipper to clear both 1/1s.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:rage-wave-axe",
+   "kind": "position",
+   "deck": "warrior-pirate-rage",
+   "source": {
+    "file": "test/fixtures/pirate-wave-1215.json",
+    "id": "axe",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "o1s0"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o2t1"
+   ],
+   "rulings": [
+    "R-233"
+   ],
+   "note": "Power menu 30. The Nightmares sweep clears both 1/1s without spending a weapon swing.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:pirate-wave-captain",
+   "kind": "position",
+   "deck": "warrior-pirate",
+   "source": {
+    "file": "test/fixtures/pirate-wave-1215.json",
+    "id": "captain",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "o3t1"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o1"
+   ],
+   "rulings": [
+    "R-233"
+   ],
+   "note": "Archived menu 46. Clear the lone 3/1 with the 4/4 Skipper and hold Crowley.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:pirate-wave-trade",
+   "kind": "position",
+   "deck": "warrior-pirate",
+   "source": {
+    "file": "test/fixtures/pirate-wave-1215.json",
+    "id": "trade",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "o3t1"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o1"
+   ],
+   "rulings": [
+    "R-233"
+   ],
+   "note": "Constructed. Trade Skipper off completely before Crowley.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:pirate-wave-hold",
+   "kind": "position",
+   "deck": "warrior-pirate",
+   "source": {
+    "file": "test/fixtures/pirate-wave-1215.json",
+    "id": "hold",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "o2"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o1"
+   ],
+   "rulings": [
+    "R-233"
+   ],
+   "note": "Constructed follow-up. Both Warptooths spent, keep the two Cannoneers for a later turn.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:pirate-wave-before",
+   "kind": "position",
+   "deck": "warrior-pirate",
+   "source": {
+    "file": "test/fixtures/pirate-wave-1215.json",
+    "id": "before",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "o1"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o4"
+   ],
+   "rulings": [
+    "R-233"
+   ],
+   "note": "Constructed. Play Crowley before Skipper when both fit and no Warptooths remain.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:rage-wave-captain",
+   "kind": "position",
+   "deck": "warrior-pirate-rage",
+   "source": {
+    "file": "test/fixtures/pirate-wave-1215.json",
+    "id": "captain",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "o3t1"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o1"
+   ],
+   "rulings": [
+    "R-233"
+   ],
+   "note": "Archived menu 46. Clear the lone 3/1 with the 4/4 Skipper and hold Crowley.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:rage-wave-trade",
+   "kind": "position",
+   "deck": "warrior-pirate-rage",
+   "source": {
+    "file": "test/fixtures/pirate-wave-1215.json",
+    "id": "trade",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "o3t1"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o1"
+   ],
+   "rulings": [
+    "R-233"
+   ],
+   "note": "Constructed. Trade Skipper off completely before Crowley.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:rage-wave-hold",
+   "kind": "position",
+   "deck": "warrior-pirate-rage",
+   "source": {
+    "file": "test/fixtures/pirate-wave-1215.json",
+    "id": "hold",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "o2"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o1"
+   ],
+   "rulings": [
+    "R-233"
+   ],
+   "note": "Constructed follow-up. Both Warptooths spent, keep the two Cannoneers for a later turn.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:rage-wave-before",
+   "kind": "position",
+   "deck": "warrior-pirate-rage",
+   "source": {
+    "file": "test/fixtures/pirate-wave-1215.json",
+    "id": "before",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "o1"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o4"
+   ],
+   "rulings": [
+    "R-233"
+   ],
+   "note": "Constructed. Play Crowley before Skipper when both fit and no Warptooths remain.",
+   "unsupported": null
+  },
+  {
+   "id": "fx:rage-wave-wipe",
+   "kind": "position",
+   "deck": "warrior-pirate-rage",
+   "source": {
+    "file": "test/fixtures/pirate-wave-1215.json",
+    "id": "wipe",
+    "state": "state",
+    "options": "options"
+   },
+   "evidence": "measured",
+   "best": [
+    "o1t0"
+   ],
+   "ok": [],
+   "forbidden": [
+    "o4t3"
+   ],
+   "rulings": [
+    "R-233"
+   ],
+   "note": "Archived game 1 step 8. Buff the ready 1/1 Skipper, clear all five enemies, retain the attack.",
+   "unsupported": null
   }
  ]
 }

@@ -7,6 +7,7 @@
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {body,handCard,hero,moves,apply,flip,roll,drawCards,beginTurn,startShadowform} from './sim.mjs';
+import {wildModel} from './wild-meta.mjs';
 import {heroAttackGain,textOf} from './mechanics.mjs';
 import {singleton,sideboards,assembleZilliax} from './highlander.mjs';
 import {piratePool} from './pirate-warrior.mjs';
@@ -38,7 +39,9 @@ function context(cards){
   for(const c of Object.values(cards))if(c.collectible&&c.type==='SPELL'){
     (classSpells[c.cardClass]??={})[c.name]=rawCard(c,0);
   }
-  return {cards,minions,allMinions,priest,classSpells,allById:Object.fromEntries(allMinions.map(c=>[c.cardId,c])),
+  const wildCards=Object.fromEntries(['GAME_005','CAP_400t2t','CAP_802t','SW_433t3','SW_433t3a','GDB_138','BT_025',
+    'CS2_103','BOT_042','ETC_417','ETC_076t','JAIL_504t','JAIL_504t2','JAIL_504t3','JAIL_504t3p'].filter(k=>cards[k]).map(k=>[k,rawCard(cards[k],0)]));
+  return {cards,minions,allMinions,priest,classSpells,wildCards,allById:Object.fromEntries(allMinions.map(c=>[c.cardId,c])),
     pirates:piratePool.filter(id=>cards[id]),hook:cards.OG_058&&rawCard(cards.OG_058,0),
     // Cards the simulator summons by id (decks/priest-egg: the five Egg stages and the Khelos they hatch;
     // decks/shaman-cthun: Skywall Sentinel's Soldier of Al'Akir).
@@ -86,10 +89,11 @@ function seat(k,list,cards,s,enemy){
   const brox=deck.find(c=>c.cardId==='TIME_020')??null;
   if(brox)deck=deck.filter(c=>c!==brox);
   for(let i=deck.length-1;i>0;i--){const j=roll(s,i+1);[deck[i],deck[j]]=[deck[j],deck[i]]}
+  if(list.cards.SW_433)deck.unshift(deck.splice(deck.findIndex(x=>x.cardId==='SW_433'),1)[0]);
   const p=rawCard(cards[list.power],(k+1)*100+99),t=textOf(p);
   return {seat:k,hand:[],deck,weapon:null,locations:0,sites:[],mana:0,crystals:0,fatigue:0,discardCount:0,spellTax:0,timers:[],
     died:0,cthunSeen:[],cthunStart:deck.some(c=>c.cardId==='BE_013'),brox,studies:0,grave:[],rattles:0,slimePile:[],elderWord:null,playedKinds:[],lastKinds:[],
-    power:{id:p.entityId,name:p.name,cost:p.COST,gain:heroAttackGain(p),draw:/\bdraw a card\b/i.test(t)?1:0,
+    power:{id:p.entityId,name:p.name,...(['HERO_04bp','HERO_03bp'].includes(list.power)?{cardId:list.power}:{}),cost:p.COST,gain:heroAttackGain(p),draw:/\bdraw a card\b/i.test(t)?1:0,
       summon:/summon a random basic totem/i.test(t)?1:0,
       heal:Number(/restore #?(\d+) health/i.exec(t)?.[1]??0),
       selfHit:Number(/take \$?(\d+)\s*damage/i.exec(t)?.[1]??0),
@@ -103,6 +107,7 @@ export function newGame({lists,seed=1,cards=cardDb()}){
   let s={game:contexts.get(cards),seed:seed|0,turn:1,full:true,additive:true,objective:null,drawState:{me:{}},
     tauntAtStart:false,faceDealt:0,nextToken:0,choice:null};
   const [a,b]=lists.map((list,k)=>seat(k,list,cards,s,lists[1-k]));
+  if(lists.some(list=>Object.keys(list.cards).some(cardId=>wildModel({cardId}))))a.hasWild=b.hasWild=true;
   // Ysera, Emerald Aspect changes both mana caps even if drawn in the opening hand.
   const yseras=lists.reduce((n,l)=>n+(l.cards.EDR_000??0),0);
   if(yseras)a.maxMana=b.maxMana=10+5*yseras;

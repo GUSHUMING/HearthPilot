@@ -1,0 +1,101 @@
+{
+  "source": "https://hsmonk.com/decks/wild?min=1000&sort=winrate",
+  "updated": "Dec 14, 2026, 1:59 AM",
+  "sampleGames": 318836,
+  "rank": "Diamond-Legend",
+  "periodDays": 7,
+  "minGames": 1000,
+  "order": "source win rate, retaining variants",
+  "decks": [
+    {
+      "rank": 1,
+      "key": "wild427-shadow",
+      "name": "Shadow Priest",
+      "cl": "Priest",
+      "games": 6522,
+      "win": 62,
+      "url": "https://hsmonk.com/decks/953d43b55ac7"
+    },
+    {
+      "rank": 2,
+      "key": "wild427-neophyte",
+      "name": "Shadow Priest",
+      "cl": "Priest",
+      "games": 1157,
+      "win": 61,
+      "url": "https://hsmonk.com/decks/edc1db0b7407"
+    },
+    {
+      "rank": 3,
+      "key": "wild427-pirate",
+      "name": "Pirate Warrior",
+      "cl": "Warrior",
+      "games": 3505,
+      "win": 61,
+      "url": "https://hsmonk.com/decks/c25ba1e25eb2"
+    },
+    {
+      "rank": 4,
+      "key": "wild427-razorscale",
+      "name": "Pirate Warrior",
+      "cl": "Warrior",
+      "games": 1144,
+      "win": 61,
+      "url": "https://hsmonk.com/decks/93f62311ec11"
+    },
+    {
+      "rank": 5,
+      "key": "wild427-ghosts",
+      "name": "Shadow Priest",
+      "cl": "Priest",
+      "games": 2640,
+      "win": 61,
+      "url": "https://hsmonk.com/decks/9d57a9ad12f0"
+    },
+    {
+      "rank": 6,
+      "key": "wild427-libram",
+      "name": "Lynessa Libram Paladin",
+      "cl": "Paladin",
+      "games": 3707,
+      "win": 60,
+      "url": "https://hsmonk.com/decks/628767948e28"
+    },
+    {
+      "rank": 7,
+      "key": "wild427-guidance",
+      "name": "Big Questline Priest",
+      "cl": "Priest",
+      "games": 1959,
+      "win": 60,
+      "url": "https://hsmonk.com/decks/c085813847da"
+    },
+    {
+      "rank": 8,
+      "key": "wild427-miracle",
+      "name": "Miracle Rogue",
+      "cl": "Rogue",
+      "games": 1168,
+      "win": 59,
+      "url": "https://hsmonk.com/decks/fd0499224db0"
+    },
+    {
+      "rank": 9,
+      "key": "wild427-igneous",
+      "name": "Igneous Warrior",
+      "cl": "Warrior",
+      "games": 1952,
+      "win": 58,
+      "url": "https://hsmonk.com/decks/27c4916e892b"
+    },
+    {
+      "rank": 10,
+      "key": "wild427-boar",
+      "name": "Boarlock",
+      "cl": "Warlock",
+      "games": 1286,
+      "win": 58,
+      "url": "https://hsmonk.com/decks/f89b84b47c36"
+    }
+  ]
+}

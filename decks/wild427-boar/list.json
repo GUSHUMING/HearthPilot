@@ -1,0 +1,26 @@
+{
+  "hero": "HERO_07",
+  "power": "HERO_07bp",
+  "deckCode": "AAEBAf0GCOfLAtftA+WwBPahBpWzBt+CB9LgB4XrBwv8D43HAvjQArW5A9P5A5HRBNP6BYSeBvejBoSZB9a+BwAA",
+  "cards": {
+    "ICC_041": 1,
+    "BAR_910": 1,
+    "TSC_908": 1,
+    "WON_103": 1,
+    "MIS_027": 1,
+    "EDR_485": 1,
+    "CAP_404": 1,
+    "BE_017": 1,
+    "GVG_076": 2,
+    "UNG_830": 2,
+    "LOOT_017": 2,
+    "BT_300": 2,
+    "SW_075": 2,
+    "Story_09_RitualofDoom": 2,
+    "TTN_463": 2,
+    "WW_092": 2,
+    "WW_441": 2,
+    "TLC_451": 2,
+    "CATA_490": 2
+  }
+}

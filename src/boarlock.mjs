@@ -22,12 +22,12 @@ export const nzothTargets=(s,b,power)=>others(s,b)
 
 // Ability uses belong to a particular body. Summoning a fresh copy from
 // Dinomancer has to produce two fresh activations even on this same turn.
-export function addNzothMoves(s,b,out){
+export function addNzothMoves(s,b,out,skipArmy=false){
   const used=b.nzothUsed??[];
   if(used.length>=4)return false;
   if(!b.dormant&&!b.frozen&&b.hp>0&&(b.nzothPlays??0)<2){
     for(const id of NZOTH_POWERS){
-      if(used.includes(id))continue;
+      if(used.includes(id)||(skipArmy&&id==='BE_017t5'))continue;
       if((id==='BE_017t4'||id==='BE_017t6')&&!nzothTargets(s,b,id).length)continue;
       out.push({kind:'use',id:b.id,targetId:id});
     }

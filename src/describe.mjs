@@ -385,6 +385,7 @@ export function describe(state,action){
   const find=id=>all.find(c=>c.entityId===id);
 
   if(action.type==='END_TURN')return 'End the turn.';
+  if(action.type==='TRADE')return `Trade ${name(find(action.entityId))} for 1 mana. Draw a card and shuffle this card into your deck without casting it.`;
   // A bare "Replace Platysaur" says nothing about cost, body or text, which is the whole
   // basis for a mulligan. Spell out both sides of the split.
   if(action.type==='MULLIGAN'){

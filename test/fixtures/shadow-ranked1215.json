@@ -1,0 +1,456 @@
+[
+ {
+  "id": "sear",
+  "state": {
+   "me": {
+    "playerId": 2,
+    "heroClass": "PRIEST",
+    "mana": 2,
+    "maxMana": 3,
+    "current": true,
+    "playstate": "PLAYING",
+    "handCount": 2,
+    "deckCount": 24,
+    "board": [
+     {
+      "entityId": 77,
+      "cardId": "SW_012",
+      "name": "Shadowcloth Needle",
+      "text": "[x]After you cast a Shadow\nspell, deal 1 damage\nto all enemies.\nLose 1 Durability.",
+      "baseCost": 1,
+      "baseAttack": 0,
+      "baseHealth": 3,
+      "COST": 1,
+      "HEALTH": 3,
+      "ZONE_POSITION": 0,
+      "CARDTYPE": "WEAPON",
+      "EXHAUSTED": 0
+     },
+     {
+      "entityId": 83,
+      "cardId": "HERO_09g",
+      "name": "Transcendence Anduin",
+      "baseHealth": 30,
+      "HEALTH": 30,
+      "DAMAGE": 6,
+      "CARDTYPE": "HERO"
+     },
+     {
+      "entityId": 86,
+      "cardId": "EX1_625t",
+      "name": "Mind Spike",
+      "text": "Deal $2 damage.",
+      "baseCost": 2,
+      "COST": 2,
+      "CARDTYPE": "HERO_POWER"
+     },
+     {
+      "entityId": 79,
+      "cardId": "GVG_009",
+      "name": "Shadowbomber",
+      "text": "<b>Battlecry:</b> Deal 3 damage to each hero.",
+      "baseCost": 1,
+      "baseAttack": 3,
+      "baseHealth": 1,
+      "COST": 1,
+      "ATK": 3,
+      "HEALTH": 1,
+      "ZONE_POSITION": 1,
+      "CARDTYPE": "MINION",
+      "EXHAUSTED": 1,
+      "NUM_ATTACKS_THIS_TURN": 1
+     },
+     {
+      "entityId": 56,
+      "cardId": "GVG_009",
+      "name": "Shadowbomber",
+      "text": "<b>Battlecry:</b> Deal 3 damage to each hero.",
+      "baseCost": 1,
+      "baseAttack": 3,
+      "baseHealth": 1,
+      "COST": 1,
+      "ATK": 3,
+      "HEALTH": 1,
+      "ZONE_POSITION": 2,
+      "CARDTYPE": "MINION",
+      "EXHAUSTED": 0
+     },
+     {
+      "entityId": 78,
+      "cardId": "WW_331",
+      "name": "Miracle Salesman",
+      "text": "<b>Deathrattle:</b> Get a <b>Tradeable</b> Snake Oil.",
+      "baseCost": 1,
+      "baseAttack": 2,
+      "baseHealth": 2,
+      "COST": 1,
+      "ATK": 2,
+      "HEALTH": 2,
+      "ZONE_POSITION": 3,
+      "CARDTYPE": "MINION",
+      "EXHAUSTED": 1,
+      "DEATHRATTLE": 1
+     }
+    ],
+    "hand": [
+     {
+      "entityId": 71,
+      "cardId": "NX2_019",
+      "name": "Mind Sear",
+      "text": "Deal $2 damage to a minion. If it dies,\ndeal $3 damage to the enemy hero.",
+      "baseCost": 1,
+      "COST": 2,
+      "ZONE_POSITION": 1,
+      "CARDTYPE": "SPELL"
+     },
+     {
+      "entityId": 51,
+      "cardId": "DS1_233",
+      "name": "Mind Blast",
+      "text": "Deal $5 damage to the enemy hero.",
+      "baseCost": 2,
+      "COST": 3,
+      "ZONE_POSITION": 2,
+      "CARDTYPE": "SPELL"
+     }
+    ],
+    "fatigue": 0,
+    "drawHazards": []
+   },
+   "opponent": {
+    "playerId": 1,
+    "heroClass": "WARRIOR",
+    "mana": 0,
+    "maxMana": 2,
+    "current": false,
+    "playstate": "PLAYING",
+    "handCount": 6,
+    "deckCount": 34,
+    "board": [
+     {
+      "entityId": 81,
+      "cardId": "HERO_01az",
+      "name": "Genn Greymane",
+      "baseHealth": 30,
+      "HEALTH": 40,
+      "DAMAGE": 12,
+      "CARDTYPE": "HERO"
+     },
+     {
+      "entityId": 82,
+      "cardId": "HERO_01azhp",
+      "name": "Armor Up!",
+      "text": "<b>Hero Power</b>\nGain $d2 Armor.",
+      "baseCost": 2,
+      "COST": 2,
+      "CARDTYPE": "HERO_POWER"
+     },
+     {
+      "entityId": 14,
+      "cardId": "CORE_SCH_713",
+      "name": "Cult Neophyte",
+      "text": "<b>Battlecry:</b>& Your opponent's spells cost (1) more next turn.",
+      "baseCost": 2,
+      "baseAttack": 3,
+      "baseHealth": 2,
+      "COST": 2,
+      "ATK": 3,
+      "HEALTH": 2,
+      "ZONE_POSITION": 1,
+      "CARDTYPE": "MINION",
+      "EXHAUSTED": 1
+     }
+    ],
+    "secretCount": 0,
+    "uncertainDamageEffects": true,
+    "initialHealth": 40
+   },
+   "turn": 5,
+   "step": "MAIN_ACTION",
+   "status": "RUNNING"
+  },
+  "options": [
+   {
+    "id": "o0",
+    "type": "END_TURN",
+    "option": 0
+   },
+   {
+    "option": 1,
+    "entityId": 71,
+    "type": "POWER",
+    "id": "o1t2",
+    "targetId": 14
+   },
+   {
+    "option": 1,
+    "entityId": 71,
+    "type": "POWER",
+    "id": "o1t3",
+    "targetId": 78
+   },
+   {
+    "option": 2,
+    "entityId": 86,
+    "type": "POWER",
+    "id": "o2t0",
+    "targetId": 81
+   },
+   {
+    "option": 2,
+    "entityId": 86,
+    "type": "POWER",
+    "id": "o2t4",
+    "targetId": 14
+   },
+   {
+    "option": 2,
+    "entityId": 86,
+    "type": "POWER",
+    "id": "o2t5",
+    "targetId": 78
+   },
+   {
+    "option": 3,
+    "entityId": 56,
+    "type": "POWER",
+    "id": "o3t0",
+    "targetId": 81
+   },
+   {
+    "option": 3,
+    "entityId": 56,
+    "type": "POWER",
+    "id": "o3t1",
+    "targetId": 14
+   }
+  ]
+ },
+ {
+  "id": "spike",
+  "state": {
+   "me": {
+    "playerId": 2,
+    "heroClass": "PRIEST",
+    "mana": 0,
+    "maxMana": 4,
+    "current": true,
+    "playstate": "PLAYING",
+    "handCount": 2,
+    "deckCount": 20,
+    "board": [
+     {
+      "entityId": 66,
+      "cardId": "HERO_09g",
+      "name": "Transcendence Anduin",
+      "baseHealth": 30,
+      "HEALTH": 30,
+      "DAMAGE": 11,
+      "CARDTYPE": "HERO"
+     },
+     {
+      "entityId": 69,
+      "cardId": "EX1_625t",
+      "name": "Mind Spike",
+      "text": "Deal $2 damage.",
+      "baseCost": 2,
+      "COST": 0,
+      "CARDTYPE": "HERO_POWER",
+      "EXHAUSTED": 0
+     },
+     {
+      "entityId": 54,
+      "cardId": "TOY_381",
+      "name": "Papercraft Angel",
+      "text": "Your Hero Power costs (0).",
+      "baseCost": 2,
+      "baseAttack": 2,
+      "baseHealth": 3,
+      "COST": 2,
+      "ATK": 2,
+      "HEALTH": 3,
+      "DAMAGE": 2,
+      "ZONE_POSITION": 1,
+      "CARDTYPE": "MINION",
+      "EXHAUSTED": 0,
+      "NUM_ATTACKS_THIS_TURN": 0
+     },
+     {
+      "entityId": 48,
+      "cardId": "BE_012",
+      "name": "Dark Deacon",
+      "text": "[x]<b>Battlecry:</b> If you've cast a\nShadow spell while holding\nthis, choose a C'Thun\nability to trigger.",
+      "baseCost": 3,
+      "baseAttack": 3,
+      "baseHealth": 2,
+      "COST": 3,
+      "ATK": 3,
+      "HEALTH": 2,
+      "ZONE_POSITION": 2,
+      "CARDTYPE": "MINION",
+      "EXHAUSTED": 1
+     },
+     {
+      "entityId": 40,
+      "cardId": "GVG_009",
+      "name": "Shadowbomber",
+      "text": "<b>Battlecry:</b> Deal 3 damage to each hero.",
+      "baseCost": 1,
+      "baseAttack": 3,
+      "baseHealth": 1,
+      "COST": 1,
+      "ATK": 3,
+      "HEALTH": 1,
+      "ZONE_POSITION": 3,
+      "CARDTYPE": "MINION",
+      "EXHAUSTED": 1
+     }
+    ],
+    "hand": [
+     {
+      "entityId": 52,
+      "cardId": "YOD_032",
+      "name": "Frenzied Felwing",
+      "text": "Costs (1) less for each damage dealt to your opponent this turn.",
+      "baseCost": 4,
+      "baseAttack": 3,
+      "baseHealth": 3,
+      "COST": 0,
+      "ATK": 3,
+      "HEALTH": 3,
+      "ZONE_POSITION": 1,
+      "CARDTYPE": "MINION"
+     },
+     {
+      "entityId": 102,
+      "cardId": "TOY_381",
+      "name": "Papercraft Angel",
+      "text": "Your Hero Power costs (0).",
+      "baseCost": 2,
+      "baseAttack": 2,
+      "baseHealth": 3,
+      "COST": 2,
+      "ATK": 2,
+      "HEALTH": 3,
+      "ZONE_POSITION": 2,
+      "CARDTYPE": "MINION"
+     }
+    ],
+    "fatigue": 0,
+    "drawHazards": [],
+    "pendingShadowEchoes": [
+     "flay"
+    ]
+   },
+   "opponent": {
+    "playerId": 1,
+    "heroClass": "WARLOCK",
+    "mana": 0,
+    "maxMana": 4,
+    "current": false,
+    "playstate": "PLAYING",
+    "handCount": 5,
+    "deckCount": 18,
+    "board": [
+     {
+      "entityId": 13,
+      "cardId": "END_016",
+      "name": "Chronoclaws",
+      "text": "After your hero attacks, discard your highest Cost card.",
+      "baseCost": 4,
+      "baseAttack": 4,
+      "baseHealth": 3,
+      "COST": 4,
+      "ATK": 4,
+      "HEALTH": 3,
+      "DAMAGE": 1,
+      "ZONE_POSITION": 0,
+      "CARDTYPE": "WEAPON",
+      "EXHAUSTED": 1
+     },
+     {
+      "entityId": 64,
+      "cardId": "HERO_07c",
+      "name": "Shadow Gul'dan",
+      "baseHealth": 30,
+      "ATK": 0,
+      "HEALTH": 30,
+      "DAMAGE": 23,
+      "CARDTYPE": "HERO",
+      "EXHAUSTED": 1,
+      "NUM_ATTACKS_THIS_TURN": 1
+     },
+     {
+      "entityId": 65,
+      "cardId": "HERO_07bp",
+      "name": "Life Tap",
+      "text": "<b>Hero Power</b>\nDraw a card and take $2 damage.",
+      "baseCost": 2,
+      "COST": 2,
+      "CARDTYPE": "HERO_POWER",
+      "EXHAUSTED": 0
+     },
+     {
+      "entityId": 22,
+      "cardId": "CATA_490",
+      "name": "Ocular Occultist",
+      "text": "[x]<b>Taunt</b>\n<b>Battlecry:</b> Choose a card in\nyour hand to discard.",
+      "baseCost": 3,
+      "baseAttack": 3,
+      "baseHealth": 6,
+      "COST": 3,
+      "ATK": 3,
+      "HEALTH": 6,
+      "DAMAGE": 4,
+      "ZONE_POSITION": 1,
+      "CARDTYPE": "MINION",
+      "TAUNT": 1,
+      "EXHAUSTED": 1,
+      "NUM_ATTACKS_THIS_TURN": 0
+     }
+    ],
+    "secretCount": 0,
+    "uncertainDamageEffects": true,
+    "shadowEffectsKnown": true,
+    "initialHealth": 30
+   },
+   "turn": 8,
+   "step": "MAIN_ACTION",
+   "status": "RUNNING"
+  },
+  "options": [
+   {
+    "id": "o0",
+    "type": "END_TURN",
+    "option": 0
+   },
+   {
+    "option": 1,
+    "entityId": 52,
+    "type": "POWER",
+    "id": "o1"
+   },
+   {
+    "option": 2,
+    "entityId": 69,
+    "type": "POWER",
+    "id": "o2t0",
+    "targetId": 64
+   },
+   {
+    "option": 2,
+    "entityId": 69,
+    "type": "POWER",
+    "id": "o2t3",
+    "targetId": 22
+   },
+   {
+    "option": 3,
+    "entityId": 54,
+    "type": "POWER",
+    "id": "o3t0",
+    "targetId": 22
+   }
+  ]
+ }
+]

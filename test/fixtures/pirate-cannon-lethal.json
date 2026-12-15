@@ -1,0 +1,197 @@
+{
+ "state": {
+  "status": "RUNNING",
+  "turn": 8,
+  "step": "MAIN_ACTION",
+  "me": {
+   "playerId": 2,
+   "heroClass": "WARRIOR",
+   "mana": 2,
+   "maxMana": 4,
+   "current": true,
+   "handCount": 4,
+   "deckCount": 19,
+   "board": [
+    {
+     "cardId": "HERO_01",
+     "entityId": 31,
+     "CARDTYPE": "HERO",
+     "name": "Garrosh Hellscream",
+     "HEALTH": 30,
+     "COST": 0,
+     "text": "",
+     "DAMAGE": 3
+    },
+    {
+     "cardId": "HERO_01bp",
+     "entityId": 32,
+     "CARDTYPE": "HERO_POWER",
+     "name": "Armor Up!",
+     "COST": 2,
+     "text": "<b>Hero Power</b>\nGain $d2 Armor."
+    },
+    {
+     "cardId": "JAIL_421",
+     "entityId": 40,
+     "CARDTYPE": "MINION",
+     "name": "Warptooth",
+     "ATK": 3,
+     "HEALTH": 3,
+     "COST": 4,
+     "text": "[x]<b>Charge</b>. If four friendly\ncharacters take damage on\none of your turns, summon\n  this from hand or deck.",
+     "ZONE_POSITION": 1,
+     "EXHAUSTED": 1
+    },
+    {
+     "cardId": "CAP_104",
+     "entityId": 41,
+     "CARDTYPE": "MINION",
+     "name": "Blastpowder Engineer",
+     "ATK": 2,
+     "HEALTH": 3,
+     "COST": 2,
+     "text": "[x]On your turn, friendly\nPirates deal 1 more\ndamage.",
+     "ZONE_POSITION": 2,
+     "EXHAUSTED": 1
+    },
+    {
+     "cardId": "CFM_637",
+     "entityId": 42,
+     "CARDTYPE": "MINION",
+     "name": "Patches the Pirate",
+     "ATK": 1,
+     "HEALTH": 1,
+     "COST": 1,
+     "text": "[x]After you play a Pirate,\nsummon this minion\nfrom your deck.",
+     "ZONE_POSITION": 3,
+     "EXHAUSTED": 1
+    },
+    {
+     "cardId": "GVG_075",
+     "entityId": 43,
+     "CARDTYPE": "MINION",
+     "name": "Ship's Cannon",
+     "ATK": 2,
+     "HEALTH": 3,
+     "COST": 2,
+     "text": "[x]After you summon a\nPirate, deal 2 damage\nto a random enemy.",
+     "ZONE_POSITION": 4,
+     "EXHAUSTED": 1
+    }
+   ],
+   "hand": [
+    {
+     "cardId": "CAP_103",
+     "entityId": 50,
+     "CARDTYPE": "WEAPON",
+     "name": "Hand Cannon",
+     "ATK": 3,
+     "HEALTH": 2,
+     "COST": 3,
+     "text": "[x]After your hero attacks,\nyour Cannoneers FIRE!",
+     "ZONE_POSITION": 1
+    },
+    {
+     "cardId": "NX2_050",
+     "entityId": 51,
+     "CARDTYPE": "MINION",
+     "name": "Mistake",
+     "ATK": 1,
+     "HEALTH": 3,
+     "COST": 1,
+     "text": "<i>This has all minion types</i>.",
+     "ZONE_POSITION": 2
+    },
+    {
+     "cardId": "CAP_106",
+     "entityId": 52,
+     "CARDTYPE": "MINION",
+     "name": "Captain Crowley",
+     "ATK": 4,
+     "HEALTH": 5,
+     "COST": 5,
+     "text": "[x]Your Cannoneers fire\nan additional shot.\n<b>Battlecry</b>: Summon\n two 1/1 Cannoneers.",
+     "ZONE_POSITION": 3
+    },
+    {
+     "cardId": "NX2_050",
+     "entityId": 53,
+     "CARDTYPE": "MINION",
+     "name": "Mistake",
+     "ATK": 1,
+     "HEALTH": 3,
+     "COST": 1,
+     "text": "<i>This has all minion types</i>.",
+     "ZONE_POSITION": 4
+    }
+   ]
+  },
+  "opponent": {
+   "playerId": 1,
+   "heroClass": "WARRIOR",
+   "mana": 0,
+   "maxMana": 4,
+   "deckCount": 22,
+   "handCount": 4,
+   "secretCount": 0,
+   "uncertainDamageEffects": false,
+   "board": [
+    {
+     "cardId": "HERO_01",
+     "entityId": 60,
+     "CARDTYPE": "HERO",
+     "name": "Garrosh Hellscream",
+     "ATK": 0,
+     "HEALTH": 30,
+     "COST": 0,
+     "text": "",
+     "DAMAGE": 29
+    },
+    {
+     "cardId": "HERO_01bp",
+     "entityId": 61,
+     "CARDTYPE": "HERO_POWER",
+     "name": "Armor Up!",
+     "COST": 2,
+     "text": "<b>Hero Power</b>\nGain $d2 Armor."
+    },
+    {
+     "cardId": "REV_933",
+     "entityId": 62,
+     "CARDTYPE": "WEAPON",
+     "name": "Imbued Axe",
+     "ATK": 2,
+     "HEALTH": 3,
+     "COST": 3,
+     "text": "[x]After your hero attacks,\ngive your damaged minions\n+1/+2. <b>Infuse (2):</b>\n+2/+2 instead.",
+     "DAMAGE": 1
+    }
+   ]
+  }
+ },
+ "options": [
+  {
+   "id": "o0",
+   "option": 0,
+   "type": "END_TURN"
+  },
+  {
+   "id": "o1",
+   "type": "POWER",
+   "option": 1,
+   "entityId": 51
+  },
+  {
+   "id": "o2",
+   "type": "POWER",
+   "option": 2,
+   "entityId": 53
+  },
+  {
+   "id": "o3",
+   "type": "POWER",
+   "option": 3,
+   "entityId": 32
+  }
+ ]
+}

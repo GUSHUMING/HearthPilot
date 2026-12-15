@@ -29,12 +29,18 @@ export function plan(box,state,action){
     return steps;
   }
 
-  // Everything else is a POWER option: a card played from hand, an attack, or a hero power.
   const src=X.locate(box,state,action.entityId);
   const card=CARD(state,action.entityId);
   push(src,`select ${card?.name??action.entityId}`);
 
+  if(action.type==='TRADE'){
+    if(src.where!=='hand'||card?.cardId!=='WW_331t'||action.targetId!=null||
+       !(state.me.mana>=1&&state.me.deckCount>0))throw Error('Invalid Snake Oil trade');
+    push(X.ownDeck(box),'trade into deck');
+    return steps;
+  }
   if(src.where==='hand'){
+    if(card?.cardId==='WW_331t'&&action.targetId==null)throw Error('Snake Oil cast needs a target');
     if(['MINION','LOCATION'].includes(card?.CARDTYPE)){
       const n=(state.me.board??[]).filter(c=>['MINION','LOCATION'].includes(c.CARDTYPE)).length;
       // Rightmost, except a minion that buffs both neighbours (Vaultkeeper) goes in the middle of the minions.
@@ -72,7 +78,7 @@ export function plan(box,state,action){
 // wants the card carried onto the board. Two live games lost every hand->board play this way
 // while every single-click action (hero power, mulligan confirm, Discover) landed, so the drop
 // is dragged instead.
-const isDrop=s=>/^(drop into slot|play onto the board)/.test(s.what);
+const isDrop=s=>/^(drop into slot|play onto the board|trade into deck)/.test(s.what);
 // The returned gestures carry the worker's trace of what Windows actually did, so a gesture
 // that changed nothing can be told apart from one that was never injected. Nothing depends on
 // the return value except the dead-gesture log.

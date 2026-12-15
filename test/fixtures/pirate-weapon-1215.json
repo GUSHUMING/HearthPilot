@@ -1,0 +1,1069 @@
+[
+ {
+  "id": "hook",
+  "state": {
+   "me": {
+    "playerId": 1,
+    "heroClass": "WARRIOR",
+    "mana": 3,
+    "maxMana": 6,
+    "current": true,
+    "playstate": "PLAYING",
+    "handCount": 1,
+    "deckCount": 20,
+    "board": [
+     {
+      "entityId": 69,
+      "cardId": "HERO_01c",
+      "name": "Deathwing",
+      "baseHealth": 30,
+      "ATK": 1,
+      "HEALTH": 30,
+      "DAMAGE": 9,
+      "CARDTYPE": "HERO",
+      "EXHAUSTED": 0,
+      "NUM_ATTACKS_THIS_TURN": 0
+     },
+     {
+      "entityId": 70,
+      "cardId": "CS2_102_H3",
+      "name": "Armor Up!",
+      "text": "<b>Hero Power</b>\nGain $d2 Armor.",
+      "baseCost": 2,
+      "COST": 2,
+      "CARDTYPE": "HERO_POWER"
+     },
+     {
+      "entityId": 124,
+      "cardId": "OG_058",
+      "name": "Rusty Hook",
+      "baseCost": 1,
+      "baseAttack": 1,
+      "baseHealth": 3,
+      "COST": 1,
+      "ATK": 1,
+      "HEALTH": 3,
+      "CARDTYPE": "WEAPON",
+      "EXHAUSTED": 0
+     },
+     {
+      "entityId": 33,
+      "cardId": "VAC_938",
+      "name": "Hozen Roughhouser",
+      "text": "Whenever another\nfriendly Pirate attacks,\ngive it +1/+1.",
+      "baseCost": 3,
+      "baseAttack": 2,
+      "baseHealth": 4,
+      "COST": 3,
+      "ATK": 2,
+      "HEALTH": 4,
+      "ZONE_POSITION": 1,
+      "CARDTYPE": "MINION",
+      "EXHAUSTED": 1
+     }
+    ],
+    "hand": [
+     {
+      "entityId": 10,
+      "cardId": "CAP_107",
+      "name": "Cannonmaster",
+      "text": "[x]<b>Battlecry:</b> Get a 1/1\nCannoneer that deals\n1 damage to a random\nenemy at end of turn.",
+      "baseCost": 1,
+      "baseAttack": 3,
+      "baseHealth": 1,
+      "COST": 1,
+      "ATK": 3,
+      "HEALTH": 1,
+      "ZONE_POSITION": 1,
+      "CARDTYPE": "MINION"
+     }
+    ],
+    "fatigue": 0,
+    "drawHazards": []
+   },
+   "opponent": {
+    "playerId": 2,
+    "heroClass": "WARRIOR",
+    "mana": 0,
+    "maxMana": 6,
+    "current": false,
+    "playstate": "PLAYING",
+    "handCount": 3,
+    "deckCount": 22,
+    "board": [
+     {
+      "entityId": 38,
+      "cardId": "REV_933t",
+      "name": "Imbued Axe",
+      "text": "[x]<b>Infused</b>\nAfter your hero attacks,\ngive your damaged\nminions +2/+2.",
+      "baseCost": 3,
+      "baseAttack": 2,
+      "baseHealth": 3,
+      "COST": 3,
+      "ATK": 2,
+      "HEALTH": 3,
+      "DAMAGE": 2,
+      "ZONE_POSITION": 0,
+      "CARDTYPE": "WEAPON",
+      "EXHAUSTED": 1
+     },
+     {
+      "entityId": 71,
+      "cardId": "HERO_01bn",
+      "name": "Deathwing",
+      "baseHealth": 30,
+      "ATK": 0,
+      "HEALTH": 30,
+      "DAMAGE": 8,
+      "ARMOR": 0,
+      "CARDTYPE": "HERO",
+      "EXHAUSTED": 1,
+      "NUM_ATTACKS_THIS_TURN": 1
+     },
+     {
+      "entityId": 72,
+      "cardId": "HERO_01bnhp",
+      "name": "Armor Up!",
+      "text": "<b>Hero Power</b>\nGain $d2 Armor.",
+      "baseCost": 2,
+      "COST": 2,
+      "CARDTYPE": "HERO_POWER",
+      "EXHAUSTED": 0
+     },
+     {
+      "entityId": 117,
+      "cardId": "CAP_107t",
+      "name": "Cannoneer",
+      "text": "[x]At the end of your turn,\ndeal 1 damage to a\nrandom enemy.",
+      "baseCost": 1,
+      "baseAttack": 1,
+      "baseHealth": 1,
+      "COST": 1,
+      "ATK": 2,
+      "HEALTH": 2,
+      "ZONE_POSITION": 1,
+      "CARDTYPE": "MINION",
+      "EXHAUSTED": 1,
+      "NUM_ATTACKS_THIS_TURN": 0
+     },
+     {
+      "entityId": 106,
+      "cardId": "TSC_002",
+      "name": "Pufferfist",
+      "text": "After your hero attacks, deal 1 damage to all enemies.",
+      "baseCost": 3,
+      "baseAttack": 3,
+      "baseHealth": 4,
+      "COST": 3,
+      "ATK": 3,
+      "HEALTH": 4,
+      "ZONE_POSITION": 2,
+      "CARDTYPE": "MINION",
+      "EXHAUSTED": 1
+     },
+     {
+      "entityId": 53,
+      "cardId": "VAC_938",
+      "name": "Hozen Roughhouser",
+      "text": "Whenever another\nfriendly Pirate attacks,\ngive it +1/+1.",
+      "baseCost": 3,
+      "baseAttack": 2,
+      "baseHealth": 4,
+      "COST": 3,
+      "ATK": 2,
+      "HEALTH": 4,
+      "ZONE_POSITION": 3,
+      "CARDTYPE": "MINION",
+      "EXHAUSTED": 1
+     }
+    ],
+    "secretCount": 0,
+    "uncertainDamageEffects": false,
+    "initialHealth": 30
+   },
+   "status": "RUNNING",
+   "turn": 12,
+   "step": "MAIN_ACTION"
+  },
+  "options": [
+   {
+    "id": "o0",
+    "type": "END_TURN",
+    "option": 0
+   },
+   {
+    "option": 1,
+    "entityId": 10,
+    "type": "POWER",
+    "id": "o1"
+   },
+   {
+    "option": 2,
+    "entityId": 69,
+    "type": "POWER",
+    "id": "o2t0",
+    "targetId": 71
+   },
+   {
+    "option": 2,
+    "entityId": 69,
+    "type": "POWER",
+    "id": "o2t1",
+    "targetId": 117
+   },
+   {
+    "option": 2,
+    "entityId": 69,
+    "type": "POWER",
+    "id": "o2t2",
+    "targetId": 53
+   },
+   {
+    "option": 2,
+    "entityId": 69,
+    "type": "POWER",
+    "id": "o2t3",
+    "targetId": 106
+   },
+   {
+    "option": 3,
+    "entityId": 70,
+    "type": "POWER",
+    "id": "o3"
+   }
+  ],
+  "pick": "o2t3"
+ },
+ {
+  "id": "setup",
+  "state": {
+   "me": {
+    "playerId": 1,
+    "heroClass": "WARRIOR",
+    "mana": 6,
+    "maxMana": 6,
+    "current": true,
+    "playstate": "PLAYING",
+    "handCount": 1,
+    "deckCount": 22,
+    "board": [
+     {
+      "entityId": 8,
+      "cardId": "CAP_103",
+      "name": "Hand Cannon",
+      "text": "[x]After your hero attacks,\nyour Cannoneers FIRE!",
+      "baseCost": 3,
+      "baseAttack": 3,
+      "baseHealth": 2,
+      "COST": 3,
+      "ATK": 3,
+      "HEALTH": 2,
+      "DAMAGE": 1,
+      "ZONE_POSITION": 0,
+      "CARDTYPE": "WEAPON",
+      "EXHAUSTED": 0
+     },
+     {
+      "entityId": 81,
+      "cardId": "HERO_01c",
+      "name": "Deathwing",
+      "baseHealth": 30,
+      "ATK": 3,
+      "HEALTH": 30,
+      "DAMAGE": 8,
+      "CARDTYPE": "HERO",
+      "EXHAUSTED": 0,
+      "NUM_ATTACKS_THIS_TURN": 0
+     },
+     {
+      "entityId": 82,
+      "cardId": "CS2_102_H3",
+      "name": "Armor Up!",
+      "text": "<b>Hero Power</b>\nGain $d2 Armor.",
+      "baseCost": 2,
+      "COST": 2,
+      "CARDTYPE": "HERO_POWER"
+     },
+     {
+      "entityId": 19,
+      "cardId": "TOY_518",
+      "name": "Treasure Distributor",
+      "text": "After you summon a Pirate, give it +1 Attack.",
+      "baseCost": 1,
+      "baseAttack": 1,
+      "baseHealth": 2,
+      "COST": 1,
+      "ATK": 1,
+      "HEALTH": 2,
+      "ZONE_POSITION": 1,
+      "CARDTYPE": "MINION",
+      "EXHAUSTED": 0,
+      "NUM_ATTACKS_THIS_TURN": 0
+     },
+     {
+      "entityId": 15,
+      "cardId": "DRG_024",
+      "name": "Sky Raider",
+      "text": "<b>Battlecry:</b>& Add a random Pirate to your hand.",
+      "baseCost": 1,
+      "baseAttack": 1,
+      "baseHealth": 2,
+      "COST": 1,
+      "ATK": 2,
+      "HEALTH": 2,
+      "ZONE_POSITION": 2,
+      "CARDTYPE": "MINION",
+      "EXHAUSTED": 0
+     }
+    ],
+    "hand": [
+     {
+      "entityId": 10,
+      "cardId": "CAP_106",
+      "name": "Captain Crowley",
+      "text": "[x]Your Cannoneers fire\nan additional shot.\n<b>Battlecry</b>: Summon\n two 1/1 Cannoneers.",
+      "baseCost": 5,
+      "baseAttack": 4,
+      "baseHealth": 5,
+      "COST": 5,
+      "ATK": 4,
+      "HEALTH": 5,
+      "ZONE_POSITION": 1,
+      "CARDTYPE": "MINION"
+     }
+    ],
+    "fatigue": 0,
+    "drawHazards": []
+   },
+   "opponent": {
+    "playerId": 2,
+    "heroClass": "ROGUE",
+    "mana": 1,
+    "maxMana": 5,
+    "current": false,
+    "playstate": "PLAYING",
+    "handCount": 9,
+    "deckCount": 24,
+    "board": [
+     {
+      "entityId": 83,
+      "cardId": "HERO_03at",
+      "name": "Highseas Edwin",
+      "baseHealth": 30,
+      "ATK": 0,
+      "HEALTH": 40,
+      "DAMAGE": 6,
+      "CARDTYPE": "HERO",
+      "EXHAUSTED": 0,
+      "NUM_ATTACKS_THIS_TURN": 0
+     },
+     {
+      "entityId": 84,
+      "cardId": "HERO_03dbp",
+      "name": "Dagger Mastery",
+      "text": "<b>Hero Power</b>\nEquip a 1/2 Dagger.",
+      "baseCost": 2,
+      "COST": 2,
+      "CARDTYPE": "HERO_POWER"
+     }
+    ],
+    "secretCount": 0,
+    "uncertainDamageEffects": false,
+    "initialHealth": 40
+   },
+   "status": "RUNNING",
+   "turn": 11,
+   "step": "MAIN_ACTION"
+  },
+  "options": [
+   {
+    "id": "o0",
+    "type": "END_TURN",
+    "option": 0
+   },
+   {
+    "option": 3,
+    "entityId": 10,
+    "type": "POWER",
+    "id": "o3"
+   },
+   {
+    "option": 5,
+    "entityId": 81,
+    "type": "POWER",
+    "id": "o5t0",
+    "targetId": 83
+   },
+   {
+    "option": 6,
+    "entityId": 82,
+    "type": "POWER",
+    "id": "o6"
+   }
+  ],
+  "pick": "o5t0"
+ },
+ {
+  "id": "save",
+  "state": {
+   "me": {
+    "playerId": 1,
+    "heroClass": "WARRIOR",
+    "mana": 3,
+    "maxMana": 6,
+    "current": true,
+    "playstate": "PLAYING",
+    "handCount": 0,
+    "deckCount": 20,
+    "board": [
+     {
+      "entityId": 69,
+      "cardId": "HERO_01c",
+      "name": "Deathwing",
+      "baseHealth": 30,
+      "ATK": 1,
+      "HEALTH": 30,
+      "DAMAGE": 9,
+      "CARDTYPE": "HERO",
+      "EXHAUSTED": 0,
+      "NUM_ATTACKS_THIS_TURN": 0
+     },
+     {
+      "entityId": 70,
+      "cardId": "CS2_102_H3",
+      "name": "Armor Up!",
+      "text": "<b>Hero Power</b>\nGain $d2 Armor.",
+      "baseCost": 2,
+      "COST": 2,
+      "CARDTYPE": "HERO_POWER"
+     },
+     {
+      "entityId": 124,
+      "cardId": "OG_058",
+      "name": "Rusty Hook",
+      "baseCost": 1,
+      "baseAttack": 1,
+      "baseHealth": 3,
+      "COST": 1,
+      "ATK": 1,
+      "HEALTH": 3,
+      "CARDTYPE": "WEAPON",
+      "EXHAUSTED": 0
+     },
+     {
+      "entityId": 39,
+      "cardId": "DRG_056",
+      "CARDTYPE": "MINION",
+      "name": "Parachute Brigand",
+      "text": "[x]After you play a Pirate,\nsummon this minion\nfrom your hand.",
+      "COST": 2,
+      "legendary": false,
+      "race": "PIRATE",
+      "school": null,
+      "races": [
+       "PIRATE"
+      ],
+      "ATK": 2,
+      "HEALTH": 2,
+      "EXHAUSTED": 0,
+      "ZONE_POSITION": 1
+     }
+    ],
+    "hand": [],
+    "fatigue": 0,
+    "drawHazards": []
+   },
+   "opponent": {
+    "playerId": 2,
+    "heroClass": "WARRIOR",
+    "mana": 0,
+    "maxMana": 6,
+    "current": false,
+    "playstate": "PLAYING",
+    "handCount": 3,
+    "deckCount": 22,
+    "board": [
+     {
+      "entityId": 71,
+      "cardId": "HERO_01bn",
+      "name": "Deathwing",
+      "baseHealth": 30,
+      "ATK": 0,
+      "HEALTH": 30,
+      "DAMAGE": 8,
+      "ARMOR": 0,
+      "CARDTYPE": "HERO",
+      "EXHAUSTED": 1,
+      "NUM_ATTACKS_THIS_TURN": 1
+     },
+     {
+      "entityId": 72,
+      "cardId": "HERO_01bnhp",
+      "name": "Armor Up!",
+      "text": "<b>Hero Power</b>\nGain $d2 Armor.",
+      "baseCost": 2,
+      "COST": 2,
+      "CARDTYPE": "HERO_POWER",
+      "EXHAUSTED": 0
+     },
+     {
+      "entityId": 77,
+      "cardId": "CAP_107",
+      "CARDTYPE": "MINION",
+      "name": "Cannonmaster",
+      "text": "[x]<b>Battlecry:</b> Get a 1/1\nCannoneer that deals\n1 damage to a random\nenemy at end of turn.",
+      "COST": 1,
+      "legendary": false,
+      "race": "PIRATE",
+      "school": null,
+      "races": [
+       "PIRATE",
+       "DRAENEI"
+      ],
+      "ATK": 3,
+      "HEALTH": 1,
+      "ZONE_POSITION": 1,
+      "EXHAUSTED": 1
+     }
+    ],
+    "secretCount": 0,
+    "uncertainDamageEffects": false,
+    "initialHealth": 30
+   },
+   "status": "RUNNING",
+   "turn": 12,
+   "step": "MAIN_ACTION"
+  },
+  "options": [
+   {
+    "id": "o0",
+    "type": "END_TURN",
+    "option": 0
+   },
+   {
+    "type": "POWER",
+    "id": "o1t0",
+    "entityId": 69,
+    "targetId": 71,
+    "option": 1
+   },
+   {
+    "type": "POWER",
+    "id": "o1t1",
+    "entityId": 69,
+    "targetId": 77,
+    "option": 1
+   },
+   {
+    "type": "POWER",
+    "id": "o2t0",
+    "entityId": 39,
+    "targetId": 71,
+    "option": 2
+   },
+   {
+    "type": "POWER",
+    "id": "o2t1",
+    "entityId": 39,
+    "targetId": 77,
+    "option": 2
+   }
+  ],
+  "pick": "o2t1"
+ },
+ {
+  "id": "captain",
+  "state": {
+   "me": {
+    "playerId": 1,
+    "heroClass": "WARRIOR",
+    "mana": 6,
+    "maxMana": 6,
+    "current": true,
+    "playstate": "PLAYING",
+    "handCount": 4,
+    "deckCount": 22,
+    "board": [
+     {
+      "entityId": 8,
+      "cardId": "CAP_103",
+      "name": "Hand Cannon",
+      "text": "[x]After your hero attacks,\nyour Cannoneers FIRE!",
+      "baseCost": 3,
+      "baseAttack": 3,
+      "baseHealth": 2,
+      "COST": 3,
+      "ATK": 3,
+      "HEALTH": 2,
+      "DAMAGE": 1,
+      "ZONE_POSITION": 0,
+      "CARDTYPE": "WEAPON",
+      "EXHAUSTED": 0
+     },
+     {
+      "entityId": 81,
+      "cardId": "HERO_01c",
+      "name": "Deathwing",
+      "baseHealth": 30,
+      "ATK": 3,
+      "HEALTH": 30,
+      "DAMAGE": 8,
+      "CARDTYPE": "HERO",
+      "EXHAUSTED": 0,
+      "NUM_ATTACKS_THIS_TURN": 0
+     },
+     {
+      "entityId": 82,
+      "cardId": "CS2_102_H3",
+      "name": "Armor Up!",
+      "text": "<b>Hero Power</b>\nGain $d2 Armor.",
+      "baseCost": 2,
+      "COST": 2,
+      "CARDTYPE": "HERO_POWER"
+     },
+     {
+      "entityId": 19,
+      "cardId": "TOY_518",
+      "name": "Treasure Distributor",
+      "text": "After you summon a Pirate, give it +1 Attack.",
+      "baseCost": 1,
+      "baseAttack": 1,
+      "baseHealth": 2,
+      "COST": 1,
+      "ATK": 1,
+      "HEALTH": 2,
+      "ZONE_POSITION": 1,
+      "CARDTYPE": "MINION",
+      "EXHAUSTED": 0,
+      "NUM_ATTACKS_THIS_TURN": 0
+     },
+     {
+      "entityId": 15,
+      "cardId": "DRG_024",
+      "name": "Sky Raider",
+      "text": "<b>Battlecry:</b>& Add a random Pirate to your hand.",
+      "baseCost": 1,
+      "baseAttack": 1,
+      "baseHealth": 2,
+      "COST": 1,
+      "ATK": 2,
+      "HEALTH": 2,
+      "ZONE_POSITION": 2,
+      "CARDTYPE": "MINION",
+      "EXHAUSTED": 0
+     }
+    ],
+    "hand": [
+     {
+      "entityId": 90,
+      "cardId": "JAIL_421",
+      "name": "Warptooth",
+      "text": "[x]<b>Charge</b>. If four friendly\ncharacters take damage on\none of your turns, summon\n  this from hand or deck.",
+      "baseCost": 4,
+      "baseAttack": 3,
+      "baseHealth": 3,
+      "COST": 4,
+      "ATK": 3,
+      "HEALTH": 3,
+      "ZONE_POSITION": 1,
+      "CARDTYPE": "MINION",
+      "CHARGE": 1
+     },
+     {
+      "entityId": 132,
+      "cardId": "TOY_511",
+      "name": "Shoplifter Goldbeard",
+      "text": "[x]After you summon a\nPirate, summon a copy of\nit that attacks a random\nenemy, then dies.",
+      "baseCost": 5,
+      "baseAttack": 5,
+      "baseHealth": 5,
+      "COST": 5,
+      "ATK": 5,
+      "HEALTH": 5,
+      "ZONE_POSITION": 2,
+      "CARDTYPE": "MINION"
+     },
+     {
+      "entityId": 10,
+      "cardId": "CAP_106",
+      "name": "Captain Crowley",
+      "text": "[x]Your Cannoneers fire\nan additional shot.\n<b>Battlecry</b>: Summon\n two 1/1 Cannoneers.",
+      "baseCost": 5,
+      "baseAttack": 4,
+      "baseHealth": 5,
+      "COST": 5,
+      "ATK": 4,
+      "HEALTH": 5,
+      "ZONE_POSITION": 3,
+      "CARDTYPE": "MINION"
+     },
+     {
+      "entityId": 20,
+      "cardId": "TOY_518",
+      "name": "Treasure Distributor",
+      "text": "After you summon a Pirate, give it +1 Attack.",
+      "baseCost": 1,
+      "baseAttack": 1,
+      "baseHealth": 2,
+      "COST": 1,
+      "ATK": 1,
+      "HEALTH": 2,
+      "ZONE_POSITION": 4,
+      "CARDTYPE": "MINION"
+     }
+    ],
+    "fatigue": 0,
+    "drawHazards": []
+   },
+   "opponent": {
+    "playerId": 2,
+    "heroClass": "ROGUE",
+    "mana": 1,
+    "maxMana": 5,
+    "current": false,
+    "playstate": "PLAYING",
+    "handCount": 9,
+    "deckCount": 24,
+    "board": [
+     {
+      "entityId": 83,
+      "cardId": "HERO_03at",
+      "name": "Highseas Edwin",
+      "baseHealth": 30,
+      "ATK": 0,
+      "HEALTH": 40,
+      "DAMAGE": 6,
+      "CARDTYPE": "HERO",
+      "EXHAUSTED": 0,
+      "NUM_ATTACKS_THIS_TURN": 0
+     },
+     {
+      "entityId": 84,
+      "cardId": "HERO_03dbp",
+      "name": "Dagger Mastery",
+      "text": "<b>Hero Power</b>\nEquip a 1/2 Dagger.",
+      "baseCost": 2,
+      "COST": 2,
+      "CARDTYPE": "HERO_POWER"
+     },
+     {
+      "entityId": 71,
+      "cardId": "VAC_336",
+      "name": "Maestra, Mask Merchant",
+      "text": "[x]<b>Warlock Tourist</b>\n<b><b>Battlecry:</b> Discover</b> a\nHero card from the past\n<i>(from another class)</i>.",
+      "baseCost": 2,
+      "baseAttack": 3,
+      "baseHealth": 2,
+      "COST": 2,
+      "ATK": 3,
+      "HEALTH": 2,
+      "ZONE_POSITION": 1,
+      "CARDTYPE": "MINION",
+      "EXHAUSTED": 1
+     }
+    ],
+    "secretCount": 0,
+    "uncertainDamageEffects": true,
+    "initialHealth": 40
+   },
+   "status": "RUNNING",
+   "turn": 11,
+   "step": "MAIN_ACTION"
+  },
+  "options": [
+   {
+    "id": "o0",
+    "type": "END_TURN",
+    "option": 0
+   },
+   {
+    "option": 1,
+    "entityId": 90,
+    "type": "POWER",
+    "id": "o1"
+   },
+   {
+    "option": 2,
+    "entityId": 132,
+    "type": "POWER",
+    "id": "o2"
+   },
+   {
+    "option": 3,
+    "entityId": 10,
+    "type": "POWER",
+    "id": "o3"
+   },
+   {
+    "option": 4,
+    "entityId": 20,
+    "type": "POWER",
+    "id": "o4"
+   },
+   {
+    "option": 5,
+    "entityId": 81,
+    "type": "POWER",
+    "id": "o5t0",
+    "targetId": 83
+   },
+   {
+    "option": 5,
+    "entityId": 81,
+    "type": "POWER",
+    "id": "o5t1",
+    "targetId": 71
+   },
+   {
+    "option": 6,
+    "entityId": 82,
+    "type": "POWER",
+    "id": "o6"
+   }
+  ],
+  "pick": "o3"
+ },
+ {
+  "id": "lethal",
+  "state": {
+   "me": {
+    "playerId": 1,
+    "heroClass": "WARRIOR",
+    "mana": 2,
+    "maxMana": 4,
+    "current": true,
+    "playstate": "PLAYING",
+    "handCount": 4,
+    "deckCount": 19,
+    "board": [
+     {
+      "entityId": 68,
+      "cardId": "HERO_01c",
+      "name": "Deathwing",
+      "baseHealth": 30,
+      "ATK": 0,
+      "HEALTH": 30,
+      "DAMAGE": 3,
+      "CARDTYPE": "HERO",
+      "EXHAUSTED": 0,
+      "NUM_ATTACKS_THIS_TURN": 0
+     },
+     {
+      "entityId": 69,
+      "cardId": "CS2_102_H3",
+      "name": "Armor Up!",
+      "text": "<b>Hero Power</b>\nGain $d2 Armor.",
+      "baseCost": 2,
+      "COST": 2,
+      "CARDTYPE": "HERO_POWER"
+     },
+     {
+      "entityId": 78,
+      "cardId": "JAIL_421",
+      "name": "Warptooth",
+      "text": "[x]<b>Charge</b>. If four friendly\ncharacters take damage on\none of your turns, summon\n  this from hand or deck.",
+      "baseCost": 4,
+      "baseAttack": 3,
+      "baseHealth": 3,
+      "COST": 4,
+      "ATK": 3,
+      "HEALTH": 3,
+      "ZONE_POSITION": 1,
+      "CARDTYPE": "MINION",
+      "EXHAUSTED": 1,
+      "NUM_ATTACKS_THIS_TURN": 1,
+      "CHARGE": 1
+     },
+     {
+      "entityId": 30,
+      "cardId": "CAP_104",
+      "name": "Blastpowder Engineer",
+      "text": "[x]On your turn, friendly\nPirates deal 1 more\ndamage.",
+      "baseCost": 2,
+      "baseAttack": 2,
+      "baseHealth": 3,
+      "COST": 2,
+      "ATK": 2,
+      "HEALTH": 3,
+      "ZONE_POSITION": 2,
+      "CARDTYPE": "MINION",
+      "EXHAUSTED": 1,
+      "NUM_ATTACKS_THIS_TURN": 1
+     },
+     {
+      "entityId": 28,
+      "cardId": "CFM_637",
+      "name": "Patches the Pirate",
+      "text": "[x]After you play a Pirate,\nsummon this minion\nfrom your deck.",
+      "baseCost": 1,
+      "baseAttack": 1,
+      "baseHealth": 1,
+      "COST": 1,
+      "ATK": 1,
+      "HEALTH": 1,
+      "ZONE_POSITION": 3,
+      "CARDTYPE": "MINION",
+      "EXHAUSTED": 1,
+      "NUM_ATTACKS_THIS_TURN": 1
+     },
+     {
+      "entityId": 14,
+      "cardId": "GVG_075",
+      "name": "Ship's Cannon",
+      "text": "[x]After you summon a\nPirate, deal 2 damage\nto a random enemy.",
+      "baseCost": 2,
+      "baseAttack": 2,
+      "baseHealth": 3,
+      "COST": 2,
+      "ATK": 2,
+      "HEALTH": 3,
+      "ZONE_POSITION": 4,
+      "CARDTYPE": "MINION",
+      "EXHAUSTED": 1
+     }
+    ],
+    "hand": [
+     {
+      "entityId": 12,
+      "cardId": "CAP_103",
+      "name": "Hand Cannon",
+      "text": "[x]After your hero attacks,\nyour Cannoneers FIRE!",
+      "baseCost": 3,
+      "baseAttack": 3,
+      "baseHealth": 2,
+      "COST": 3,
+      "ATK": 3,
+      "HEALTH": 2,
+      "ZONE_POSITION": 1,
+      "CARDTYPE": "WEAPON"
+     },
+     {
+      "entityId": 24,
+      "cardId": "NX2_050",
+      "name": "Mistake",
+      "text": "<i>This has all minion types</i>.",
+      "baseCost": 1,
+      "baseAttack": 1,
+      "baseHealth": 3,
+      "COST": 1,
+      "ATK": 1,
+      "HEALTH": 3,
+      "ZONE_POSITION": 2,
+      "CARDTYPE": "MINION"
+     },
+     {
+      "entityId": 80,
+      "cardId": "CAP_106",
+      "name": "Captain Crowley",
+      "text": "[x]Your Cannoneers fire\nan additional shot.\n<b>Battlecry</b>: Summon\n two 1/1 Cannoneers.",
+      "baseCost": 5,
+      "baseAttack": 4,
+      "baseHealth": 5,
+      "COST": 5,
+      "ATK": 4,
+      "HEALTH": 5,
+      "ZONE_POSITION": 3,
+      "CARDTYPE": "MINION"
+     },
+     {
+      "entityId": 32,
+      "cardId": "NX2_050",
+      "name": "Mistake",
+      "text": "<i>This has all minion types</i>.",
+      "baseCost": 1,
+      "baseAttack": 1,
+      "baseHealth": 3,
+      "COST": 1,
+      "ATK": 1,
+      "HEALTH": 3,
+      "ZONE_POSITION": 4,
+      "CARDTYPE": "MINION"
+     }
+    ],
+    "fatigue": 0,
+    "drawHazards": []
+   },
+   "opponent": {
+    "playerId": 2,
+    "heroClass": "WARRIOR",
+    "mana": 1,
+    "maxMana": 4,
+    "current": false,
+    "playstate": "PLAYING",
+    "handCount": 3,
+    "deckCount": 26,
+    "board": [
+     {
+      "entityId": 44,
+      "cardId": "REV_933t",
+      "name": "Imbued Axe",
+      "text": "[x]<b>Infused</b>\nAfter your hero attacks,\ngive your damaged\nminions +2/+2.",
+      "baseCost": 3,
+      "baseAttack": 2,
+      "baseHealth": 3,
+      "COST": 3,
+      "ATK": 2,
+      "HEALTH": 3,
+      "DAMAGE": 1,
+      "ZONE_POSITION": 0,
+      "CARDTYPE": "WEAPON",
+      "EXHAUSTED": 1
+     },
+     {
+      "entityId": 70,
+      "cardId": "HERO_01b",
+      "name": "Corrupt Garrosh",
+      "baseHealth": 30,
+      "ATK": 0,
+      "HEALTH": 30,
+      "DAMAGE": 29,
+      "CARDTYPE": "HERO",
+      "EXHAUSTED": 1,
+      "NUM_ATTACKS_THIS_TURN": 1
+     },
+     {
+      "entityId": 71,
+      "cardId": "HERO_01bp",
+      "name": "Armor Up!",
+      "text": "<b>Hero Power</b>\nGain $d2 Armor.",
+      "baseCost": 2,
+      "COST": 2,
+      "CARDTYPE": "HERO_POWER"
+     }
+    ],
+    "secretCount": 0,
+    "uncertainDamageEffects": false,
+    "initialHealth": 30
+   },
+   "status": "RUNNING",
+   "turn": 8,
+   "step": "MAIN_ACTION"
+  },
+  "options": [
+   {
+    "id": "o0",
+    "type": "END_TURN",
+    "option": 0
+   },
+   {
+    "option": 1,
+    "entityId": 24,
+    "type": "POWER",
+    "id": "o1"
+   },
+   {
+    "option": 2,
+    "entityId": 32,
+    "type": "POWER",
+    "id": "o2"
+   },
+   {
+    "option": 3,
+    "entityId": 69,
+    "type": "POWER",
+    "id": "o3"
+   }
+  ],
+  "pick": "o3"
+ }
+]

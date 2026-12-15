@@ -19,6 +19,11 @@ def main(path, out, check=None):
     if ck.get('arch', 'mlp') != 'mlp':
         raise SystemExit(f'{path} is a --arch {ck["arch"]} network: src/selfplay-net.mjs runs only the MLP, measure it with train/ppo.py --eval')
     doc = {k: ck[k] for k in ('obs', 'act', 'width', 'names', 'decks', 'iters')}
+    if ck.get('focus'):
+        doc['focus'] = True
+        doc['deck'] = ck['deck']
+        if check:
+            raise ValueError('use train/wild_focus.py for the extended verification vectors')
     doc['timers'] = bool(ck.get('timers', False))
     if 'reward_profile' in ck:
         doc['rewardProfile'] = dict(ck['reward_profile'], scale=ck['tactical_penalty'])

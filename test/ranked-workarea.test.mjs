@@ -40,8 +40,8 @@ test('E394: preserve client size while moving the frame off the taskbar and test
   assert.ok(after.originY+739+3<904);
   assert.deepEqual([after.width,after.height],[1366,768]);
   assert.equal(handSlots,55);
-  assert.equal(checked,80);
-  assert.equal(pixels,3920);
+  assert.equal(checked,81); // Includes the friendly deck for Tradeable.
+  assert.equal(pixels,3969);
   assert.deepEqual(calls,['move','hits']);
 });
 

@@ -13,9 +13,9 @@ export const networkModels=Object.freeze({
 export const candidateModels=Object.freeze({
   'warlock-discard':'warlock-discard-0.1.0+E420',
   'priest-shadow':'priest-shadow-0.2.0+E421',
-  'warrior-control':'warrior-control-0.2.0+E379',
-  'warrior-pirate':'warrior-pirate-0.1.0+E404',
-  'warrior-pirate-rage':'warrior-pirate-rage-0.1.0+E406'
+  'warrior-control':'warrior-control-0.2.0+E424',
+  'warrior-pirate':'warrior-pirate-0.1.0+E435',
+  'warrior-pirate-rage':'warrior-pirate-rage-0.1.0+E435'
 });
 // Only E415 has been opted into auto. Keep production aliases and E389 intact.
 export const pinnedModels=Object.freeze({'warlock-discard':'warlock-discard-0.1.0+E415'});
@@ -81,10 +81,10 @@ export async function trialForBatch(exchange,{driver,selection,deadline,checkpoi
 }
 const candidateDigests={
   'warlock-discard':'305b1d2c08a9c3ff2262263a3d15010c78fa9e673dca8b49257bdb5de0f914e3',
-  'warrior-pirate-rage':'710b7eddf73d7ae414cb5d017ed26f587826b4cd7c41aadbe37b861299afc036',
+  'warrior-pirate-rage':'6aaedc5333474944e9a40f38100159fab5d01600f925df5c8a2bbf16e242d7b9',
   'priest-shadow':'92012d903a3d13a1bd483fe752be08dc5efba46efff5675090366917aada80cd',
-  'warrior-control':'941e7b0c41266e8606492dac0f60a0e158abbdf5b8e74f2873f620f40a525080',
-  'warrior-pirate':'7e1e30814ef516f77aec91bc00e4a1f9063f252bbe4c4834ac49dee2df80156e'
+  'warrior-control':'bb5c1d28622bd8d7bd2460d7a5dddceb86975e4e31d0ed09f2c0b6eae2573731',
+  'warrior-pirate':'877a709931c9d40322ba038a59737903294b70068bca532f3a544636a6e87d29'
 };
 const candidateLists={
   'warlock-discard':'7ab211ca60e58b7cbc158678cf2d64aa7f2c4978564e79f56e7392e4decd62b0',

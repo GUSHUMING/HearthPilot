@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {once} from 'node:events';
+import {listenForTest} from './helpers/listen.js';
 import {mkdir,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -28,10 +28,7 @@ test('both launchers share one history, command reservation and controller',asyn
   const host=createDashboard({runtime:join(folder,'host'),sandbox:folder,guest,vmware:true,guestLabel:'炉石虚拟机'});
   // An ahead-running guest must still be able to send commands to the host.
   const other=createDashboard({mirror:mirrorClient(exchange,tokenFile,{now:()=>Date.now()+1500})});
-  for(const server of [host,other]){
-    server.listen(0,'127.0.0.1');
-    await once(server,'listening');
-  }
+  for(const server of [host,other])await listenForTest(server);
   const origins=[host,other].map(server=>'http://127.0.0.1:'+server.address().port);
   const close=startMirrorBridge({exchange,tokenFile,origin:origins[0],interval:15});
   t.after(async()=>{

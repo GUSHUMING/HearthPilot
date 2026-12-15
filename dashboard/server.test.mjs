@@ -3,20 +3,10 @@ import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,readFile,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {once} from 'node:events';
-import {randomInt} from 'node:crypto';
+import {listenForTest} from '../test/helpers/listen.js';
 import {combineGames,makeArchiveReader,summarize} from './history.mjs';
 import {createDashboard,resolveGuest} from './server.mjs';
 import {claimNetworkRequest,networkFile,networkModels,networkPath} from '../vm/batch-driver.mjs';
-
-// Some Windows dynamic port ranges include ports that fetch rejects before connecting.
-async function listenForTest(server){
-  for(let i=0;i<10;i++){
-    server.listen(randomInt(20000,49000),'127.0.0.1');
-    try{await once(server,'listening');return}
-    catch(error){if(!['EADDRINUSE','EACCES'].includes(error.code)||i===9)throw error}
-  }
-}
 
 async function fixture(t){
   const dir=await mkdtemp(join(tmpdir(),'lushi-dashboard-'));
@@ -221,7 +211,7 @@ test('strategy selection validates the deck and forwards the chosen driver to a 
   assert.equal((await start('3','candidate')).status,409);
   status.decisionDriverVersion=2;
   assert.equal((await start('3','candidate')).status,409,'reject a stale E380 guest');
-  status.candidateNetworks={'warrior-pirate':'warrior-pirate-0.1.0+E404'};
+  status.candidateNetworks={'warrior-pirate':'warrior-pirate-0.1.0+E435'};
   assert.equal((await start('random','candidate')).status,409);
   assert.equal((await start('2','candidate')).status,409);
   assert.equal((await start('3','candidate')).status,200);
@@ -229,7 +219,7 @@ test('strategy selection validates the deck and forwards the chosen driver to a 
   assert.match(starts.at(-1).pirateStrategy,/海盗/);
   assert.equal(starts.at(-1).warriorStrategy,undefined);
   decks.push({id:'4',profile:'warrior-pirate-rage',available:true});
-  status.candidateNetworks['warrior-pirate-rage']='warrior-pirate-rage-0.1.0+E406';
+  status.candidateNetworks['warrior-pirate-rage']='warrior-pirate-rage-0.1.0+E435';
   assert.equal((await start('4','candidate')).status,200);
   assert.equal(starts.at(-1).pirateStrategy,undefined);
   assert.match(starts.at(-1).rageStrategy,/过载/);

@@ -6,6 +6,7 @@
 //       the network against the script of rushPolicy, as a check that it plays as it did in training
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
+import {focusDims,focusEncode} from './wild-focus-encode.mjs';
 import {moves,apply} from './sim.mjs';
 import {newGame,loadList,winner,rushPolicy} from './selfplay.mjs';
 import {encode,obsSize,actSize} from './selfplay-encode.mjs';
@@ -51,8 +52,9 @@ export function loadNet(path=MODEL){
   const L={body0:layer('body.0'),body2:layer('body.2'),step0:layer('step.0'),
     score0:layer('score.0'),score2:layer('score.2'),value0:layer('value.0'),value2:layer('value.2')};
   const vocab={names:doc.names,index:new Map(doc.names.map((n,i)=>[n,i])),size:doc.names.length+1,timers:!!doc.timers,extra:!!doc.extra,stages:!!doc.stages,imbue:!!doc.imbue,pile:!!doc.pile,warrior:!!doc.warrior};
-  if(obsSize(vocab)!==doc.obs||actSize(vocab)!==doc.act)
-    throw Error(`${path}: made for states of ${doc.obs} and steps of ${doc.act}, the encoder now gives ${obsSize(vocab)} and ${actSize(vocab)}`);
+  const dims=doc.focus?focusDims(vocab):{obs:obsSize(vocab),act:actSize(vocab)};
+  if(dims.obs!==doc.obs||dims.act!==doc.act)
+    throw Error(`${path}: made for states of ${doc.obs} and steps of ${doc.act}, the encoder now gives ${dims.obs} and ${dims.act}`);
   // A --value-bce network (valueSquash "tanh") gives tanh of its value head; the older ones give it as it is.
   const squash=doc.valueSquash==='tanh'?Math.tanh:x=>x;
   // -> {logits:[one per step], value}; the value is for the seat to act, between about -1 and 1.
@@ -66,7 +68,7 @@ export function loadNet(path=MODEL){
   const value=obs=>squash(linear(L.value2,linear(L.value0,linear(L.body2,linear(L.body0,obs,true),true),true))[0]);
   // The network's reading of a simulator state: every legal step with its share of the choice.
   function rank(s,legal=moves(s)){
-    const {obs,acts}=encode(s,legal,vocab),{logits,value}=forward(obs,acts);
+    const {obs,acts}=(doc.focus?focusEncode:encode)(s,legal,vocab),{logits,value}=forward(obs,acts);
     const top=Math.max(...logits),e=logits.map(x=>Math.exp(x-top)),sum=e.reduce((a,b)=>a+b,0);
     return {value,steps:legal.map((move,i)=>({move,logit:logits[i],p:e[i]/sum})).sort((a,b)=>b.logit-a.logit)};
   }

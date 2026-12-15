@@ -1065,7 +1065,11 @@ def collect(net, arena, pool, state, args):
             if sparring:
                 seat = 0 if e['ended']['decks'][0] else 1
                 if e['ended']['decks'][seat]:
-                    sparring[state['names'][e['ended']['decks'][seat]]].data += opp_rows(state['olive'][i], 0.0 if w == 'draw' else 1.0 if w == seat else -1.0, args)
+                    partner = sparring[state['names'][e['ended']['decks'][seat]]]
+                    partner.data += opp_rows(state['olive'][i], 0.0 if w == 'draw' else 1.0 if w == seat else -1.0, args)
+                    partner.games += 1
+                    partner.wins += int(w == seat)
+                    partner.draws += int(w == 'draw')
                 state['olive'][i], state['ochoice'][i] = [], None
             games += 1
             state['restarts'] += bool(e['ended'].get('restart'))
@@ -1109,6 +1113,7 @@ class Opp:
 
     def __init__(self, name, net, lr):
         self.name, self.net, self.pool, self.data = name, net, [], []
+        self.games = self.wins = self.draws = self.decisions = self.updates = 0
         self.behave = copy.deepcopy(net).eval()
         self.opt = torch.optim.Adam(net.parameters(), lr=lr) if lr > 0 else None
 
@@ -1162,6 +1167,8 @@ def opp_learn(sparring, args):
         k = len(o.data)
         if k and o.opt:
             stats = update(o.net, o.opt, o.data, args)
+            o.decisions += k
+            o.updates += 1
             pl, vl = pl + stats[0] * k, vl + stats[1] * k
         n += k
         o.data = []
@@ -1588,6 +1595,8 @@ def main():
     p.add_argument('--seed', type=int, default=1)
     p.add_argument('--out', default=None, help='run directory, default runtime/selfplay/<time>')
     p.add_argument('--resume', default=None, help='a policy.pt to go on from')
+    p.add_argument('--resume-vocab', action='store_true',
+                   help='keep the checkpoint card columns when reducing a training pool')
     p.add_argument('--timers', action='store_true', help='show the network the clocks of rituals and trials; with --resume from a network without them, its first layer is widened with zeros')
     p.add_argument('--eval', default=None, help='only evaluate this policy.pt against the scripted players')
     p.add_argument('--eval-main', action='store_true', help='with --eval, test only the first deck against scripted mirror opponents, keeping the full vocabulary')
@@ -1660,6 +1669,7 @@ def main():
     p.add_argument('--rollout-temp-decay', type=float, default=None, help='with --rollout: play the copies at --rollout-temp * this^(steps since the branch) instead of greedily')
     args = p.parse_args()
     global NAMES, DEVICE, WORKERS, SHAPE, INFO, BUFF, MARKS, SEATDECKS, TIMERS, EXTRA, STAGES, IMBUE, PILE, WARRIOR, EGG, MIX, MIRROR, TOKENS
+    NAMES = None  # main() can run again with a different pool in this process
     if len(args.decks) < 2:
         raise SystemExit('--decks needs two decks or more')
     args.detailed_rewards = args.detailed_rewards or args.deck_rewards
@@ -1789,6 +1799,12 @@ def main():
     out = Path(args.out) if args.out else ROOT / 'runtime' / 'selfplay' / time.strftime('%Y-%m-%dT%H-%M-%S')
     out.mkdir(parents=True, exist_ok=True)
     ck = torch.load(args.resume, weights_only=True, map_location='cpu') if args.resume else None
+    if args.resume_vocab:
+        if not ck:
+            raise SystemExit('--resume-vocab needs --resume')
+        # The E427 networks use Boarlock history cells. Keep their layout
+        # without requiring Boarlock itself to be in the training pool.
+        NAMES = ck['names']
     if args.value_only:
         if not ck or args.distill:
             raise SystemExit('--value-only trains the value head of the network --resume names, on PPO games')
@@ -1806,6 +1822,9 @@ def main():
         EGG = EGG or bool(ck.get('egg', False))
     arena = make(args.envs, args.seed, args.decks, swap=args.swap, restart={'frac': args.restart_frac, 'cap': args.restart_pool} if args.restart_frac else None,
                  oracle=args.oracle, tactics='specialized' if args.deck_rewards else 'detailed' if args.detailed_rewards else bool(args.tactical_penalty))
+    # Evaluation starts fresh Node workers. A token added to the vocabulary
+    # mid-run must not shift an existing policy's observation or action columns.
+    NAMES = list(arena.names)
     net = build(arena.obs, arena.act, args.width, arena.oracle, args.arch, len(arena.names), args.layers, args.heads).to(DEVICE)
     net.squash = args.value_bce  # a start without it: its raw output is taken as the value before the tanh
     if ck and ck.get('value_squash') == 'tanh' and not args.value_bce:
@@ -1975,6 +1994,8 @@ def main():
             ck['egg'] = True
         if sparring:
             ck['opp'] = {d: {k: v.cpu() for k, v in o.net.state_dict().items()} for d, o in sparring.items()}
+            ck['opponent_run'] = {d: {k: getattr(o, k) for k in ('games', 'wins', 'draws', 'decisions', 'updates')}
+                                  for d, o in sparring.items()}
         torch.save(ck, out / 'policy.pt')
         selves = ('', '') if vs is None else (against(first), against(kept / f'iter-{it - args.lag:04d}.pt'))
         if args.distill and vs is not None:

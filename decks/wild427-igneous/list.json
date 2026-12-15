@@ -1,0 +1,28 @@
+{
+  "hero": "HERO_01",
+  "power": "HERO_01bp",
+  "deckCode": "AAEBAQcM2AL2zwKPzgPF9QPG9QPlsAT9xAWRqAaq6gbDgwey2AeP9wcJ/wf5jASMtwTvzgSLlAafngaOvwbqpwf8rwcAAQPYAv3EBfT1Av3EBbbEBf3EBQAA",
+  "cards": {
+    "CS2_103": 1,
+    "ICC_281": 1,
+    "SCH_259": 1,
+    "DED_527": 1,
+    "SW_023": 1,
+    "TSC_908": 1,
+    "ETC_080": 1,
+    "TOY_605": 1,
+    "GDB_142": 1,
+    "EDR_856": 1,
+    "JAIL_384": 1,
+    "BE_557": 1,
+    "EX1_606": 2,
+    "AV_108": 2,
+    "TSC_940": 2,
+    "TID_714": 2,
+    "YOG_502": 2,
+    "DEEP_010": 2,
+    "VAC_528": 2,
+    "TIME_873": 2,
+    "TIME_715": 2
+  }
+}

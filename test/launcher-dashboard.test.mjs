@@ -9,6 +9,31 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createDashboard} from '../dashboard/server.mjs';
 
+test('dashboard refresh recognizes an older registered runtime only for the same publisher', {
+  skip:process.platform!=='win32'
+},async()=>{
+  const script=fileURLToPath(new URL('../scripts/host-node.ps1',import.meta.url));
+  const probe=String.raw`
+    $ErrorActionPreference='Stop'
+    function Get-AppxPackage {
+      [pscustomobject]@{Version=1;PublisherId='other';InstallLocation='C:\foreign'}
+      [pscustomobject]@{Version=2;PublisherId='trusted';InstallLocation='C:\previous'}
+      [pscustomobject]@{Version=3;PublisherId='trusted';InstallLocation='C:\latest'}
+    }
+    function Get-Item {
+      param($LiteralPath)
+      [pscustomobject]@{FullName=$LiteralPath;VersionInfo=@{FileMajorPart=24}}
+    }
+    & $env:LUSHI_HOST_PROBE
+    foreach($name in 'previous','foreign','unregistered'){
+      & $env:LUSHI_HOST_PROBE -RunningExecutable "C:\$name\dependencies\node\bin\node.exe"
+    }
+  `;
+  const {stdout}=await promisify(execFile)('powershell.exe',['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-Command',probe],
+    {windowsHide:true,env:{...process.env,LUSHI_HOST_PROBE:script},timeout:15000});
+  assert.deepEqual(stdout.trim().split(/\r?\n/).map(p=>p.split('\\')[1]),['latest','previous','latest','latest']);
+});
+
 test('the production VMware profile routes launcher controls away from Windows Sandbox', {
   skip:process.platform!=='win32'
 },async t=>{
@@ -51,7 +76,7 @@ test('applying a model refreshes an idle legacy dashboard without touching a run
     "import http from 'node:http'; import {existsSync} from 'node:fs';",
     "const version=existsSync('update')?5:4;",
     "http.createServer((req,res)=>{",
-    "if(req.url==='/api/overview'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({token:String(process.pid),ollamaRoutingVersion:1,modelRelayVersion:version,battleControlsVersion:16,guest:{isolated:true,running:existsSync('running')}}));return}",
+    "if(req.url==='/api/overview'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({token:String(process.pid),ollamaRoutingVersion:1,modelRelayVersion:version,battleControlsVersion:19,guest:{isolated:true,running:existsSync('running')}}));return}",
     "if(req.url==='/shutdown'){res.end();setImmediate(()=>process.exit());return}",
     "res.setHeader('Content-Type','text/plain; charset=utf-8');res.end(req.url==='/app.css'?'body{}':'炉石')",
     "}).listen(Number(process.env.LUSHI_DASHBOARD_PORT),'127.0.0.1');"
@@ -80,7 +105,7 @@ test('applying a model refreshes an idle legacy dashboard without touching a run
   await run('-UpdateModelRelay');
   const after=await overview();
   assert.equal(after.modelRelayVersion,5);
-  assert.equal(after.battleControlsVersion,16);
+  assert.equal(after.battleControlsVersion,19);
   assert.notEqual(after.token,before.token);
 });
 
