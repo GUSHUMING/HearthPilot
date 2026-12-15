@@ -133,7 +133,9 @@ export function mulliganVerdict(c,state){
 const MULL_LATE=4,MULL_EARLY=2;
 const keepsLateAlone=(cards,a,state)=>{
  const kept=cards.filter(c=>!a.replace?.includes(c.entityId));
- return kept.some(c=>costOf(c)>=MULL_LATE)&&!kept.some(c=>isDH(state)?costOf(c)<=MULL_EARLY:openingBody(c));
+ // Acupuncture deals four to the opposing hero, discounting a retained Felwing to zero.
+ const activatesBat=deckName(state)==='priest-shadow'&&kept.some(c=>c.name==='Acupuncture');
+ return kept.some(c=>costOf(c)>=MULL_LATE&&!(activatesBat&&c.name==='Frenzied Felwing'))&&!kept.some(c=>isDH(state)?costOf(c)<=MULL_EARLY:openingBody(c));
 };
 // User ruling (2026-09-25, after game 6): 「可以高機率留的組合是：低語+侍僧；魔眼+殭屍；派對+buff」.
 // With both halves in the opening hand, both stay, over the win-rate bands (Continuity's 62.1
@@ -165,6 +167,14 @@ function mulliganConstraint(state,actions){
  const keep=cards.filter(c=>mulliganVerdict(c,state)==='keep'||combo.has(c.entityId)).map(c=>c.entityId);
  let out=actions.filter(a=>toss.every(id=>a.replace?.includes(id))&&!keep.some(id=>a.replace?.includes(id)));
  if(!out.length)out=actions;
+ // The Felwing that justifies keeping Acupuncture must survive the redraw.
+ if(deckName(state)==='priest-shadow'&&cards.some(c=>c.name==='Acupuncture')){
+  const paired=out.filter(a=>{
+   const keeps=name=>cards.some(c=>c.name===name&&!a.replace?.includes(c.entityId));
+   return !keeps('Acupuncture')||keeps('Frenzied Felwing');
+  });
+  if(paired.length)out=paired;
+ }
  if(['warrior-control','warrior-pirate','warrior-pirate-rage'].includes(deckName(state)))return out;
  // Game 14: offered outlets do not count if the action redraws them. One
  // retained early discard activation supports at most one 3-cost summon payoff.

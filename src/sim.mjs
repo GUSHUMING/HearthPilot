@@ -964,8 +964,8 @@ function applyStep(s0,m){
     return {s,exact:true,note:''};
   }
   if(m.kind==='choose'){
-    const {kind}=s.choice;
-    s.choice=null;settle(s,kind,m.id);
+    const {kind,sourceId}=s.choice;
+    s.choice=null;settle(s,kind,m.id,sourceId);
     if(!s.choice&&s.questPending){s.questPending=false;wild.quest(s)}
     if(!s.choice&&s.repeatXl){
       const id=s.repeatXl;delete s.repeatXl;
@@ -1566,7 +1566,7 @@ function applyStep(s0,m){
       if(model.freeze&&m.targetId!=null){const t=s.opp.find(x=>x.id===m.targetId);if(t)t.frozen=true}
       if(model.zakajz)zakajz(s,model.zakajz);
       if(model.cthun==='always'||model.cthun==='started'&&s.cthunStart)cthun(s);
-      if(model.deacon&&(c.shadows??0)>=model.deacon)cthun(s);
+      if(model.deacon&&(c.shadows??0)>=model.deacon)cthun(s,b.id);
       // decks/priest-shadow: Shadowbomber hits both heroes; Twilight Deceptor draws if a hero bled.
       if(model.shadowbomber)for(const t of [...s.me,...s.opp])if(t.type==='HERO'){
         const before=hpOf(t);hurt(s,{},t,model.shadowbomber);
@@ -2044,7 +2044,7 @@ function afterPlay(s0,s,m){
   }
   // decks/priest-azalina: what the cards still in hand saw while they were held.
   if(raw.copied)for(const x of s.hand)x.copyHeld=true;
-  if(c.type==='SPELL'&&raw.school==='SHADOW')for(const x of s.hand)if(DEACON.test(x.text))x.shadows=(x.shadows??0)+1;
+  if(c.type==='SPELL'&&raw.school==='SHADOW')for(const x of s.hand)if(DEACON.test(x.text)&&s0.hand.some(h=>h.id===x.id))x.shadows=(x.shadows??0)+1;
   // decks/priest-shadow: the weapon and the Spellburst bodies watch every spell after it resolves.
   if(c.type==='SPELL'){
     if(raw.school==='SHADOW')needle(s);
@@ -2062,15 +2062,16 @@ function spawn(s,name,n){
   for(let k=0;k<n&&room(s)>0;k++)summonDiscard(s,{id:-(++s.nextToken),name:raw.name,atk:num(raw.ATK),hp:num(raw.HEALTH),raw});
 }
 const hurtGlare=(s,t,n=5)=>{if(hurt(s,{lifesteal:true},t,n)){const h=hero(s,'me');h.hp=Math.min(h.maxHp,h.hp+n)}};
-const glareable=s=>s.opp.filter(b=>b.type==='MINION'&&b.hp>0&&!b.dormant&&!b.stealth&&!b.elusive);
+const glareable=s=>s.opp.filter(b=>b.type==='MINION'&&b.hp>0&&!b.dormant&&!b.immune&&!b.stealth&&!b.elusive);
 
 // Delayed effects. A timer sits on the seat of the player who made it and counts only that
 // player's own turn starts: the first one after the cast takes it from 2 to 1, the second fires it.
 const CTHUN=['BE_013t1','BE_013t2','BE_013t3','BE_013t4'];
 const abilities=(s,skip=[])=>CTHUN.filter(id=>!skip.includes(id)&&(id!=='BE_013t3'||glareable(s).length));
-function cthun(s){
+function cthun(s,sourceId){
   if(s.choice){s.pendingCthun=(s.pendingCthun??0)+1;return}
   offer(s,'cthun',abilities(s));
+  if(sourceId!=null&&s.choice?.kind==='cthun')s.choice.sourceId=sourceId;
 }
 // One ability. While C'Thun's body is picking (s.god), it is multiplied by s.god.times.
 // s.god is shared between clones, so it is replaced, never changed in place.
@@ -2080,7 +2081,7 @@ function pickAbility(s,id,manual=null){
   s.cthunSeen=[...new Set([...(s.cthunSeen??[]),id])];
   if(id==='BE_013t1')volley(s,6*times);
   else if(id==='BE_013t2'){
-    const row=s.me.filter(b=>b.type==='MINION'&&b.hp>0&&b.id!==god?.self);
+    const row=s.me.filter(b=>b.type==='MINION'&&b.hp>0&&!b.dormant&&b.id!==god?.self);
     for(const b of sample(s,row,2))grow(b,{atk:2*times,hp:2*times});
   }
   else if(id==='BE_013t4')spawn(s,'Faceless Fanatic',2*times);
@@ -2335,7 +2336,7 @@ function needle(s){
 }
 // Ethereal Oracle's Spellburst: the first spell after it lands draws two spells.
 function spellburst(s){
-  for(const b of s.me)if(b.type==='MINION'&&b.hp>0&&!b.spellburstUsed&&SPELLBURST_DRAW.test(b.text)){
+  for(const b of s.me)if(b.type==='MINION'&&b.hp>0&&!b.silenced&&!b.dormant&&!b.spellburstUsed&&SPELLBURST_DRAW.test(b.text)){
     b.spellburstUsed=true;
     drawSpells(s,2);
   }
@@ -2536,7 +2537,7 @@ function summonPrinted(s,raw){
   if(raw&&room(s)>0)summonDiscard(s,{id:-(++s.nextToken),name:raw.name,atk:raw.ATK??0,hp:raw.HEALTH,raw});
 }
 
-function settle(s,kind,id){
+function settle(s,kind,id,sourceId){
   if(kind.startsWith('wild')){wild.settle(s,kind,id);return}
   if(kind==='stars'){
     if(id==='VAC_907t1')pull(s,2);
@@ -2582,7 +2583,7 @@ function settle(s,kind,id){
   if(kind==='site'){
     if(id!=null)discard(s,'pick',id);
     pull(s,2);
-  }else if(kind==='cthun')pickAbility(s,id);
+  }else if(kind==='cthun')pickAbility(s,id,sourceId==null?null:{self:sourceId});
   else if(kind==='slumber'){
     if(id==='EDR_820a'){dormantSeed(s);dormantSeed(s)}
     else aoe(s,2);

@@ -28,7 +28,7 @@ try {
         'test/sandbox-game-install.test.mjs', 'test/model-relay.test.mjs', 'test/timed-ranked.test.mjs',
         'test/power.test.mjs', 'test/shadow-priest-decisions.test.mjs'
     )
-    foreach($model in 'priest-shadow-0.2.0+E421','warrior-pirate-0.1.0+E435','warrior-pirate-rage-0.1.0+E435','warlock-discard-0.1.0+E420'){
+    foreach($model in 'priest-shadow-0.2.0+E444','warrior-pirate-0.1.0+E435','warrior-pirate-rage-0.1.0+E435','warlock-discard-0.1.0+E420'){
         $network="models/selfplay/$model.json"
         $paths+=$network
     }

@@ -128,7 +128,11 @@ export function oilFinisher(state,actions){
   const oracles=state.me.board.filter(c=>c.cardId==='GDB_310'&&c.CARDTYPE==='MINION'&&!Number(c.SILENCED)&&!Number(c.DORMANT));
   if(!oracles.length||state.me.drawHazards?.length)return null;
   const domain=shadowDomain(state,{burn:true,oil:true});
-  if(!domain||Number(domain.foe.DIVINE_SHIELD)||hpOf(body(domain.foe,'opp'))>oracles.length)return null;
+  if(!domain||Number(domain.foe.DIVINE_SHIELD))return null;
+  // Only positive damage gets the bonus. Both sides' active Attendants count.
+  const bonus=[...state.me.board,...state.opponent.board].filter(c=>c.cardId===attendant&&
+    c.CARDTYPE==='MINION'&&!Number(c.SILENCED)&&!Number(c.DORMANT)&&hpOf(body(c,'me'))>0).length;
+  if(hpOf(body(domain.foe,'opp'))>oracles.length+bonus)return null;
   return actions.find(a=>a.type==='POWER'&&a.targetId===domain.foe.entityId&&hand.some(c=>
     c.cardId==='WW_331t'&&c.entityId===a.entityId&&(c.COST??c.baseCost)<=state.me.mana))??null;
 }

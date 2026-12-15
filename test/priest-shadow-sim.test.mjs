@@ -266,3 +266,104 @@ test('beginTurn restores Shadowform for a state built without the start-of-game 
   beginTurn(w);
   assert.equal(w.power.name,'Armor Up','a non-Shadow deck keeps its hero power');
 });
+
+test('Foresight only activates the Deacon held before the cast, not the one drawn',()=>{
+  let s=table({hand:[H('BE_221',50),H('BE_012',51)],deck:[C('BE_012',80)]});
+  s=play(s,50);
+  assert.equal(s.hand.find(c=>c.id===51).shadows,1);
+  assert.equal(s.hand.find(c=>c.id===80).shadows??0,0);
+  assert.equal(s.hand.find(c=>c.id===80).cost,1);
+  assert.ok(!play(s,80).choice);
+  assert.equal(play(s,51).choice.kind,'cthun');
+});
+
+test('Deacon buffs two OTHER allies, ignores dormant bodies and cannot Glare at immune minions',()=>{
+  let s=table({hand:[H('BE_012',50),H('DS1_233',51)]});
+  s.me.push(body(s,'me',{id:90}),body(s,'me',{id:91}),body(s,'me',{id:92,dormant:true}));
+  s.opp.push(body(s,'opp',{immune:true}));
+  s=play(play(s,51),50);
+  assert.ok(!s.choice.options.includes('BE_013t3'));
+  const buff=step(s,{kind:'choose',id:'BE_013t2'});
+  for(const id of [90,91])assert.equal(buff.me.find(c=>c.id===id).hp,7);
+  assert.equal(buff.me.find(c=>c.id===92).hp,5);
+  assert.equal(buff.me.find(c=>c.name==='Dark Deacon').hp,2);
+  const tokens=step(s,{kind:'choose',id:'BE_013t4'});
+  assert.equal(tokens.me.filter(c=>c.taunt&&c.hp===2&&c.atk===2).length,2);
+});
+
+test('Oracle loses both spell damage and Spellburst while silenced or dormant',()=>{
+  for(const flag of ['silenced','dormant']){
+    const s=play(table({hand:[H('GDB_310',50),H('DS1_233',51)],deck:[C('BE_223',80)]}),50);
+    s.me.at(-1)[flag]=true;
+    const t=play(s,51);
+    assert.equal(hero(t,'opp').hp,25);
+    assert.equal(t.deck.length,1);
+  }
+});
+
+test('Flay echo and Needle tax each hit separately, never double-trigger Deacon or durability',()=>{
+  let s=table({hand:['SW_446','SW_012','BE_223','DS1_233','BE_012','YOD_032'].map((c,i)=>H(c,50+i))});
+  for(const id of [50,51,52,53])s=play(s,id);
+  assert.equal(hero(s,'opp').hp,30-4-2-6-4-2);
+  assert.equal(s.weapon.durability,1);
+  assert.equal(s.hand.find(c=>c.id===54).shadows,2);
+  assert.equal(costOf(s,s.hand.find(c=>c.id===55)),0);
+});
+
+test('Snake Oil cannot trigger Needle, spend Flay or enable Deacon, even with spell damage',()=>{
+  let s=table({hand:['SW_012','BE_223','GDB_310','WW_331t'].map((c,i)=>H(c,50+i)),deck:[C('DS1_233',80)]});
+  for(const id of [50,51,52])s=play(s,id);
+  s.hand.push(H('BE_012',54));
+  const t=play(s,53,hero(s,'opp').id);
+  assert.equal(hero(t,'opp').hp,hero(s,'opp').hp-1);
+  assert.equal(t.elderWord.kind,'flay');
+  assert.equal(t.weapon.durability,2);
+  assert.equal(t.hand.find(c=>c.id===54).shadows??0,0);
+  assert.ok(t.hand.some(c=>c.id===80));
+});
+
+test('Mind Sear checks the kill before Needle pings, including Spell Damage and Divine Shield',()=>{
+  for(const [health,shield,damage] of [[3,false,5],[4,false,1],[3,true,1]]){
+    let s=table({hand:[H('GDB_310',50),H('SW_012',51),H('NX2_019',52)]});
+    s.opp.push(body(s,'opp',{hp:health,maxHp:health,ds:shield}));
+    s=play(play(play(s,50),51),52,-9);
+    assert.equal(hero(s,'opp').hp,30-damage);
+    assert.equal(s.weapon.durability,2);
+    assert.equal(s.opp.find(c=>c.id===-9)?.hp,shield?2:undefined);
+  }
+});
+
+test('Salesman death gives one Oil, Raise Dead returns the printed minion, not its Oil',()=>{
+  let s=table({hand:[H('WW_331',50),H('NX2_019',51),H('SCH_514',52)]});
+  s=play(s,50);
+  const seller=s.me.find(c=>c.name==='Miracle Salesman');
+  assert.ok(moves(s).some(m=>m.id===51&&m.targetId===seller.id));
+  s=play(s,51,seller.id);
+  assert.equal(hero(s,'opp').hp,27);
+  s=play(s,52);
+  assert.equal(hero(s,'me').hp,27);
+  assert.deepEqual(s.hand.map(c=>c.name).sort(),['Miracle Salesman','Snake Oil']);
+});
+
+test('Deacon Fury counts six separate hits and Glare heals only on unblocked damage',()=>{
+  const fresh=()=>table({hand:[H('SW_446',50),H('BE_012',51),H('DS1_233',52)]});
+  let s=play(play(play(fresh(),50),52),51);
+  s=step(s,{kind:'choose',id:'BE_013t1'});
+  assert.equal(hero(s,'opp').hp,12);
+  for(const ds of [true,false]){
+    let t=fresh();
+    hero(t,'me').hp=21;
+    t.opp.push(body(t,'opp',{ds}));
+    t=step(play(play(t,52),51),{kind:'choose',id:'BE_013t3'});
+    assert.equal(hero(t,'me').hp,ds?21:26);
+  }
+});
+
+test('Angel does not refresh a used power, and spell damage never boosts Mind Spike',()=>{
+  let s=table({hand:[H('GDB_310',50),H('TOY_381',51)]});
+  s=play(s,50);
+  s=step(s,{kind:'power',id:s.power.id,targetId:hero(s,'opp').id});
+  assert.equal(hero(s,'opp').hp,28);
+  s=play(s,51);
+  assert.ok(!moves(s).some(m=>m.kind==='power'));
+});

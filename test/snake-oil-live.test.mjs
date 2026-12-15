@@ -131,3 +131,21 @@ test('spend otherwise idle mana without displacing a useful action or forcing a 
   raw.push({id:'o3',entityId:61,type:'POWER'});
   assert.ok(constrainActions(state,raw).some(a=>a.id==='o3'));
 });
+
+test('Oil lethal counts both Attendant auras only with active spell damage and enough damage through armor',async()=>{
+  const {oilFinisher}=await import('../src/shadow-turn.mjs');
+  const {state,raw,cast}=fixture();
+  const minion=(cardId,entityId)=>({entityId,cardId,CARDTYPE:'MINION',HEALTH:3,ATK:1});
+  state.me.board.push(minion('SW_446',32));
+  state.opponent.board.push(minion('SW_446',33));
+  const hero=state.opponent.board[0];
+  hero.DAMAGE=28;hero.ARMOR=1;
+  assert.equal(oilFinisher(state,raw),null);
+  state.me.board.push(minion('GDB_310',34));
+  assert.equal(oilFinisher(state,raw),cast);
+  hero.ARMOR=2;
+  assert.equal(oilFinisher(state,raw),null);
+  hero.ARMOR=1;
+  state.opponent.board[1].SILENCED=1;
+  assert.equal(oilFinisher(state,raw),null);
+});

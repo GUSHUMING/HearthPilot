@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {deckName,loadDeck} from '../src/deck.mjs';
 import {describe as say,mulliganWR} from '../src/describe.mjs';
-import {mulliganVerdict,mulliganCombos} from '../src/policy.mjs';
+import {constrainActions,mulliganVerdict,mulliganCombos} from '../src/policy.mjs';
 import {parsePower,publicState} from '../src/power.mjs';
 
 const DH={me:{heroClass:'DEMONHUNTER'}},WL={me:{heroClass:'WARLOCK'}};
@@ -98,4 +98,15 @@ test('a play that opens an Outcast card, or buries one, says so',()=>{
   assert.doesNotMatch(play([a,b,sight],a),/leaves Spectral Sight/);   // already at the end
   assert.match(play([press,a,sight],press),/go to the right end, pushing Spectral Sight off that end/);
   assert.doesNotMatch(play([b,a,sight],b),/pushing/);                  // Glacial Shard adds no card
+});
+
+test('Shadow Priest game 20: keeping Acupuncture requires retaining a Felwing',()=>{
+  const cards=['Acupuncture','Mind Sear','Elder Word: Foresight','Frenzied Felwing'].map(card);
+  const state={me:{heroClass:'PRIEST',hand:cards,board:[]},opponent:{heroClass:'PRIEST',board:[]},choice:{type:'MULLIGAN',entities:cards}};
+  const menus=Array.from({length:16},(_,id)=>({id,type:'MULLIGAN',replace:cards.filter((_,i)=>id&(1<<i)).map(c=>c.entityId)}));
+  const legal=constrainActions(state,menus);
+  assert.ok(!legal.some(a=>a.id===8));
+  assert.ok(legal.some(a=>a.id===0));
+  assert.ok(legal.some(a=>a.id===9));
+  for(const a of legal)assert.ok((a.id&1)||!(a.id&8));
 });

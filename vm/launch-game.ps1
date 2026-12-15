@@ -232,7 +232,7 @@ function Sync-Networks([string]$SourceRoot=$seed) {
         Install-LushiGuestFile -Source (Join-Path $seed ("decks\$profile\"+$file)) -Destination (Join-Path $pirate $file)
     }
     }
-    foreach ($model in 'priest-shadow-0.2.0+E421','warrior-pirate-0.1.0+E435','warrior-pirate-rage-0.1.0+E435','warlock-discard-0.1.0+E420') {
+    foreach ($model in 'priest-shadow-0.2.0+E444','warrior-pirate-0.1.0+E435','warrior-pirate-rage-0.1.0+E435','warlock-discard-0.1.0+E420') {
         $source=Join-Path (Join-Path $seed 'models\selfplay') "$model.json"
         if ($model.Contains('+E') -and -not (Test-Path -LiteralPath $source -PathType Leaf)) { continue }
         $target=Join-Path $destination "$model.json"

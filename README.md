@@ -8,7 +8,7 @@ HearthPilot 是 Windows x64 上的《炉石传说》狂野天梯对战工具。�
 
 | 套牌 | 策略网络文件 | 配置 |
 | --- | --- | --- |
-| 暗牧 | [priest-shadow-0.2.0+E421.json](models/selfplay/priest-shadow-0.2.0+E421.json) | [牌表](decks/priest-shadow/list.json) · [打法](decks/priest-shadow/strategy.md) |
+| 暗牧 | [priest-shadow-0.2.0+E444.json](models/selfplay/priest-shadow-0.2.0+E444.json) | [牌表](decks/priest-shadow/list.json) · [打法](decks/priest-shadow/strategy.md) |
 | 弃牌术 | [warlock-discard-0.1.0+E420.json](models/selfplay/warlock-discard-0.1.0+E420.json) | [牌表](decks/warlock-discard/list.json) · [打法](decks/warlock-discard/strategy.md) |
 | 海盗战 | [warrior-pirate-0.1.0+E435.json](models/selfplay/warrior-pirate-0.1.0+E435.json) | [牌表](decks/warrior-pirate/list.json) · [打法](decks/warrior-pirate/strategy.md) |
 | 海盗战 2 | [warrior-pirate-rage-0.1.0+E435.json](models/selfplay/warrior-pirate-rage-0.1.0+E435.json) | [牌表](decks/warrior-pirate-rage/list.json) · [打法](decks/warrior-pirate-rage/strategy.md) |

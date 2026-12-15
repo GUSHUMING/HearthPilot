@@ -36,7 +36,7 @@ internal sealed class Launcher : Form
         desktop.Controls.Add(new Label { Text = "主电脑前台", Font = new Font(Font.FontFamily, 22, FontStyle.Bold), AutoSize = true });
         desktop.Controls.Add(new Label { Text = "先在炉石天梯页选好同一套牌。点击开始后，6 秒内切回炉石。\n对战中请保持游戏在前台，切走窗口会中断操作。",
             ForeColor = Muted, AutoSize = true, MaximumSize = new Size(510, 0), Margin = new Padding(4, 12, 4, 24) });
-        deck.Items.AddRange(new object[] { "暗牧 · E421", "弃牌术 · E420", "海盗战 · E435", "海盗战 2 · E435" });
+        deck.Items.AddRange(new object[] { "暗牧 · E444", "弃牌术 · E420", "海盗战 · E435", "海盗战 2 · E435" });
         driver.Items.AddRange(new object[] { "策略网络 · 离线", "自动匹配 · 可调用外部 API", "外部 API" });
         deck.DropDownStyle = driver.DropDownStyle = ComboBoxStyle.DropDownList;
         deck.SelectedIndex = driver.SelectedIndex = 0;

@@ -36,7 +36,7 @@ test('automatic selection uses the current played deck and falls back for missin
   assert.equal(batchNetwork('warlock-discard','auto',automaticModels),'warlock-discard-0.1.0+E420');
   assert.equal(batchNetwork('warlock-discard','language',automaticModels),null);
   assert.equal(await candidateProbe()('warlock-discard'),true);
-  assert.equal(batchNetwork('priest-shadow','auto',networkModels),'priest-shadow-0.2.0+E421');
+  assert.equal(batchNetwork('priest-shadow','auto',networkModels),'priest-shadow-0.2.0+E444');
   assert.equal(batchNetwork('warrior-control','auto',networkModels),null);
   assert.equal(batchNetwork('warrior-control','auto',{}),null);
   assert.equal(batchNetwork('warrior-control','language',networkModels),null);

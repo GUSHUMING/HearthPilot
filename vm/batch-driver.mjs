@@ -53,7 +53,7 @@ export async function trialForBatch(exchange,{driver,selection,deadline,checkpoi
 const candidateDigests={
   'warlock-discard':'305b1d2c08a9c3ff2262263a3d15010c78fa9e673dca8b49257bdb5de0f914e3',
   'warrior-pirate-rage':'6aaedc5333474944e9a40f38100159fab5d01600f925df5c8a2bbf16e242d7b9',
-  'priest-shadow':'92012d903a3d13a1bd483fe752be08dc5efba46efff5675090366917aada80cd',
+  'priest-shadow':'9de8ab98c85de13449bbe6f6363eb5bcd307dd096c7040081715b5bbc3471bb3',
   'warrior-pirate':'877a709931c9d40322ba038a59737903294b70068bca532f3a544636a6e87d29'
 };
 const candidateLists={

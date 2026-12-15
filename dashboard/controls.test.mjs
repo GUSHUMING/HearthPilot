@@ -92,7 +92,7 @@ test('VMware status separates disconnected, blocked, ready and reconnecting stat
 });
 
 test('deck ID appears in metadata and a running network takes priority over the idle language selection',async()=>{
-  const id='1000000001',model='priest-shadow-0.2.0+E421';
+  const id='1000000001',model='priest-shadow-0.2.0+E444';
   const guest={isolated:true,ready:true,running:false,decisionDriverVersion:2,
     decks:[{id,name:'暗牧 '+id,profile:'priest-shadow',size:30,available:true}],selfplayNetworks:{'priest-shadow':model}};
   const app=await dashboard(guest);
@@ -163,7 +163,7 @@ test('auto is the default and either fixed deck can select its own network',asyn
   const decks=[{id:'1',name:'暗牧',size:30,profile:'priest-shadow',available:true},
     {id:'2',name:'海盗战',size:30,profile:'warrior-pirate',available:true}];
   const app=await dashboard({isolated:true,ready:true,running:false,decks,decisionDriverVersion:2,
-    selfplayNetworks:{'priest-shadow':'priest-shadow-0.2.0+E421','warrior-pirate':'warrior-pirate-0.1.0+E435'}});
+    selfplayNetworks:{'priest-shadow':'priest-shadow-0.2.0+E444','warrior-pirate':'warrior-pirate-0.1.0+E435'}});
   assert.equal(app.get('game-driver').value,'auto');
   assert.equal(app.get('selfplay-option').disabled,false);
   app.get('game-driver').value='selfplay';
