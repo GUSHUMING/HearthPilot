@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {once} from 'node:events';
-import {askChat,modelConfig,backupOptions,publicContext,decisionOutputTokens} from '../src/model-client.mjs';
+import {askChat,modelConfig,publicContext,decisionOutputTokens} from '../src/model-client.mjs';
 import {createJevRecovery} from '../src/jev-recovery.mjs';
 import {ask} from '../src/jev.mjs';
 import {askJev} from '../src/choose.mjs';
@@ -14,7 +14,7 @@ async function server(t,handle){
   t.after(()=>{s.closeAllConnections();s.close()});
   return `http://127.0.0.1:${s.address().port}/v1`;
 }
-const cfg=baseURL=>modelConfig({LLM_PROVIDER:'ollama',LLM_BASE_URL:baseURL});
+const cfg=baseURL=>modelConfig({LLM_PROVIDER:'openai',LLM_MODEL:'fixture',LLM_JSON_MODE:'json_schema',LLM_BASE_URL:baseURL});
 const reply=(res,content)=>res.end(JSON.stringify({model:'test',choices:[{message:{content}}],usage:{prompt_tokens:12,completion_tokens:6,total_tokens:18}}));
 
 test('consecutive games send only the active deck guide and its tactical question to the model',async t=>{
@@ -29,7 +29,7 @@ test('consecutive games send only the active deck guide and its tactical questio
   for(const [profile,hero] of [['priest-shadow','PRIEST'],['warrior-control','WARRIOR'],['warrior-pirate','WARRIOR']]){
     process.env.JEV_DECK=profile;
     const board={me:{heroClass:hero,hand:[],board:[]},opponent:{hand:[],board:[]}};
-    await askJev(board,{crit:questions.move.criteria},loadDeck(profile).strategy,{provider:'ollama',model:'test-local'});
+    await askJev(board,{crit:questions.move.criteria},loadDeck(profile).strategy,{provider:'openai',model:'test-local'});
   }
   const [priest,warrior,pirate]=messages;
   assert.ok(priest[0].content.includes(loadDeck('priest-shadow').strategy));
@@ -49,7 +49,7 @@ test('the direct DeepSeek Flash profile defaults to 1024 output tokens within th
   assert.equal(modelConfig(env).timeoutMs,5000);
   assert.equal(modelConfig({...env,LLM_MAX_OUTPUT_TOKENS:'96'}).maxTokens,96);
   assert.equal(modelConfig({...env,LLM_MODEL:'other-chat'}).maxTokens,256);
-  assert.equal(modelConfig({...env,LLM_PROVIDER:'ollama'}).maxTokens,256);
+  assert.throws(()=>modelConfig({...env,LLM_PROVIDER:'ollama'}),/API/);
 });
 
 test('every DeepSeek spelling on the OpenAI provider gets a reasoning-sized budget',()=>{
@@ -78,7 +78,7 @@ test('a length-limited empty answer retries once with the full output budget ins
   assert.equal(result.usage.totalTokens,18);
 });
 
-test('local model uses the choice schema and returns the existing engine contract without a gateway key',async t=>{
+test('external API uses the choice schema and returns the existing engine contract without a gateway key',async t=>{
   let body,url,auth;
   const baseURL=await server(t,async(req,res)=>{
     url=req.url;auth=req.headers.authorization;let raw='';for await(const chunk of req)raw+=chunk;
@@ -86,23 +86,10 @@ test('local model uses the choice schema and returns the existing engine contrac
   });
   const r=await askChat({enemyHealth:4,playerName:'private#123',GameAccountId:'secret'},questions,cfg(baseURL));
   assert.equal(url,'/v1/chat/completions');assert.equal(auth,undefined);
-  assert.equal(r.answers.move.choice,'attack');assert.equal(r.metadata.gateway.cost,'0');
+  assert.equal(r.answers.move.choice,'attack');assert.equal(r.metadata.provider,'openai');
   assert.equal(r.usage.totalTokens,18);
   assert.deepEqual(body.response_format.json_schema.schema.properties.move.properties.choice.enum,['attack','end']);
   assert.doesNotMatch(JSON.stringify(body),/private#123|secret/);
-});
-
-test('only a local Qwen3.5 4B model requests disabled thinking',async()=>{
-  for(const [provider,model,effort] of [
-    ['ollama','qwen3.5:4b','none'],['ollama','qwen3.5:4b-q4_K_M','none'],
-    ['ollama','qwen3:4b',undefined],['openai','qwen3.5:4b',undefined]
-  ]){
-    const config=modelConfig({LLM_PROVIDER:provider,LLM_MODEL:model,LLM_BASE_URL:'http://127.0.0.1:11434/v1',LLM_API_KEY:'fixture'});
-    await askChat({},questions,config,{fetchImpl:async(_url,opts)=>{
-      assert.equal(JSON.parse(opts.body).reasoning_effort,effort);
-      return Response.json({choices:[{message:{content:'{"move":{"choice":"attack"}}'}}]});
-    }});
-  }
 });
 
 test('the live ask entry resolves local configuration after module imports',async t=>{
@@ -111,7 +98,7 @@ test('the live ask entry resolves local configuration after module imports',asyn
     let raw='';for await(const chunk of req)raw+=chunk;
     bodies.push(JSON.parse(raw));reply(res,'{"move":{"choice":"attack"}}');
   });
-  const settings={LLM_PROVIDER:'ollama',LLM_BASE_URL:baseURL,LLM_MODEL:'test-local'};
+  const settings={LLM_PROVIDER:'openai',LLM_BASE_URL:baseURL,LLM_MODEL:'test-local'};
   const previous=Object.fromEntries(Object.keys(settings).map(k=>[k,process.env[k]]));
   try{
     Object.assign(process.env,settings);
@@ -169,21 +156,16 @@ test('the live entry resolves forced choices before gateway or provider selectio
     assert.equal(result.usage.totalTokens,0);
     assert.equal(result.latencyMs,0);
   }
-  await assert.rejects(ask({},questions,{provider:'none'}),/disabled/);
+  await assert.rejects(ask({},questions,{provider:'none'}),/API/);
 });
 
-test('local and cloud backup configurations are separate and cloud fallback is opt-in',()=>{
-  assert.equal(backupOptions({LLM_PROVIDER:'ollama'}),null);
-  assert.equal(backupOptions({}).model,'liquid/d1');
-  const env={LLM_PROVIDER:'ollama',LLM_MODEL:'local',LLM_BACKUP_PROVIDER:'openai',LLM_BACKUP_MODEL:'qwen-flash',LLM_BACKUP_API_KEY:'test-only',LLM_BACKUP_BASE_URL:'https://example.com/v1'};
-  const c=modelConfig(env,backupOptions(env));
-  assert.equal(c.provider,'openai');assert.equal(c.model,'qwen-flash');assert.equal(c.apiKey,'test-only');
-  assert.equal(c.baseURL,'https://example.com/v1');
+test('retired services cannot be selected even with a backup configured',()=>{
+  for(const LLM_PROVIDER of ['ollama','gateway','none'])assert.throws(()=>modelConfig({LLM_PROVIDER,LLM_BACKUP_PROVIDER:'openai'}),/API/);
 });
 
 test('cloud keys, TLS and request limits are checked, and extra settings cannot replace the action contract',async()=>{
   const invalid=[
-    [{...cfg('https://example.com/v1'),provider:'openai'},/Missing LLM_API_KEY/],
+    [{...cfg('https://example.com/v1'),model:''},/Missing LLM_MODEL/],
     [cfg('http://example.com/v1'),/HTTPS/],
     [{...cfg('http://127.0.0.1:1/v1'),extraBody:'{"messages":[]}'},/may not replace/],
     [{...cfg('http://127.0.0.1:1/v1'),timeoutMs:NaN},/limits/],

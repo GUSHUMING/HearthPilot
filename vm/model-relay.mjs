@@ -2,7 +2,7 @@ import http from 'node:http';
 import {randomUUID} from 'node:crypto';
 import {once} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
-import {DECISION_TIMEOUT_HEADER,DEEPSEEK_RELAY_LIMIT_MS,decisionOutputTokens,deepSeekRetryTokens,isDeepSeek,isQwen35FourB,LOCAL_MODEL} from '../src/model-client.mjs';
+import {DECISION_TIMEOUT_HEADER,DEEPSEEK_RELAY_LIMIT_MS,decisionOutputTokens,deepSeekRetryTokens,isDeepSeek,RELAY_MODEL} from '../src/model-client.mjs';
 
 export const MODEL_RELAY_VERSION=5;
 const TAGS='/api/tags', WARM='/api/generate', CHAT='/v1/chat/completions';
@@ -24,7 +24,7 @@ function checkJob(path,body){
     if(body!==null)throw fault(400,'模型列表无需参数');
     return;
   }
-  if(!object(body)||body.model!==LOCAL_MODEL||body.stream!==false)throw fault(400,'请使用已配置的模型别名，并关闭流式输出');
+  if(!object(body)||![RELAY_MODEL,'qwen3:4b-instruct-2507-q4_K_M'].includes(body.model)||body.stream!==false)throw fault(400,'请使用已配置的模型别名，并关闭流式输出');
   if(byteLength(body)>requestLimit)throw fault(413,'模型请求过大');
   if(path===WARM){
     if(!keysAllowed(body,['model','stream','keep_alive']))throw fault(400,'预热接口仅接受模型加载请求');
@@ -151,19 +151,15 @@ export async function forwardModelRequest(job,fetchImpl,signal,readSettings){
   try{
     checkJob(job.path,job.body);
     const settings=await readSettings();
-    const external=settings.provider==='openai';
+    if(settings?.provider!=='openai'||!settings.url)return failResult(503,'请先设置外部 API。');
     const deepSeek=isDeepSeek(settings.provider,settings.model);
     const timedDeepSeek=deepSeek&&job.path===CHAT&&validDeadline(job.remainingMs);
-    const hostOrigin=settings.ollamaPort===11434?'http://127.0.0.1:11434':'http://127.0.0.1:11435';
-    // Existing guests speak Ollama to one fixed alias. A custom chat API has no
-    // Ollama routes. Authentication and model availability are tested by a real
-    // completion in the launcher preflight and the guest's pre-batch smoke test.
-    const alias={name:LOCAL_MODEL,model:LOCAL_MODEL};
-    if(external&&job.path===TAGS)return {status:200,data:{models:[alias],
+    // Older guests still send their original alias. Never route it to a host daemon.
+    const aliases=[RELAY_MODEL,'qwen3:4b-instruct-2507-q4_K_M'].map(name=>({name,model:name}));
+    if(job.path===TAGS)return {status:200,data:{models:aliases,
       ...(deepSeek?{lushiRelay:{deepSeekDeadlineMs:DEEPSEEK_RELAY_LIMIT_MS}}:{})}};
-    if(external&&job.path===WARM)return {status:200,data:{model:LOCAL_MODEL,done:true}};
+    if(job.path===WARM)return {status:200,data:{model:RELAY_MODEL,done:true}};
     let body=job.body;
-    if(job.path===WARM)body={model:settings.model,stream:false,keep_alive:'2m'};
     if(job.path===CHAT){
       // Guests use a local alias. Apply the selected provider's budget on the host.
       // DeepSeek spends most completion tokens on reasoning. With a shared
@@ -173,18 +169,17 @@ export async function forwardModelRequest(job,fetchImpl,signal,readSettings){
       // The system prompt already includes the exact schema. Use the portable
       // chat protocol for remote providers that lack strict schema decoding.
       delete body.reasoning_effort;
-      if(external)delete body.response_format;
-      else if(isQwen35FourB(settings.model))body.reasoning_effort=job.body.reasoning_effort??'none';
+      delete body.response_format;
     }
     const headers={'Content-Type':'application/json'};
-    if(external&&settings.apiKey)headers.Authorization='Bearer '+settings.apiKey;
+    if(settings.apiKey)headers.Authorization='Bearer '+settings.apiKey;
     // The same deadline covers any output-token retry. Reserve transport time
     // for the reply and release the serial host pump before a new decision.
     const upstreamMs=timedDeepSeek?job.remainingMs-500
       :body?.reasoning_effort==='low'?8000:timeoutFor(job.path)-500;
     if(upstreamMs<1)return failResult(504,'模型未在请求时限内返回。');
     const upstreamSignal=AbortSignal.any([signal,AbortSignal.timeout(upstreamMs)]);
-    const request=()=>fetchImpl(external?settings.url:hostOrigin+job.path,{
+    const request=()=>fetchImpl(settings.url,{
       method:paths.get(job.path),redirect:'error',
       headers,
       ...(body===null?{}:{body:JSON.stringify(body)}),
@@ -199,14 +194,6 @@ export async function forwardModelRequest(job,fetchImpl,signal,readSettings){
       res=await request();
       if(!res.ok){await res.body?.cancel();return failResult(res.status>=400?res.status:502,'模型服务返回 HTTP '+res.status)}
       data=await readJson(res.body,replyLimit);
-    }
-    if(job.path===TAGS){
-      if(!Array.isArray(data?.models))throw Error('invalid tags');
-      return {status:200,data:{models:data.models.some(m=>m.name===settings.model)?[alias]:[]}};
-    }
-    if(job.path===WARM){
-      if(data?.done!==true)throw Error('invalid warmup');
-      return {status:200,data:{model:LOCAL_MODEL,done:true}};
     }
     const content=data?.choices?.[0]?.message?.content;
     const clipped=data?.choices?.[0]?.finish_reason==='length';

@@ -1,4 +1,4 @@
-// Compare the same local Qwen with and without the shadow-priest route hints.
+// Compare the same external API with and without the shadow-priest route hints.
 // Archive input must be a completed batch. This script never starts a game.
 import {readFile,writeFile,readdir} from 'node:fs/promises';
 import {join,basename} from 'node:path';
@@ -9,12 +9,8 @@ import {createParser,publicState,candidates} from '../src/power.mjs';
 import {isDeepStrictEqual} from 'node:util';
 
 const [archive,output,...flags]=process.argv.slice(2);
-if(!archive||!output)throw Error('Usage: node scripts/eval-shadow-turn.mjs <closed batch> <output.json> [--qwen]');
-const query=flags.includes('--qwen');
-if(query){
-  process.env.LLM_BASE_URL='http://127.0.0.1:11435/v1';
-  process.env.LLM_API_KEY='';
-}
+if(!archive||!output)throw Error('Usage: node scripts/eval-shadow-turn.mjs <closed batch> <output.json> [--api]');
+const query=flags.includes('--api');
 const status=JSON.parse(await readFile(join(archive,'status.json'),'utf8'));
 if(status.phase!=='stopped'||!status.finishedAt)throw Error('Only closed batches can be evaluated');
 const deck=loadDeck('priest-shadow');
@@ -111,7 +107,7 @@ async function decision(row,arm){
   if(!query)return entry;
   entry.modelCalls=fixed||Object.keys(p.crit??{}).length===1?0:1;
   try{
-    const response=fixed?null:await askJev(state,p,deck.strategy,{provider:'ollama',model:'qwen3.5:4b',timeoutMs:5000});
+    const response=fixed?null:await askJev(state,p,deck.strategy,{timeoutMs:5000});
     const answer=fixed?.action??resolve(p,response.answers.move.choice).action;
     if(!full.some(a=>a.id===answer.id))throw Error('Illegal action');
     entry.action=answer.id;

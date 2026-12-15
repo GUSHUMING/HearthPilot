@@ -12,9 +12,9 @@ import {matchupObjective} from './matchup-objective.mjs';
 import {recordShadowDecision,netPick} from './selfplay-shadow.mjs';
 import {guardPick} from './net-guards.mjs';
 import {criteria} from './describe.mjs';
-import {ask,backupOptions} from './jev.mjs';
+import {ask} from './jev.mjs';
 import {shadowSurvivalOverride} from './shadow-turn.mjs';
-process.loadEnvFile(fileURLToPath(new URL('../.env.local',import.meta.url)));
+if(process.env.LUSHI_FOREGROUND!=='1')try{process.loadEnvFile(fileURLToPath(new URL('../.env.local',import.meta.url)))}catch(e){if(e.code!=='ENOENT')throw e}
 const {version:plannerVersion,prepare,askJev,resolve,rulePick,constrainActions,spendFirst,allowsWeaponContinuation,allowsPlanContinuation}=await loadDecisionEngine();
 console.log(`Decision engine: ${plannerVersion}`);
 const definitions=JSON.parse(await readFile(new URL('../data/cards.enUS.json',import.meta.url),'utf8'));
@@ -30,9 +30,6 @@ let queue=[],queueLethal=false;
 // 2026-10-01: with liquid/d1 behind it, a throttled Jev is not worth 30s of backoff -- fall through
 // after about the same short budget as any other error.
 const recoverJev=createJevRecovery({budgetMs:Number(process.env.JEV_FALLBACK_MS??5000),rateBudgetMs:6000});
-// The second opinion when Jev cannot answer (both its providers answered 429 at capacity on
-// 2026-09-30). Offline it matched 27/34 of Jev's confident picks; the rule pick stays the last resort.
-const BACKUP=backupOptions();
 // The row a decision lands on in decisions.jsonl: counted once, then kept, since this process is
 // the file's only writer. It names the picture of the position (runtime/shots/g…t…r<row>.jpg).
 let rows=null;
@@ -122,7 +119,7 @@ export async function next({shot,skip}={}){
     result=await recoverJev(()=>request(),
      async e=>{
       if(e.code==='TURN_BUDGET')return turnClockChoice(n.action.id,'net_turn_clock');
-      if(!BACKUP)return {model:null,source:'net_fallback',latencyMs:0,answers:{move:{choice:n.action.id}},error:e.message};
+      return {model:null,source:'net_fallback',latencyMs:0,answers:{move:{choice:n.action.id}},error:e.message};
       try{return {...await request(BACKUP),source:'backup_model',error:e.message}}
       catch(e2){return {model:null,source:'net_fallback',latencyMs:0,answers:{move:{choice:n.action.id}},error:`${e.message} | ${BACKUP.model}: ${e2.message}`}}
      });
@@ -149,8 +146,6 @@ export async function next({shot,skip}={}){
   async e=>{
    if(e.code==='TURN_BUDGET')return turnClockChoice(rulePick(p));
    if(!BACKUP)return {model:null,source:'rule_fallback',latencyMs:0,answers:{move:{choice:rulePick(p)}},error:e.message};
-   try{return {...await askJev(s.state,p,deckFor(s.state).strategy,BACKUP),source:'backup_model',error:e.message}}
-   catch(e2){return {model:null,source:'rule_fallback',latencyMs:0,answers:{move:{choice:rulePick(p)}},error:`${e.message} | ${BACKUP.model}: ${e2.message}`}}
   });
  const fresh=await inspect();if(fresh.state.decisionFingerprint!==s.state.decisionFingerprint){
   if(shotTaken)await rm(PENDING,{force:true}).catch(()=>{});

@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {activateModel,defaultSettings,installedOllamaPort,modelSettingsReader,pendingModelFile} from '../launcher/model-settings.mjs';
+import {activateModel,defaultSettings,modelSettingsReader,pendingModelFile} from '../launcher/model-settings.mjs';
 import {verifyPendingModel} from '../scripts/check-launch-model.mjs';
 
 async function builtFixture(t){
@@ -40,53 +40,21 @@ const loadLauncher=[
   "$type=$bundle.GetType('Launcher',$true)"
 ];
 
-test('the launcher pins the selected installed tag to the project or the system Ollama',async t=>{
-  const model='qwen3.5:4b';
-  const find=(available,ports)=>installedOllamaPort(model,async(url,opts)=>{
-    const port=Number(new URL(url).port);
-    ports.push(port);
-    assert.equal(opts.redirect,'error');
-    if(!available[port])throw Error('offline');
-    return Response.json({models:available[port].map(name=>({name}))});
-  });
-  const ports=[];
-  assert.equal(await find({11434:[model],11435:['qwen3:4b']},ports),11434);
-  assert.deepEqual(ports,[11435,11434]);
-  assert.equal(await find({11434:[model],11435:[model]},[]),11435);
-  await assert.rejects(find({11434:['qwen3:4b']},[]),/11435 和 11434/);
-  const dir=await mkdtemp(join(tmpdir(),'lushi-port-'));t.after(()=>rm(dir,{recursive:true,force:true}));
-  const active=join(dir,'model.json'),id=randomUUID(),pending=pendingModelFile(id,active);
-  const settings={provider:'ollama',model,ollamaPort:11434};
-  await writeFile(pending,JSON.stringify(settings));await activateModel(id,active);
-  assert.deepEqual(await modelSettingsReader(active)(),settings);
-  await writeFile(pending,JSON.stringify({...settings,ollamaPort:1080}));
-  await assert.rejects(activateModel(id,active),/端口/);
-  assert.deepEqual(await modelSettingsReader(active)(),settings);
-});
-
-test('the launcher decision probe pins only a successful local model and preserves failed selections',async t=>{
-  const dir=await mkdtemp(join(tmpdir(),'lushi-probe-'));t.after(()=>rm(dir,{recursive:true,force:true}));
-  const pending=join(dir,'pending.json'),model='qwen3.5:4b';
-  const initial=JSON.stringify({provider:'ollama',model});
+test('legacy local profiles are inert and pending API tests do not overwrite a failed profile',async t=>{
+  const dir=await mkdtemp(join(tmpdir(),'lushi-model-'));t.after(()=>rm(dir,{recursive:true,force:true}));
+  const pending=join(dir,'settings.json');
+  await writeFile(pending,JSON.stringify({provider:'ollama',model:'legacy'}));
+  assert.equal(await modelSettingsReader(pending)(),null);
+  await assert.rejects(verifyPendingModel(pending,()=>assert.fail('no local requests')),/模型/);
+  const initial=JSON.stringify({provider:'openai',model:'test',baseURL:'https://example.invalid/v1',cipher:''});
   await writeFile(pending,initial);
-  let completionStatus=404;
-  const fixture=async(url,options)=>{
-    const {port,pathname}=new URL(url);
-    if(pathname==='/api/tags')return Response.json({models:port==='11434'?[{name:model}]:[]});
-    assert.equal(port,'11434');
-    const body=JSON.parse(options.body);
-    assert.equal(body.model,model);
-    if(pathname==='/api/generate')return Response.json({done:true});
-    assert.equal(pathname,'/v1/chat/completions');
-    assert.equal(body.reasoning_effort,'none');
-    if(completionStatus!==200)return new Response(null,{status:completionStatus});
-    return Response.json({choices:[{message:{content:'{"check":{"choice":"A"}}'}}]});
-  };
-  await assert.rejects(verifyPendingModel(pending,fixture),/HTTP 404/);
+  await assert.rejects(verifyPendingModel(pending,async()=>new Response('',{status:404})),/HTTP 404/);
   assert.equal(await readFile(pending,'utf8'),initial);
-  completionStatus=200;
-  await verifyPendingModel(pending,fixture);
-  assert.deepEqual(await modelSettingsReader(pending)(),{provider:'ollama',model,ollamaPort:11434});
+  await verifyPendingModel(pending,async(url,opts)=>{
+    assert.equal(url,'https://example.invalid/v1/chat/completions');
+    assert.equal(JSON.parse(opts.body).model,'test');
+    return Response.json({choices:[{message:{content:'{"check":{"choice":"A"}}'}}]});
+  });
 });
 
 test('profile changes reload in a running relay, and an invalid selection preserves the previous profile',async t=>{
@@ -94,7 +62,7 @@ test('profile changes reload in a running relay, and an invalid selection preser
   const active=join(dir,'model.json'),read=modelSettingsReader(active);
   assert.deepEqual(await read(),defaultSettings);
   const id=randomUUID(),pending=pendingModelFile(id,active);
-  await writeFile(pending,JSON.stringify({provider:'ollama',model:'installed:latest'}));
+  await writeFile(pending,JSON.stringify({provider:'openai',model:'installed:latest',baseURL:'https://provider.example/v1',cipher:''}));
   await activateModel(id,active);
   assert.equal((await read()).model,'installed:latest');
   assert.throws(()=>pendingModelFile('../model.json',active));
@@ -207,21 +175,18 @@ test('built Windows launcher writes a host-only key bound to its endpoint and th
       '$f=[Activator]::CreateInstance($type,$true)',
       "$flags=[Reflection.BindingFlags]'Instance,NonPublic'",
       "function field($name){$type.GetField($name,$flags).GetValue($f)}",
-      "if(-not (field 'localModel').Items.Contains('qwen3.5:4b')){throw 'Qwen3.5 4B preset missing'}",
       "$type.GetField('root',$flags).SetValue($f,$env:TEST_LUSHI_ROOT)",
       "$type.GetField('request',$flags).SetValue($f,[guid]$env:TEST_REQUEST_ID)",
       "$null=$type.GetMethod('LoadModel',$flags).Invoke($f,@())",
-      "if((field 'provider').SelectedIndex -ne 1 -or (field 'remoteModel').Text -ne 'preset-flash' -or (field 'baseUrl').Text -ne 'https://preset.example/v1' -or (field 'apiKey').Text -or (field 'sealedKey')){throw 'Launcher did not load the keyless preset'}",
-      "(field 'provider').SelectedIndex=1",
+      "if((field 'remoteModel').Text -ne 'preset-flash' -or (field 'baseUrl').Text -ne 'https://preset.example/v1' -or (field 'apiKey').Text -or (field 'sealedKey')){throw 'Launcher did not load the keyless preset'}",
       "(field 'baseUrl').Text='https://one.example/v1'",
       "(field 'remoteModel').Text='service-id'",
       "(field 'apiKey').Text='fixture-only-key'",
       "$null=$type.GetMethod('SavePendingModel',$flags).Invoke($f,@())",
       "$folder=Join-Path $env:TEST_LUSHI_ROOT '.local\\launcher'",
       "Copy-Item -LiteralPath (Join-Path $folder ('pending-'+$env:TEST_REQUEST_ID+'.json')) -Destination (Join-Path $folder 'model.json')",
-      "(field 'provider').SelectedIndex=0",
       "(field 'apiKey').Clear()",
-      "try{$null=$type.GetMethod('LoadModel',$flags).Invoke($f,@());if((field 'provider').SelectedIndex -ne 1 -or (field 'remoteModel').Text -ne 'service-id' -or -not (field 'sealedKey')){throw 'saved model was not restored'}}finally{$f.Dispose()}"
+      "try{$null=$type.GetMethod('LoadModel',$flags).Invoke($f,@());if((field 'remoteModel').Text -ne 'service-id' -or -not (field 'sealedKey')){throw 'saved model was not restored'}}finally{$f.Dispose()}"
     ].join('\n');
     execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-STA','-Command',script],
       {windowsHide:true,env:{...process.env,TEST_LUSHI_EXE:join(installed,'炉石启动器.exe'),

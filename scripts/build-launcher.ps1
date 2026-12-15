@@ -1,4 +1,4 @@
-﻿param([switch]$InstallForCurrentUser)
+﻿param([switch]$InstallForCurrentUser,[switch]$Launch)
 $ErrorActionPreference='Stop'
 $project=Split-Path $PSScriptRoot -Parent
 $compiler=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
@@ -90,3 +90,4 @@ try {
     if([IO.File]::Exists($compiled)){[IO.File]::Delete($compiled)}
     [IO.Directory]::Delete($build)
 }
+if($Launch){Start-Process -FilePath $output}

@@ -17,6 +17,8 @@ let deadline=untilArg?Number(untilArg.slice('--until='.length)):null;
 if(untilArg&&(limitArg||!Number.isSafeInteger(deadline)||deadline<=0||!Number.isFinite(new Date(deadline).getTime())))
  throw Error('无效的对局截止时间，时长与局数只能选择一种。');
 const localDesktop=process.argv.includes('--local-desktop');
+const foreground=localDesktop&&process.env.LUSHI_FOREGROUND==='1';
+const foregroundStop=foreground?await (await import('../src/foreground.mjs')).configureForeground(process.env):null;
 const sandboxDesktop=localDesktop&&!!process.env.LUSHI_EXCHANGE&&
  (process.env.USERNAME==='WDAGUtilityAccount'||process.env.LUSHI_GUEST_KIND==='vmware');
 const deckSelection=localDesktop?process.env.LUSHI_GAME_DECK:null;
@@ -30,7 +32,7 @@ const winArg=process.argv.find(a=>a.startsWith('--wins='));const winLimit=winArg
 // 2026-10-09 batch: a hard-coded default here lagged two versions behind and ran all 50 games on fodder-hold-v1.
 const {defaultVersion}=await import('../src/planner-version.mjs');
 process.env.JEV_SEARCH_VERSION??=defaultVersion;
-try {process.loadEnvFile('.env.local')} catch(e) {if(e.code!=='ENOENT')throw e}
+if(!foreground)try {process.loadEnvFile('.env.local')} catch(e) {if(e.code!=='ENOENT')throw e}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const supervised=!!process.send&&sandboxDesktop&&deadline!==null;
 const managedWindow=sandboxDesktop&&process.env.LUSHI_GUEST_KIND==='vmware'&&!!deckSelection;
@@ -74,7 +76,7 @@ if(localDesktop&&limitArg&&process.env.LUSHI_EXCHANGE&&!process.env.LUSHI_BATCH_
   if(plan){gameLimit=plan.count;deadline=plan.deadline}
  }catch(e){await rename(lock,join(dir,'unused-runner.lock'));throw e}
 }
-if(!checkpoint)await rename('runtime/stop',join(dir,'previous-stop')).catch(e=>{if(e.code!=='ENOENT')throw e});
+if(!checkpoint&&!foreground)await rename('runtime/stop',join(dir,'previous-stop')).catch(e=>{if(e.code!=='ENOENT')throw e});
 const hashes={};for(const f of (await readdir('src')).filter(f=>f.endsWith('.mjs')).sort())hashes[f]=createHash('sha256').update(await readFile(join('src',f))).digest('hex');
 const priorSnapshot=await readFile('data/opponent-prior.json');
 hashes['data/opponent-prior.json']=createHash('sha256').update(priorSnapshot).digest('hex');
@@ -89,14 +91,14 @@ if(checkpoint){
 }
 if(deadline!==null)state.deadline=new Date(deadline).toISOString();
 if(deckSelection)state.deckSelection=deckSelection;
-if(process.env.JEV_DECK==='priest-shadow'){
+if(foreground||process.env.JEV_DECK==='priest-shadow'){
  state.deck=process.env.JEV_DECK;
  if(localDesktop&&process.env.LUSHI_EXCHANGE&&process.env.USERNAME==='WDAGUtilityAccount'&&process.env.LUSHI_BATCH_STRATEGY!=='request'){
   // A running, already signed-in Sandbox can keep its original control service.
   // The dashboard updates its read-only seed before submitting a legacy start.
   await copyFile('C:/LushiSeed/decks/priest-shadow/strategy.md','decks/priest-shadow/strategy.md');
  }
- if(!deckSelection)state.strategySha256=createHash('sha256').update(await readFile('decks/priest-shadow/strategy.md')).digest('hex');
+ if(!deckSelection)state.strategySha256=createHash('sha256').update(await readFile(join('decks',state.deck,'strategy.md'))).digest('hex');
 }
 await writeFile('runtime/active-ranked-run.json',JSON.stringify({tag,dir,pid:process.pid,statusPath:join(dir,'status.json')},null,2));
 // 2026-10-10: the Legend promotion went unrecorded because the sidecar had to be started by hand. Launch it with every batch.
@@ -148,7 +150,7 @@ async function click(x,y,queue=false){
  await win.click(x*g.width/2560,y*g.height/1440);
  return true;
 }
-async function stopRequested(){return readFile('runtime/stop').then(()=>true,()=>false)}
+async function stopRequested(){return readFile(foregroundStop??'runtime/stop').then(()=>true,()=>false)}
 // The service receives relative hours. The original cut-off must also hold
 // after transport latency and every runner recovery.
 function queueUntil(){return state.randomTrial?.deadline?Math.min(deadline,state.randomTrial.deadline):deadline}
@@ -395,7 +397,7 @@ try {
   if(!driver)throw Error('无效的对战策略。');
   state.driver=driver;
   if(driver!=='language'){
-   if(!sandboxDesktop||!deckSelection||resumeGame!==null||driver!=='auto'&&state.deck==='random')
+   if((!foreground&&(!sandboxDesktop||!deckSelection))||resumeGame!==null||driver!=='auto'&&state.deck==='random')
     throw Error('请选择已登记的套牌，随机套牌请用自动匹配。');
    const {loadNet}=await import('../src/selfplay-net.mjs');
    const trial=supervised&&await trialForBatch(process.env.LUSHI_EXCHANGE,{driver,selection:deckSelection,deadline,checkpoint});
@@ -420,11 +422,15 @@ try {
      networks[profile]={model,file,sha256};
     }catch(e){
      if(trial||driver!=='auto'||process.env.JEV_OFFLINE==='1')throw Error('无法加载 '+model+'：'+e.message);
-     await note('无法加载 '+model+'，该套牌将交给 DeepSeek。');
+     await note('无法加载 '+model+'，该套牌将交给外部 API。');
     }
    }
   }
   useNetwork(state.deck);
+  if(foreground){
+   await win.focus();
+   await note('主机前台 · '+state.deck+' · '+(state.decisionModel??'外部 API'));
+  }
  }
  // A freshly launched client may not create Power.log until its first match.
  // Only that exact missing-log condition is safe to treat as no active game.
@@ -484,7 +490,7 @@ try {
   if(stop&&!resuming){state.stopReason=stop;break}
   const ordinal=state.games+1;state.currentGame=ordinal;state.phase='queueing';await save();
   // The BIG-IP cuts a session at 8 hours; renew it here, between games, once a game could run into that cut.
-  if(!resuming&&!pendingQueue){
+  if(!foreground&&!resuming&&!pendingQueue){
    const age=await vpnInUse()?await vpnAgeMs():null;
    if(age!=null&&age>VPN_RENEW_MS){
     await note(`game ${ordinal}: VPN session is ${(age/3600000).toFixed(1)} h old; renewing it before queueing`);

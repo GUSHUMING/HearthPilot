@@ -48,6 +48,8 @@ try {
     $form.Opacity=0
     $form.ShowInTaskbar=$false
     $form.Show()
+    if (!(Field 'desktop').Visible -or (Field 'consolePage').Visible -or (Field 'dashboardOpened')) {throw 'Expected foreground by default'}
+    (Field 'switchMode').PerformClick()
     Wait-Ui { (Field 'consolePage').Controls.Count -gt 0 } 'launcher initialization'
     $view=(Field 'consolePage').Controls[0]
     $browserField=$view.GetType().GetField('browser',$instance)
@@ -86,7 +88,7 @@ try {
     $null=BrowserResult "document.querySelector('[data-tab=history]').click()"
     Wait-Ui { (BrowserResult "location.hash==='#history' && !document.querySelector('#history').hidden") -eq 'true' } 'in-app history navigation'
     (Field 'switchPage').PerformClick()
-    if (!(Field 'provider').Visible -or !(Field 'retry').Visible) { throw 'Model settings are inaccessible' }
+    if (!(Field 'remoteModel').Visible -or !(Field 'retry').Visible) { throw 'Model settings are inaccessible' }
     (Field 'switchPage').PerformClick()
     if (!(Field 'consolePage').Visible -or (Field 'settings').Visible) { throw 'Could not return to dashboard' }
     if ((BrowserResult "location.hash==='#history'") -ne 'true') { throw 'Settings reset the active view' }

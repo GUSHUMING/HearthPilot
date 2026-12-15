@@ -139,7 +139,7 @@ try{
   const drops=await bnetDrops().catch(()=>null);
   // 2026-10-30 drill: waiting for dead gestures found the drop 38 s late, and a turn is 75 s. Watch the log
   // instead, kick the VPN keepalive at once rather than at its next minute, and hand over to the runner.
-  if(drops&&!dry)dropWatch=setInterval(async()=>{
+  if(drops&&!dry&&process.env.LUSHI_FOREGROUND!=='1')dropWatch=setInterval(async()=>{
     if(!droppedSince(drops,await bnetDrops().catch(()=>drops)))return;
     clearInterval(dropWatch);kickVpn();
     console.log(`${stamp()} BNET_DISCONNECTED: Battle.net dropped (log watch); keepalive kicked, handing over for a client restart.`);

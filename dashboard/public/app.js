@@ -96,7 +96,7 @@ function recovery(g,reason){
   if(!g.isolated)return /重启/.test(reason)?'完成重启后，点击“启动沙盒”。':'点击“启动沙盒”连接游戏环境。';
   if(/显示(?:沙盒|虚拟机)|模型设置/.test(reason)||g.readinessCode&&g.readinessCode!=='unknown'&&reason.includes('请'))return '';
   const cause=reason.split('：').pop();
-  if(/model|ollama|模型/i.test(cause)||g.readinessCode==='model')
+  if(/model|模型/i.test(cause)||g.readinessCode==='model')
     return '在启动器底栏打开“模型设置”，检查服务后点击“验证并应用兜底模型”。';
   return Array.isArray(g.decks)?'进入狂野天梯套牌选择页后，在控制台选择套牌并开始对战。':
     '点击启动器的“显示沙盒窗口”，进入狂野天梯，选中要使用的套牌，再点击“开始对战”。';

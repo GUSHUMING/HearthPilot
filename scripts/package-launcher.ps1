@@ -19,7 +19,7 @@ try {
         'runtime/ranked-continuous.mjs', 'runtime/health.mjs', 'runtime/rank.mjs',
         'scripts/bootstrap.ps1', 'scripts/build-launcher.ps1', 'scripts/prepare-sandbox.ps1', 'scripts/package-launcher.ps1',
         'scripts/prepare-vmware.ps1', 'scripts/start-vmware-console.ps1',
-        'scripts/host-node.ps1', 'scripts/launch-game.ps1', 'scripts/start-isolated.ps1', 'scripts/start-model.ps1',
+        'scripts/host-node.ps1', 'scripts/start-foreground.ps1', 'scripts/launch-game.ps1', 'scripts/start-isolated.ps1',
         'scripts/sandbox-audio.ps1', 'scripts/sandbox-window.ps1', 'scripts/test-isolation.ps1',
         'scripts/lushi.ps1', 'scripts/model-benchmark.mjs', 'scripts/doctor.mjs',
         'scripts/check-launch-model.mjs', 'scripts/model-check.mjs', 'scripts/request-game.mjs',

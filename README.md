@@ -1,6 +1,6 @@
 # HearthPilot · 炉石启动器
 
-在 VMware Windows 虚拟机中运行《炉石传说》，通过主电脑或虚拟机里的控制台选择套牌和策略、开始对局、查看战绩。项目也包含离线模拟器、策略网络和训练工具。
+默认在 Windows 主电脑前台运行《炉石传说》，也可切换到独立的 VMware 桌面。内置策略网络、离线模拟和训练工具。语言模型统一使用一个外部 OpenAI 兼容 API。
 
 | 狂野套牌 | 策略选择 | 牌表与说明 |
 | --- | --- | --- |
@@ -12,20 +12,26 @@
 
 首次使用请阅读[本地配置与隐私说明](docs/PRIVACY.md)。只需离线模拟时，使用 Node.js 24 在项目目录运行 `npm ci`，然后执行 `npm run selfplay -- 20 1 warrior-pirate-rage priest-shadow`。
 
-## 第一次使用
+## 主电脑前台版（默认）
 
-准备一台安装了 VMware Workstation 的 x64 Windows 电脑、WebView2 运行时、一台运行 Windows 11 的虚拟机、可复用的炉石客户端和自己的战网账号。首次构建需要联网下载 Node.js、npm 依赖和 WebView2 SDK。
-
-在解压后的项目目录或 Git 工作区中打开 PowerShell。将下面的游戏路径换成包含 `Hearthstone.exe` 的实际目录。首次配置虚拟机时，可以通过 `-BattleNetInstaller` 传入自己的暴雪签名安装包。
+准备 x64 Windows、炉石客户端和 Node.js 24。首次使用可执行下面的脚本安装项目工具并生成启动器。已有 Node.js 24 和依赖时可直接双击 `启动炉石控制台.cmd`。首次编译会下载并校验 WebView2 SDK。
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\bootstrap.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\prepare-vmware.ps1 -GameSource "C:\Games\Hearthstone" -BattleNetInstaller "C:\Downloads\Battle.net-Setup.exe"
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-launcher.ps1 -InstallForCurrentUser
 & "$env:LOCALAPPDATA\Programs\Lushi\炉石启动器.exe"
 ```
 
-1. **选择模型。** 在「模型设置」选择本机 Ollama（例如已下载的 `qwen3.5:4b`）或自定义 OpenAI 兼容 API，点击「应用模型并启动」。自定义服务需要模型 ID、基础地址和服务商要求的密钥。
+1. 先按[本机设置](docs/LOCAL_SETUP.md)启用炉石日志，打开游戏，在狂野天梯页选好套牌。建议使用 1920×1080 的 16∶9 窗口。
+2. 在「主电脑前台」选择游戏中已选的同一套牌、策略和局数。前台版使用当前选择，不自动换牌组。默认用候选策略网络打 1 局。正式和候选网络均可离线出牌，无需配置语言模型。
+3. 需要语言模型时，在「模型设置」填写外部 OpenAI 兼容 API 基础地址、模型 ID 和服务所需密钥，点击「验证并保存 API」。验证和对战请求可能产生费用。自动匹配可调用 API 换牌和兜底，海盗战如需 E435 请选候选网络。
+4. 点击「开始对战」，6 秒内切回炉石。前台版会使用主机鼠标，切走窗口会中断操作。点击「本局结束后停止」后请立即切回游戏。日志位于 `runtime/ranked-*/`。
+
+## 虚拟机版（可选）
+
+在主电脑安装 VMware Workstation 和 WebView2 运行时，准备 Windows 虚拟机。按[虚拟机准备](docs/LOCAL_SETUP.md#虚拟机准备)设置共享目录与活动虚拟机，启动后点击「虚拟机版」。该模式保留独立桌面、按时长连打、随机套牌、战绩和复盘功能。
+
+1. **配置外部 API。** 在主机的「模型设置」中验证并应用。密钥保留在主机。
 2. **登录并导入套牌。** 按《本地准备》设置 VMware Tools、共享目录和活动虚拟机。点击「登录战网」，在虚拟机中完成 Windows 登录并按战网提示验证。进入炉石后，用下方的套牌代码建牌，再进入狂野天梯的套牌选择页。
 3. **登记自己的套牌。** 先在游戏里选中一副牌，再在控制台选择名称与 ID 对应的同一副，点击「登记游戏里已选中的这副套牌」。另一副重复一次。控制台按当前账号的实际牌表识别套牌，改名后需重新登记。
 4. **开始连打。** 选择固定套牌或「每局随机」，选「按局数」或「按时长」，点击「开始对战」。例如，8 小时表示从虚拟机接受批次起计时。连败场次只计入战绩，匹配按设定继续。到时或点击「停止续局」后，已匹配的对局会正常打完。模型、网络或客户端异常也可能使批次提前结束，原因显示在「上批对局结果」。

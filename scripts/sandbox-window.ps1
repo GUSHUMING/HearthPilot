@@ -179,13 +179,6 @@ function Start-WorkspaceSandbox($Root, [ValidateSet('StartHidden','Hide','Show',
         if (-not $id) {
             if ($soundCommand) { throw '请先启动项目沙盒，再切换声音。' }
             if ($Mode -in 'Hide','Stop') { '没有已连接的项目沙盒'; return }
-            if (-not $SkipLocalModel) {
-                $modelFile = Join-Path $Root '.local\launcher\model.json'
-                $selection = if (Test-Path -LiteralPath $modelFile) { [IO.File]::ReadAllText($modelFile) | ConvertFrom-Json } else { @{provider='ollama'} }
-                $provider = $selection.provider
-                if ($provider -eq 'ollama') { & (Join-Path $PSScriptRoot 'start-model.ps1') -KeepAlive '2m' -Model $selection.model | Out-Null }
-                elseif ($provider -ne 'openai') { throw '模型设置无效，请从启动器重新选择。' }
-            }
             $settings = ([xml][IO.File]::ReadAllText($config)).DocumentElement.OuterXml
             $started = Invoke-SandboxCli $cli @('start','--config',$settings)
             $id = [guid]$started.Id

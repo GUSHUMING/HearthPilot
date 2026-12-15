@@ -135,6 +135,7 @@ function launchHdt(){
 }
 export async function ensureHdt({running=hdtRunning,launch=launchHdt,sleep=wait,tries=30}={}){
   if(await running())return 'running';
+  if(process.env.LUSHI_FOREGROUND==='1')return 'failed';
   try{await launch()}catch{return 'failed'}
   for(let i=0;i<tries;i++){await sleep(2000);if(await running())return 'started'}
   return 'failed';

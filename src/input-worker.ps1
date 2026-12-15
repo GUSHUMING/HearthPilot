@@ -40,11 +40,14 @@ public class Hs {
  // Every sender returns what SendInput returned: 0 means the event was never injected at all
  // (UIPI, an elevated foreground window, a low-level hook eating it), which from the outside
  // looks exactly like a click on nothing, and GetLastWin32Error says which.
- public static uint Move(int sx,int sy){int nx,ny;Norm(sx,sy,out nx,out ny);
+ public static IntPtr RequiredForeground = IntPtr.Zero;
+ public static uint Move(int sx,int sy){
+  if(RequiredForeground != IntPtr.Zero && GetForegroundWindow()!=RequiredForeground) return 0;
+  int nx,ny;Norm(sx,sy,out nx,out ny);
   return SendInput(1,new INPUT[]{Mk(MOVE|ABS|VDESK,nx,ny)},Marshal.SizeOf(typeof(INPUT)));}
- public static uint Down(){return SendInput(1,new INPUT[]{Mk(LDOWN,0,0)},Marshal.SizeOf(typeof(INPUT)));}
+ public static uint Down(){if(RequiredForeground!=IntPtr.Zero && GetForegroundWindow()!=RequiredForeground)return 0;return SendInput(1,new INPUT[]{Mk(LDOWN,0,0)},Marshal.SizeOf(typeof(INPUT)));}
  public static uint Up(){return SendInput(1,new INPUT[]{Mk(LUP,0,0)},Marshal.SizeOf(typeof(INPUT)));}
- public static uint RDown(){return SendInput(1,new INPUT[]{Mk(RDOWN,0,0)},Marshal.SizeOf(typeof(INPUT)));}
+ public static uint RDown(){if(RequiredForeground!=IntPtr.Zero && GetForegroundWindow()!=RequiredForeground)return 0;return SendInput(1,new INPUT[]{Mk(RDOWN,0,0)},Marshal.SizeOf(typeof(INPUT)));}
  public static uint RUp(){return SendInput(1,new INPUT[]{Mk(RUP,0,0)},Marshal.SizeOf(typeof(INPUT)));}
  public static long WindowAtCursor(){POINT p;GetCursorPos(out p);return (long)WindowFromPoint(p);}
  [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr h,uint flags);
@@ -133,7 +136,14 @@ function Test-GuestControlWindow($Handle,$Process) {
     $command -match ('--user-data-dir="?'+[regex]::Escape($profile)+'(?:"|\s|$)')
 }
 
+function Assert-ForegroundGame($g) {
+  if ($env:LUSHI_FOREGROUND -eq '1' -and ([Hs]::GetForegroundWindow() -ne [intptr]$g.handle -or [Hs]::IsIconic([intptr]$g.handle))) {
+    throw 'input_target_not_hearthstone: switch back to the Hearthstone window'
+  }
+}
+
 function Focus-GameClient($g) {
+  if ($env:LUSHI_FOREGROUND -eq '1') { Assert-ForegroundGame $g; return }
   if ([Hs]::IsIconic([intptr]$g.handle)) { [void][Hs]::ShowWindow([intptr]$g.handle,9) }
   if ($env:LUSHI_GUEST_KIND -eq 'vmware') {
     $front=[Hs]::GetForegroundWindow()
@@ -192,7 +202,7 @@ function Arm($g,$sx,$sy,$settle,$trace) {
     $owner = Get-Process -Id ([Hs]::PidOf($root)) -ErrorAction SilentlyContinue
     $localChat = $env:JEV_LOCAL_DESKTOP -eq '1' -and $owner -and $owner.ProcessName -eq 'ChatGPT'
     $guestTool = $owner -and ((Test-GuestExplorerWindow $root $owner) -or (Test-GuestControlWindow $root $owner))
-    if ($owner -and ($owner.ProcessName -match '^claude$' -or $localChat -or $guestTool)) {
+    if ($env:LUSHI_FOREGROUND -ne '1' -and $owner -and ($owner.ProcessName -match '^claude$' -or $localChat -or $guestTool)) {
       [void][Hs]::ShowWindow([intptr]$root, 6); Start-Sleep -Milliseconds 300
       [void][Hs]::SetForegroundWindow([intptr]$g.handle); Start-Sleep -Milliseconds 220
       [void][Hs]::Move($sx,$sy); Start-Sleep -Milliseconds 40
@@ -361,6 +371,10 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
     $pointInput = $c.op -in @('click','drag','fling','move')
     $g = Get-Geo -Force:($pointInput -or $c.op -in @('geo','rankedmenu','reconnectrankedmenu'))
     if ($c.op -ne 'geo' -and -not $g.ok) { Reply $g; continue }
+    if ($env:LUSHI_FOREGROUND -eq '1' -and $c.op -ne 'geo') {
+      Assert-ForegroundGame $g
+      [Hs]::RequiredForeground=[intptr]$g.handle
+    }
     if ($pointInput -and $script:ReportedGeo) {Assert-ClientFrame $script:ReportedGeo $g}
     switch ($c.op) {
       'geo' { $script:ReportedGeo = $g; Reply $g }

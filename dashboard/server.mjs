@@ -314,7 +314,7 @@ export function createDashboard({runtime=join(root,'runtime'),sandbox=join(root,
       Object.assign(guestStatus,{ready:false,readinessCode:operation.kind,
         reason:operation.kind==='opening'?'正在打开炉石，请留意战网提示。':'正在重启炉石并返回套牌页。'});
     }
-    return {games,stats:summarize(games),statsByDeck,guide,guides,guest:guestStatus,historyWarning:h.warning??'',modelSelectionVersion:1,ollamaRoutingVersion:1,modelRelayVersion:MODEL_RELAY_VERSION,battleControlsVersion:19,guestLocal,
+    return {games,stats:summarize(games),statsByDeck,guide,guides,guest:guestStatus,historyWarning:h.warning??'',modelSelectionVersion:1,modelRelayVersion:MODEL_RELAY_VERSION,battleControlsVersion:20,guestLocal,
       ...(vmware?{consoleMirrorVersion:mirrorVersion,gameNotice}:{}),
       model:model?{provider:model.provider,name:model.model,...(model.provider==='openai'?{hasApiKey:!!model.apiKey}:{})}:null,batches,review:reviewState,token};
   }

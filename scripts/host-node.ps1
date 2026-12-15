@@ -7,7 +7,12 @@ $root=Split-Path $PSScriptRoot -Parent
 $installed=Get-Command node.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
 $candidates=@()
 if(Get-Command Get-AppxPackage -ErrorAction SilentlyContinue){
-    $packages=@(Get-AppxPackage 'OpenAI.CodexPrimaryRuntime*' -ErrorAction SilentlyContinue | Sort-Object Version -Descending)
+    # AppX enumeration can throw even with SilentlyContinue on restricted desktops.
+    try {
+        $packages=@(Get-AppxPackage 'OpenAI.CodexPrimaryRuntime*' -ErrorAction Stop | Sort-Object Version -Descending)
+    } catch {
+        $packages=@()
+    }
     $pkg=$packages | Select-Object -First 1
     # An idle dashboard can predate a runtime update. Only recognize a runner
     # from a still-registered package of the same publisher. New launches

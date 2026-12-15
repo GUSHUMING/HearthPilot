@@ -9,7 +9,7 @@ import {createRequire} from 'node:module';
 
 const require=createRequire(import.meta.url);
 const questions={move:{type:'choice',criteria:{armor:{entityId:1,description:'Gain Armor'},clear:'Clear',end:'End'}}};
-const config=modelConfig({LLM_PROVIDER:'ollama',LLM_MODEL:'qwen3.5:4b'});
+const config=modelConfig({LLM_PROVIDER:'openai',LLM_MODEL:'fixture',LLM_BASE_URL:'https://example.invalid/v1'});
 const board={gameNumber:1,turn:5,step:'MAIN_ACTION',turnClock:{startedAt:'12:00:00.000',seconds:45},
   me:{current:true,hand:[{cardId:'AV_109',entityId:1},{cardId:'AV_108',entityId:2}]},opponent:{board:[]}};
 const reply=()=>Response.json({choices:[{message:{content:'{"move":{"choice":"armor"}}'}}]});
@@ -73,23 +73,9 @@ test('optional notes fit in the complete prompt without losing legal choices or 
   await assert.rejects(send({...config,maxInputChars:min-1}),/context exceeds/);
 });
 
-test('thinking that uses all its tokens or times out gets one fast legal choice',async()=>{
-  for(const first of [()=>Response.json({choices:[{message:{content:''},finish_reason:'length'}]}),
-    ()=>Response.json({}, {status:504})]){
-    const requests=[];
-    const result=await askChat({board},questions,config,{decisionBudget:createQwenBudget(()=>base),fetchImpl:async(_url,o)=>{
-      requests.push(JSON.parse(o.body));
-      return requests.length===1?first():reply();
-    }});
-    assert.deepEqual(requests.map(b=>[b.reasoning_effort,b.max_tokens]),[['low',512],['none',256]]);
-    assert.equal(result.answers.move.choice,'armor');
-    assert.deepEqual(result.metadata.decisionTiming,{timeoutMs:12000,thinkingRequested:true,fastRetry:true});
-  }
-});
-
 test('the final seconds go immediately to rules and single choices still bypass the clock',async()=>{
-  const options={decisionBudget:createQwenBudget(()=>base+44000),fetchImpl:()=>assert.fail('unexpected model call')};
-  const choice=await createJevRecovery()(()=>askChat({board},questions,config,options),e=>{
+  const options={fetchImpl:()=>assert.fail('unexpected model call')};
+  const choice=await createJevRecovery()(()=>askChat({board:{...board,me:{...board.me,current:true},step:'MAIN_ACTION',turnClock:{startedAt:new Date().toTimeString().slice(0,8),seconds:5}}},questions,{...config,model:'deepseek-chat'},options),e=>{
     assert.equal(e.code,'TURN_BUDGET');return turnClockChoice('armor');
   });
   assert.equal(choice.answers.move.choice,'armor');

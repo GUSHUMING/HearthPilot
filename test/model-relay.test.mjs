@@ -4,13 +4,13 @@ import {once} from 'node:events';
 import {forwardModelRequest,startGuestModelRelay,startHostModelPump} from '../vm/model-relay.mjs';
 import {guestApi} from '../vm/guest-service.mjs';
 import {resolveGuest} from '../dashboard/server.mjs';
-import {DECISION_TIMEOUT_HEADER,deepSeekRelayTimeout,LOCAL_MODEL} from '../src/model-client.mjs';
+import {DECISION_TIMEOUT_HEADER,deepSeekRelayTimeout,RELAY_MODEL} from '../src/model-client.mjs';
 import {defaultSettings} from '../launcher/model-settings.mjs';
 import http from 'node:http';
 import {askChat,modelConfig} from '../src/model-client.mjs';
 
-const warm={model:LOCAL_MODEL,stream:false,keep_alive:'30m'};
-const chat={model:LOCAL_MODEL,stream:false,max_tokens:16,messages:[{role:'user',content:'Reply with only OK.'}]};
+const warm={model:RELAY_MODEL,stream:false,keep_alive:'30m'};
+const chat={model:RELAY_MODEL,stream:false,max_tokens:16,messages:[{role:'user',content:'Reply with only OK.'}]};
 const json=(url,body)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 async function connect(t,fetchImpl,readSettings=async()=>defaultSettings){
   const relay=await startGuestModelRelay({port:0});
@@ -28,22 +28,20 @@ async function connect(t,fetchImpl,readSettings=async()=>defaultSettings){
   return {relay,guest,api,base:'http://127.0.0.1:'+relay.port};
 }
 
-test('authenticated control channel carries only allowed Qwen requests and caps warmup residency',async t=>{
+test('authenticated control channel carries only allowed API requests and never forwards warmups',async t=>{
   const requests=[];
   const {api,base}=await connect(t,async(url,opts)=>{
     const body=opts.body?JSON.parse(opts.body):null;
     requests.push([url,body,opts.redirect]);
-    const data=url.endsWith('/api/tags')?{models:[{name:LOCAL_MODEL},{name:'private-model'}]}:
-      url.endsWith('/api/generate')?{done:true}:{choices:[{message:{content:'OK'}}]};
-    return Response.json(data);
-  });
+    return Response.json({choices:[{message:{content:'OK'}}]});
+  },()=>({provider:'openai',model:'remote',url:'https://test.invalid/v1/chat/completions'}));
   assert.equal((await fetch(api+'/model/claim')).status,401);
   assert.equal((await fetch(base+'/api/tags')).status,200);
-  assert.deepEqual((await (await fetch(base+'/api/tags')).json()).models.map(m=>m.name),[LOCAL_MODEL]);
+  assert.deepEqual((await (await fetch(base+'/api/tags')).json()).models.map(m=>m.name),[RELAY_MODEL,'qwen3:4b-instruct-2507-q4_K_M']);
   assert.equal((await json(base+'/api/generate',warm)).status,200);
   assert.equal((await (await json(base+'/v1/chat/completions',chat)).json()).choices[0].message.content,'OK');
-  assert.deepEqual(requests.map(([url])=>url),['/api/tags','/api/generate','/v1/chat/completions'].map(path=>'http://127.0.0.1:11435'+path));
-  assert.equal(requests[1][1].keep_alive,'2m');
+  assert.deepEqual(requests.map(([url])=>url),['https://test.invalid/v1/chat/completions']);
+  assert.equal(requests[0][1].model,'remote');
   assert.ok(requests.every(([, ,redirect])=>redirect==='error'));
   assert.equal((await json(base+'/api/pull',warm)).status,404);
   assert.equal((await json(base+'/api/generate',{...warm,prompt:'run'})).status,400);
@@ -52,48 +50,7 @@ test('authenticated control channel carries only allowed Qwen requests and caps 
   assert.equal((await json(base+'/v1/chat/completions',{...chat,max_tokens:2048})).status,400);
   assert.equal((await json(base+'/v1/chat/completions',{...chat,messages:[{role:'user',content:'a'.repeat(260*1024)}]})).status,413);
   assert.equal((await fetch(base+'/api/tags',{headers:{Origin:'https://example.invalid'}})).status,403);
-  assert.equal(requests.length,3);
-});
-
-test('Qwen3.5 4B on the selected system port answers a structured guest choice without thinking',async t=>{
-  const selected={provider:'ollama',model:'qwen3.5:4b',ollamaPort:11434};
-  const seen=[];
-  const {base}=await connect(t,async(url,options)=>{
-    const path=new URL(url).pathname;
-    assert.equal(new URL(url).port,'11434');
-    seen.push(path);
-    if(path==='/api/tags')return Response.json({models:[{name:selected.model}]});
-    const body=JSON.parse(options.body);
-    assert.equal(body.model,selected.model);
-    if(path==='/api/generate')return Response.json({done:true});
-    assert.equal(body.response_format.type,'json_schema');
-    assert.equal(body.reasoning_effort,'none');
-    return Response.json({choices:[{message:{content:'{"move":{"choice":"A"}}'}}]});
-  },()=>selected);
-  const tags=await (await fetch(base+'/api/tags')).json();
-  assert.deepEqual(tags.models.map(m=>m.name),[LOCAL_MODEL]);
-  assert.equal((await json(base+'/api/generate',warm)).status,200);
-  const config=modelConfig({LLM_PROVIDER:'ollama',LLM_BASE_URL:base+'/v1'});
-  const result=await askChat({}, {move:{type:'choice',instructions:'Choose A',criteria:{A:'A',B:'B'}}},config);
-  assert.equal(result.answers.move.choice,'A');
-  assert.equal(result.model,selected.model);
-  assert.deepEqual(seen,['/api/tags','/api/generate','/v1/chat/completions']);
-});
-
-test('a sandbox Qwen comparison can return a validated action after five seconds',async t=>{
-  const selected={provider:'ollama',model:'qwen3.5:4b',ollamaPort:11435};
-  const {base}=await connect(t,async(_url,options)=>{
-    const body=JSON.parse(options.body);
-    assert.equal(body.reasoning_effort,'low');assert.equal(body.max_tokens,512);
-    await new Promise(resolve=>setTimeout(resolve,5150));
-    return Response.json({choices:[{message:{reasoning:'private',content:'{"move":{"choice":"A"}}'}}]});
-  },()=>selected);
-  const cfg=modelConfig({LLM_PROVIDER:'ollama',LUSHI_MODEL_RELAY:'1',LLM_BASE_URL:base+'/v1'});
-  const result=await askChat({}, {move:{type:'choice',criteria:{A:'A',B:'B',C:'C'}}},cfg,
-    {decisionBudget:()=>({think:true,timeoutMs:12000})});
-  assert.equal(result.answers.move.choice,'A');assert.ok(result.latencyMs>=5000);
-  assert.doesNotMatch(JSON.stringify(result),/private/);
-  assert.equal((await json(base+'/v1/chat/completions',{...chat,reasoning_effort:'high'})).status,400);
+  assert.equal(requests.length,1);
 });
 
 test('a sandbox DeepSeek decision can return after the old fourteen-second relay limit',async t=>{
@@ -131,7 +88,7 @@ test('DeepSeek caps the budget by turn time and rejects an expired relay job wit
   assert.equal(deepSeekRelayTimeout({...board,turnClock:null},30000,now),12000);
   const result=await forwardModelRequest({path:'/v1/chat/completions',body:chat,remainingMs:0},
     ()=>assert.fail('expired relay job sent upstream'),new AbortController().signal,
-    ()=>({provider:'openai',model:'deepseek-v4.1-flash'}));
+    ()=>({provider:'openai',model:'deepseek-v4.1-flash',url:'https://model.invalid/v1/chat/completions'}));
   assert.equal(result.status,504);
 });
 
@@ -148,7 +105,7 @@ test('a late mulligan reserves time for input and retries cannot reset its clock
 });
 
 test('relay distinguishes deadline expiry from an upstream HTTP error',async()=>{
-  const forward=fetchImpl=>forwardModelRequest({path:'/v1/chat/completions',body:chat},fetchImpl,new AbortController().signal,()=>defaultSettings);
+  const forward=fetchImpl=>forwardModelRequest({path:'/v1/chat/completions',body:chat},fetchImpl,new AbortController().signal,()=>({provider:'openai',model:'fixture',url:'https://model.invalid/v1/chat/completions'}));
   assert.equal((await forward(async()=>{throw new DOMException('Deadline','TimeoutError')})).status,504);
   assert.equal((await forward(async()=>new Response('private diagnostic',{status:502}))).status,502);
 });
@@ -202,21 +159,11 @@ test('one existing guest can switch from another installed tag to a custom API w
   api.listen(0,'127.0.0.1');await once(api,'listening');
   t.after(()=>new Promise(r=>{api.close(r);api.closeAllConnections()}));
   let selected={provider:'ollama',model:'second:tag'};
-  let localCalls=0;
-  const {base}=await connect(t,async(url,options)=>{
-    if(url.startsWith('http://127.0.0.1:11435/')){
-      localCalls++;
-      if(url.endsWith('tags'))return Response.json({models:[{name:'second:tag'}]});
-      assert.equal(JSON.parse(options.body).model,'second:tag');
-      return Response.json({done:true});
-    }
-    return fetch(url,options);
-  },()=>selected);
-  assert.ok((await (await fetch(base+'/api/tags')).json()).models.some(m=>m.name===LOCAL_MODEL));
-  assert.equal((await json(base+'/api/generate',warm)).status,200);
+  const {base}=await connect(t,fetch,()=>selected);
+  assert.equal((await fetch(base+'/api/tags')).status,503);
   selected={provider:'openai',model:'custom-chat-v2',url:'http://127.0.0.1:'+api.address().port+'/tenant/v1/chat/completions',apiKey:'fixture'};
   assert.equal((await json(base+'/api/generate',warm)).status,200);
-  const config=modelConfig({LLM_PROVIDER:'ollama',LLM_BASE_URL:base+'/v1'});
+  const config=modelConfig({LUSHI_MODEL_RELAY:'1',LLM_BASE_URL:base+'/v1'});
   const result=await askChat({}, {move:{type:'choice',instructions:'Choose A',criteria:{A:'A',B:'B'}}},config);
   assert.equal(result.model,'custom-chat-v2');assert.equal(result.source,'openai');assert.deepEqual(result.metadata,{provider:'openai'});
   assert.equal(result.answers.move.choice,'A');
@@ -226,7 +173,6 @@ test('one existing guest can switch from another installed tag to a custom API w
   selected={...selected,model:'missing'};
   const failure=await json(base+'/v1/chat/completions',chat);assert.equal(failure.status,404);
   assert.doesNotMatch(await failure.text(),/fixture|private/);
-  assert.equal(localCalls,2);
 });
 
 test('one pending job, matching reply id and client disconnect release the guest slot',async t=>{
@@ -267,11 +213,7 @@ test('host independently rejects a guest attempting to select another destinatio
   assert.deepEqual(replies.map(r=>r.status),[404,400]);assert.equal(requests,0);
 });
 
-test('real host Qwen answers through the guest HTTP relay',{skip:process.env.LUSHI_TEST_REAL_RELAY!=='1',timeout:125000},async t=>{
-  const {base}=await connect(t,fetch);
-  assert.ok((await (await fetch(base+'/api/tags')).json()).models.some(m=>m.name===LOCAL_MODEL));
-  assert.equal((await json(base+'/api/generate',warm)).status,200);
-  const res=await json(base+'/v1/chat/completions',chat);assert.equal(res.status,200);
-  const result=await res.json();assert.equal(result.model,LOCAL_MODEL);
-  assert.match(result.choices[0].message.content,/OK/i);
+test('unconfigured guest relay never contacts a host backend',async t=>{
+  const {base}=await connect(t,()=>assert.fail('unexpected call'));
+  assert.equal((await json(base+'/v1/chat/completions',chat)).status,503);
 });

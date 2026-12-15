@@ -90,13 +90,9 @@ function Update-GuestModelRelay {
     } finally { Remove-Item -LiteralPath $path -ErrorAction SilentlyContinue }
 }
 try{
-    $provider='ollama'
-    $localTag=$null
-    if($SelectModel -or (Test-Path -LiteralPath $modelFile)){
+    if($SelectModel){
         $selection=[IO.File]::ReadAllText($modelFile) | ConvertFrom-Json
-        $provider=$selection.provider
-        if($provider -eq 'ollama'){$localTag=$selection.model}
-        if($provider -notin 'ollama','openai'){throw '模型设置无效，请重新选择。'}
+        if($selection.provider -ne 'openai'){throw '请配置外部 API。'}
     }
     if(-not $vmware){
     $config=Join-Path $root '.local\sandbox\Lushi.wsb'
@@ -122,7 +118,6 @@ try{
         if($overview.modelSelectionVersion -ne 1){throw '目前开启的是旧版控制台，请关闭旧控制台服务後重开启动器。'}
         if($overview.guest.running){throw "$environment 正在对战，请在这批结束后切换模型。"}
     }
-    if($provider -eq 'ollama'){& (Join-Path $PSScriptRoot 'start-model.ps1') -KeepAlive '2m' -Model $localTag | Out-Null}
     if($SelectModel){
         Write-Output '正在测试所选模型的连接与决策格式……'
         & $exe (Join-Path $PSScriptRoot 'check-launch-model.mjs') $Request
@@ -142,9 +137,8 @@ try{
         & (Join-Path $PSScriptRoot 'start-isolated.ps1') -NoBrowser -UpdateBattleControls | Out-Null
         $info=Invoke-RestMethod "http://127.0.0.1:$port/api/overview" -TimeoutSec 15
     }
-    $needsQwenRelay=$provider -eq 'ollama' -and $localTag -match '^(library/)?qwen3\.5:4b($|-)'
-    $needsDeepSeekRelay=$provider -eq 'openai' -and $selection.model -match 'deepseek'
-    if((($needsQwenRelay -and $info.modelRelayVersion -lt 4) -or ($needsDeepSeekRelay -and $info.modelRelayVersion -lt 5)) -and -not $info.guest.running){
+    $needsDeepSeekRelay=$SelectModel -and $selection.model -match 'deepseek'
+    if($needsDeepSeekRelay -and $info.modelRelayVersion -lt 5 -and -not $info.guest.running){
         & (Join-Path $PSScriptRoot 'start-isolated.ps1') -NoBrowser -UpdateModelRelay | Out-Null
         $info=Invoke-RestMethod "http://127.0.0.1:$port/api/overview" -TimeoutSec 15
     }
@@ -157,11 +151,6 @@ try{
     if($SelectModel){
         $origin="http://127.0.0.1:$port"
         $needsCurrentRelay=$needsDeepSeekRelay
-        if($provider -eq 'ollama' -and $info.ollamaRoutingVersion -ne 1){
-            $verified=[IO.File]::ReadAllText($pending) | ConvertFrom-Json
-            $needsCurrentRelay=$verified.ollamaPort -eq 11434 -or $localTag -match '^(library/)?qwen3\.5:4b($|-)'
-        }
-        if($needsQwenRelay){$needsCurrentRelay=$true}
         if($needsCurrentRelay -and $info.modelRelayVersion -lt 4){
             & (Join-Path $PSScriptRoot 'start-isolated.ps1') -NoBrowser -UpdateModelRelay | Out-Null
             $info=Invoke-RestMethod "$origin/api/overview" -TimeoutSec 15
