@@ -4,11 +4,12 @@ import {readFileSync} from 'node:fs';
 // Demon Hunter game never reads Warlock discard advice; JEV_DECK names a folder to override
 // that when two lists share a class. A state without a class (old fixtures, recorded states
 // from before heroClass existed) gets the Warlock list, the one every earlier ruling was made on.
-const BY_CLASS={WARLOCK:'warlock-discard',DEMONHUNTER:'dh-void',PRIEST:'priest-shadow',WARRIOR:'warrior-control'};
+const BY_CLASS={WARLOCK:'warlock-discard',DEMONHUNTER:'dh-void',PRIEST:'priest-shadow',WARRIOR:'warrior-pirate'};
 export const DEFAULT_DECK='warlock-discard';
 export const deckName=state=>process.env.JEV_DECK||BY_CLASS[state?.me?.heroClass]||DEFAULT_DECK;
 const cache=new Map();
-const read=(name,file)=>readFileSync(new URL(`../decks/${name}/${file}`,import.meta.url),'utf8');
+// The retired profile remains available to historical simulation fixtures only.
+const read=(name,file)=>readFileSync(new URL(`../${name==='warrior-control'?'eval/fixtures':'decks'}/${name}/${file}`,import.meta.url),'utf8');
 export function loadDeck(name){
   if(!cache.has(name)){
     // A missing folder is a typo in JEV_DECK or a class with no deck yet: fail loudly rather

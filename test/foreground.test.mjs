@@ -23,7 +23,8 @@ test('all foreground policy profiles validate offline with no API or guest',asyn
       verifyNetwork(profile,name,loadNet(file),sha,JSON.parse(await readFile('decks/'+profile+'/list.json','utf8')));
     }
   }
-  await assert.rejects(configureForeground(envFor('warrior-pirate','selfplay')),/正式网络/);
+  for(const driver of ['candidate','auto','selfplay','language'])
+    await assert.rejects(configureForeground(envFor('warrior-control',driver)),/套牌/);
   await assert.rejects(configureForeground(envFor('../other','auto')),/套牌/);
 });
 

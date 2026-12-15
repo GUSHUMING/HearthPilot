@@ -9,7 +9,7 @@ import {renameWithRetry} from '../src/rename-retry.mjs';
 import {acquireRunnerLock} from '../src/runner-lock.mjs';
 import {recoverableBatchStops} from '../vm/batch-supervisor.mjs';
 import {batchNetwork,claimNetworkRequest,decisionDriver,networkModels,candidateModels,automaticModels,verifyNetwork,networkPath,
- randomTrialModels,trialForBatch,trialDecks,chooseTrialDeck,trialScore} from '../vm/batch-driver.mjs';
+ randomTrialModels,trialForBatch,trialDecks,trialScore} from '../vm/batch-driver.mjs';
 const limitArg=process.argv.find(a=>a.startsWith('--games='));
 let gameLimit=limitArg?Number(limitArg.slice('--games='.length)):null;
 const untilArg=process.argv.find(a=>a.startsWith('--until='));
@@ -159,7 +159,7 @@ let deckSignature,gameDeck,catalog,chooseDeck,selectDeck,matchesDeck,latestDeckL
 const networks={};
 function useNetwork(profile){
  const network=batchNetwork(profile,state.driver,networks);
- if(state.randomTrial&&profile!=='random'&&!network)throw Error('当前套牌没有试用策略网络，已阻止错误切换。');
+ if(state.randomTrial&&profile!=='random'&&!network)throw Error('当前套牌没有指定策略网络，已阻止错误切换。');
  process.env.JEV_FOLLOW_NET=network?'1':'0';
  delete process.env.JEV_NET_MODEL;
  delete state.decisionModel;
@@ -417,7 +417,7 @@ try {
     try{
      const net=loadNet(file);
      const sha256=createHash('sha256').update(await readFile(file)).digest('hex');
-     const list=networkModels[profile]===model?null:JSON.parse(await readFile(join('decks',profile,'list.json'),'utf8'));
+     const list=JSON.parse(await readFile(join('decks',profile,'list.json'),'utf8'));
      verifyNetwork(profile,model,net,sha256,list);
      networks[profile]={model,file,sha256};
     }catch(e){
@@ -555,7 +555,7 @@ try {
      if(!gameDeck){
       const pool=(await catalog()).filter(d=>!state.skippedDecks?.includes(d.id));
       gameDeck=state.plannedDeck?.ordinal===ordinal?chooseDeck(pool,state.plannedDeck.id):
-       state.randomTrial?.balanced?chooseTrialDeck(pool,state.results):chooseDeck(pool,deckSelection);
+       chooseDeck(pool,deckSelection);
       state.plannedDeck={ordinal,id:gameDeck.id};
       await save();
      }
@@ -637,7 +637,7 @@ try {
    if(deckReceipt!==gameDeck.id){
     deckMismatch=true;
     const actual=deckReceipt&&(await catalog()).find(d=>d.id===deckReceipt);
-    if(!actual){state.stopReason='deck_selection_mismatch';await note('匹配回执不属于已支持的暗牧或四十张防战，已停止自动操作。');break}
+    if(!actual){state.stopReason='deck_selection_mismatch';await note('匹配回执不属于当前支持的套牌，已停止自动操作。');break}
     gameDeck=actual;
     process.env.JEV_DECK=gameDeck.profile;
     state.currentDeck={id:gameDeck.id,name:gameDeck.name,profile:gameDeck.profile};

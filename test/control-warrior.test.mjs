@@ -5,9 +5,10 @@ import {loadDeck,deckName} from '../src/deck.mjs';
 import {constrainActions,spendFirst} from '../src/policy.mjs';
 import {prepare,rulePick} from '../src/choose.mjs';
 
+process.env.JEV_DECK='warrior-control'; // Archived simulation fixture.
 const json=path=>JSON.parse(readFileSync(new URL(path,import.meta.url),'utf8'));
 const defs=new Map(json('../data/cards.enUS.json').map(c=>[c.id,c]));
-const list=json('../decks/warrior-control/list.json');
+const list=json('../eval/fixtures/warrior-control/list.json');
 const card=(entityId,id)=>{const c=defs.get(id);return {entityId,cardId:id,name:c.name,text:c.text,
  CARDTYPE:c.type,COST:c.cost,ATK:c.attack,HEALTH:c.health}};
 const end={id:'end',type:'END_TURN'};

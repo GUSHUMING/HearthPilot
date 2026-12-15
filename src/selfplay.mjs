@@ -15,7 +15,7 @@ import {piratePool} from './pirate-warrior.mjs';
 const read=p=>JSON.parse(readFileSync(new URL(p,import.meta.url),'utf8'));
 let db;
 export const cardDb=()=>db??=Object.fromEntries(read('../data/cards.enUS.json').map(c=>[c.id,c]));
-export const loadList=name=>read(`../decks/${name}/list.json`);
+export const loadList=name=>name==='warrior-control'?read('../eval/fixtures/warrior-control/list.json'):read(`../decks/${name}/list.json`);
 
 // A card of the database in the shape Power.log gives one, so the simulator reads both alike.
 const TAGS=['TAUNT','RUSH','CHARGE','DIVINE_SHIELD','STEALTH','POISONOUS','LIFESTEAL','WINDFURY','ELUSIVE'];

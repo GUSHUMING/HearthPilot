@@ -5,13 +5,14 @@ import {fromState} from './sim.mjs';
 import {pirateDiscoverKind} from './pirate-warrior.mjs';
 import {encode,obsSize,actSize} from './selfplay-encode.mjs';
 import {loadList,rawCard,cardDb} from './selfplay.mjs';
+import {networkModels} from './policy-models.mjs';
 import {deckName} from './deck.mjs';
 import {tapFirst,tapBeforeAttackLive,guardOn} from './net-guards.mjs';
 import {armorPowerAmount} from './ladder-tactics.mjs';
 
 export const SHADOW_LOG=new URL('../runtime/shadow.jsonl',import.meta.url);
 // One network per deck; a deck without one is not shadowed and not followed. JEV_NET_MODEL names a file instead.
-export const MODELS={'warlock-discard':'warlock-discard-v5','warlock-zoo':'warlock-zoo-v9','warlock-zakajz':'warlock-zoo-0.2.0','priest-shadow':'priest-shadow-0.2.0','warrior-control':'warrior-control-0.2.0'};
+export const MODELS={...networkModels,'warlock-zoo':'warlock-zoo-v9','warlock-zakajz':'warlock-zoo-0.2.0'};
 // Specialists (the user, 2026-11-01): a network fine-tuned from the deck's own against one opponent class, used when the
 // opponent's hero is of that class; any other class, or a class not seen yet, keeps MODELS. Same deck list, so the
 // specialist only changes the weights. A specialist goes in only after its audit.

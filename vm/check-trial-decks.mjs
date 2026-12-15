@@ -15,7 +15,7 @@ import {checkRandomTrial,trialDecks} from './batch-driver.mjs';
 export async function rehearse(catalog,{read,tap,valid,delay=wait,priestId}){
   const decks=trialDecks(catalog,priestId);
   const checked=[];
-  for(const profile of priestId?['priest-shadow']:['warrior-control','priest-shadow']){
+  for(const profile of ['priest-shadow']){
     const deck=decks.find(d=>d.profile===profile);
     const stopping=async()=>!await valid();
     await selectGameDeck(deck,{read,click:tap,stopping,wait:delay});

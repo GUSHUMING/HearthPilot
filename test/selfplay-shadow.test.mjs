@@ -128,7 +128,7 @@ test('live Warrior network sees eligible Armor Up, forged Sanitize and a Dredge 
   f.state.me.heroClass='WARRIOR';
   f.state.me.hand=[C('YOG_502t',41)];
   f.parsed.entities.get(1).armorChangedTurn=f.state.turn;
-  const net=loadNet('models/selfplay/warrior-control-0.2.0.json');
+  const net=loadNet('models/selfplay/warrior-pirate-0.1.0+E435.json');
   const view=()=>shadowView(f.parsed,f.state,f.actions,{cards,list:loadList('warrior-control')});
   const playing=view();
   assert.equal(playing.s.armorChanged,true);
@@ -257,7 +257,7 @@ test('Warrior portrait variants project the available armor power into the live 
   f.state.me.board=[C('HERO_01c',1,{HEALTH:40})];
   f.state.me.hand=[];
   f.actions=f.actions.filter(a=>a.entityId===3||a.type==='END_TURN');
-  const net=loadNet('models/selfplay/warrior-control-0.2.0.json');
+  const net=loadNet('models/selfplay/warrior-pirate-0.1.0+E435.json');
   const view=()=>shadowView(f.parsed,f.state,f.actions,{cards,list});
   const variants=Object.values(cards).filter(c=>c.type==='HERO_POWER'&&['Armor Up!','Tank Up!'].includes(c.name));
   assert.ok(variants.some(c=>c.id==='CS2_102_H3'));

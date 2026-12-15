@@ -31,12 +31,13 @@ test('the language model is the default and only named drivers are accepted',()=
 });
 
 test('automatic selection uses the current played deck and falls back for missing weights',async t=>{
-  assert.deepEqual(automaticModels,{...networkModels,'warlock-discard':'warlock-discard-0.1.0+E415'});
-  assert.equal(batchNetwork('warlock-discard','auto',automaticModels),'warlock-discard-0.1.0+E415');
+  assert.deepEqual(automaticModels,networkModels);
+  assert.deepEqual(Object.keys(networkModels).sort(),['priest-shadow','warlock-discard','warrior-pirate','warrior-pirate-rage']);
+  assert.equal(batchNetwork('warlock-discard','auto',automaticModels),'warlock-discard-0.1.0+E420');
   assert.equal(batchNetwork('warlock-discard','language',automaticModels),null);
   assert.equal(await candidateProbe()('warlock-discard'),true);
-  assert.equal(batchNetwork('priest-shadow','auto',networkModels),'priest-shadow-0.2.0');
-  assert.equal(batchNetwork('warrior-control','auto',networkModels),'warrior-control-0.2.0');
+  assert.equal(batchNetwork('priest-shadow','auto',networkModels),'priest-shadow-0.2.0+E421');
+  assert.equal(batchNetwork('warrior-control','auto',networkModels),null);
   assert.equal(batchNetwork('warrior-control','auto',{}),null);
   assert.equal(batchNetwork('warrior-control','language',networkModels),null);
   const exchange=await mkdtemp(join(tmpdir(),'lushi-network-'));

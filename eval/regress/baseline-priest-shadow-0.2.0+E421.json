@@ -1,0 +1,67 @@
+{
+ "model": "priest-shadow-0.2.0+E421",
+ "file": "models/selfplay/priest-shadow-0.2.0+E421.json",
+ "deck": "priest-shadow",
+ "at": "2026-12-15T06:55:51.749Z",
+ "parsed": "synth",
+ "summary": {
+  "pass": 0,
+  "ok": 0,
+  "fail": 4,
+  "unsupported": 0,
+  "error": 0,
+  "categories": 0
+ },
+ "questions": [
+  {
+   "id": "fx:ranked1214-g1-glare",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "c3e96",
+   "result": "fail",
+   "pBest": 0.5,
+   "pForbidden": 0.5,
+   "notes": [
+    "deck trimmed 26->23",
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:ranked1214-g2-deacon",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "o1",
+   "result": "fail",
+   "pBest": 0.005,
+   "pForbidden": 0.3925,
+   "notes": [
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:ranked1215-g20-sear",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "o3t1",
+   "result": "fail",
+   "pBest": 0.0401,
+   "pForbidden": 0.3546,
+   "notes": [
+    "discardCount unknown"
+   ]
+  },
+  {
+   "id": "fx:ranked1215-g90-spike",
+   "kind": "position",
+   "evidence": "measured",
+   "top": "o2t0",
+   "result": "fail",
+   "pBest": 0.0117,
+   "pForbidden": 0.7446,
+   "notes": [
+    "deck trimmed 25->20",
+    "discardCount unknown"
+   ]
+  }
+ ]
+}

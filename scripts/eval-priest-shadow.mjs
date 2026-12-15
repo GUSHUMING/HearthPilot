@@ -13,7 +13,6 @@ const profile=isMainThread?(process.argv[6]??'priest-shadow'):workerData.profile
 assert.ok(['priest-shadow','warlock-discard'].includes(profile));
 const opponents=[
  ['priest-shadow',profile==='warlock-discard'?'priest-shadow-0.2.0+E414':'priest-shadow-0.2.0+E389'],
- ['warrior-control','warrior-control-0.2.0+E389'],
  ['warrior-pirate','warrior-pirate-0.1.0+E404'],
  ['warrior-pirate-rage','warrior-pirate-rage-0.1.0+E406'],
  ['warrior-pirate-holdout','warrior-pirate-0.1.0+E380'],

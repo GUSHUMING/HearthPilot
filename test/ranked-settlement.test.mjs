@@ -108,7 +108,7 @@ test('a supervisor restart in settling mode never touches input or starts a new 
   t.after(()=>rm(root,{recursive:true,force:true}));
   const tag='ranked-2000-02-13T22-00-51-613Z';
   for(const dir of ['src','runtime','data','vm','fixture','runtime/'+tag])await mkdir(join(root,dir));
-  for(const file of ['runtime/ranked-continuous.mjs','src/batch-limit.mjs','src/runner-lock.mjs',
+  for(const file of ['runtime/ranked-continuous.mjs','src/batch-limit.mjs','src/policy-models.mjs','src/runner-lock.mjs',
     'src/ranked-settlement.mjs','src/rename-retry.mjs','vm/batch-driver.mjs','vm/batch-supervisor.mjs'])
     await copyFile(new URL('../'+file,import.meta.url),join(root,file));
   const {batch}=fixture();

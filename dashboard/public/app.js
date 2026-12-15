@@ -7,7 +7,7 @@ function icon(name){
 }
 document.querySelectorAll('[data-icon]').forEach(el=>el.append(icon(el.dataset.icon)));
 const labels={Win:'胜利',Loss:'失败',Tie:'平局'};
-const deckLabels={'warlock-discard':'弃牌术','priest-shadow':'暗牧','warrior-control':'40 张防战','warrior-pirate':'海盗战','warrior-pirate-rage':'海盗战 2'};
+const deckLabels={'warlock-discard':'弃牌术','priest-shadow':'暗牧','warrior-pirate':'海盗战','warrior-pirate-rage':'海盗战 2'};
 const classes={WARRIOR:'战士',ROGUE:'潜行者',MAGE:'法师',PRIEST:'牧师',DRUID:'德鲁伊',PALADIN:'圣骑士',SHAMAN:'萨满祭司',HUNTER:'猎人',WARLOCK:'术士',DEATHKNIGHT:'死亡骑士',DEMONHUNTER:'恶魔猎手'};
 const className=c=>classes[c]||'未知职业';
 const date=iso=>new Intl.DateTimeFormat('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(iso));
@@ -146,20 +146,21 @@ function renderDriver(g){
   const networks=g.selfplayNetworks??{'priest-shadow':g.selfplayNetwork};
   const model=networks[profile],trial=g.candidateNetworks?.[profile],candidate=$('candidate-option');
   candidate.disabled=!trial;
-  candidate.textContent=trial?'试用 '+trial:'试用候选网络（未安装或未固定套牌）';
+  candidate.textContent=trial?'策略网络 · '+trial:'策略网络（需固定套牌并安装权重）';
   $('driver-field').hidden=!g.isolated||g.running;
   auto.disabled=!(g.decisionDriverVersion===2||g.legacyDriver===2);
   const fallback=state?.model;
   const fallbackName=state.guestLocal&&!state.consoleMirrorVersion?'主电脑上的语言模型':/deepseek/i.test(fallback?.name??'')?'DeepSeek':'语言模型';
   $('fallback-option').textContent='只用'+fallbackName+(fallback?.hasApiKey===false?'（未保存密钥）':'');
   auto.textContent='自动匹配策略网络'+(fallback?.hasApiKey===false?'（兜底缺密钥）':'');
-  option.disabled=!model;
+  option.hidden=!!trial||!model;
+  option.disabled=option.hidden;
   option.textContent=model?'指定 '+model:'指定套牌网络';
   if(!select.value||select.value==='auto'&&auto.disabled||select.value==='selfplay'&&option.disabled||select.value==='candidate'&&candidate.disabled)
     select.value=auto.disabled?'language':'auto';
   select.disabled=!!busy||!connected||g.running;
   const driver=g.running?g.batch?.driver??g.batchDriver:select.value;
-  const network=g.running?g.batch?.decisionModel:driver==='candidate'||driver==='auto'&&profile==='warlock-discard'?trial:driver!=='language'&&model;
+  const network=g.running?g.batch?.decisionModel:driver==='candidate'?trial:driver!=='language'&&model;
   const label=network?'策略网络 · '+network:driver==='auto'&&(!profile||g.running)?'自动匹配策略网络':
     driver==='selfplay'?'指定套牌网络':fallback?.name?'语言模型 · '+fallback.name:state.guestLocal?'主电脑上的语言模型':'请在启动器中选择模型';
   message('active-model',g.isolated?label:'');
@@ -202,7 +203,7 @@ function renderProgress(g,stopping){
   bar.hidden=!active||!batch||(!count&&!(span>0));
   if(!bar.hidden)bar.value=Math.min(100,Math.max(0,100*(count?batch.games/count:(Date.now()-batch.startedAt)/span)));
   const driver=batch?.driver??(active?g.batchDriver:null);
-  const driverLabel=batch?.decisionModel?'策略网络 '+batch.decisionModel:driver==='auto'?'自动匹配策略网络':driver==='selfplay'?'策略网络':driver==='candidate'?'候选网络':driver==='language'?'语言模型':'';
+  const driverLabel=batch?.decisionModel?'策略网络 '+batch.decisionModel:driver==='auto'?'自动匹配策略网络':driver==='selfplay'?'策略网络':driver==='candidate'?'策略网络':driver==='language'?'语言模型':'';
   const summary=sandboxText(batch?.message||g.lastBatch);
   const detail=ended?[batch?.finishedAt?date(batch.finishedAt):'',batch?summary.replace(/^上一批已结算 [^：]+：/,'').replace(/。$/,''):summary,driverLabel]:
     [driverLabel,deadline&&!stopping?'剩余 '+duration(deadline-Date.now()):''];

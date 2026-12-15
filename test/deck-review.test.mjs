@@ -35,14 +35,14 @@ test('a mixed batch gives the warrior reviewer only confirmed warrior games and 
   f.status.deck='random';
   f.status.results.push(f.result(3));
   for(const g of f.status.results){
-    g.deck=g.ordinal===2?'priest-shadow':'warrior-control';
+    g.deck=g.ordinal===2?'priest-shadow':'warrior-pirate';
     const row=f.row(g.ordinal);row.state.me.heroClass=g.ordinal===2?'PRIEST':'WARRIOR';
     await f.log(g.ordinal,[row]);
   }
   await f.save();
-  const evidence=await collectEvidence(f.dir,{profile:'warrior-control'});
+  const evidence=await collectEvidence(f.dir,{profile:'warrior-pirate'});
   assert.deepEqual(evidence.games.map(g=>g.ordinal),[1,3]);assert.equal(evidence.excluded[0].ordinal,2);
-  assert.ok(evidence.deckCards.some(c=>c.name==='Shield Slam'));
+  assert.ok(evidence.deckCards.some(c=>c.name==='Patches the Pirate'));
   await assert.rejects(collectEvidence(f.dir,{profile:'../warlock'}),/标识无效/);
 });
 

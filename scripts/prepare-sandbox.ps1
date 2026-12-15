@@ -77,7 +77,6 @@ if (-not $node) { throw '请先用 scripts/bootstrap.ps1 准备 Node.js。' }
 # Only explicitly enumerated project code and public model inputs enter the guest.
 foreach ($name in @('package.json','data/cards.enUS.json','data/opponent-prior.json',
     'decks/priest-shadow/list.json','decks/priest-shadow/mulligan.json','decks/priest-shadow/strategy.md',
-    'decks/warrior-control/list.json','decks/warrior-control/mulligan.json','decks/warrior-control/strategy.md',
     'decks/warlock-discard/list.json','decks/warlock-discard/mulligan.json','decks/warlock-discard/strategy.md',
     'decks/warrior-pirate-rage/list.json','decks/warrior-pirate-rage/mulligan.json','decks/warrior-pirate-rage/strategy.md',
     'decks/warrior-pirate/list.json','decks/warrior-pirate/mulligan.json','decks/warrior-pirate/strategy.md',
@@ -92,7 +91,7 @@ Copy-Item -LiteralPath (Join-Path $project 'vm/restore-guest.cmd') -Destination 
 Get-ChildItem (Join-Path $project 'src') -File | Where-Object {
     $_.Extension -eq '.mjs' -or $_.Name -eq 'input-worker.ps1'
 } | ForEach-Object { Copy-File ('src\'+$_.Name) }
-foreach ($model in 'priest-shadow-0.2.0','warrior-control-0.2.0','priest-shadow-0.2.0+E421','warrior-control-0.2.0+E424','warrior-pirate-0.1.0+E435','warrior-pirate-rage-0.1.0+E435','warlock-discard-0.1.0+E415','warlock-discard-0.1.0+E420') {
+foreach ($model in 'priest-shadow-0.2.0+E421','warrior-pirate-0.1.0+E435','warrior-pirate-rage-0.1.0+E435','warlock-discard-0.1.0+E420') {
     $weight = "models/selfplay/$model.json"
     if (Test-Path -LiteralPath (Join-Path $project $weight) -PathType Leaf) { Copy-File $weight }
 }

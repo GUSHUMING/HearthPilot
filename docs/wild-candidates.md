@@ -1,8 +1,8 @@
-# 狂野候选网络
+# 狂野策略网络
 
 ## 弃牌术 E415
 
-固定选择「弃牌术」后，在策略中选择「试用 warlock-discard-0.1.0+E420」。「自动匹配策略网络」在固定或随机选中弃牌术时继续核验并加载 E415。若核验失败，自动模式会记录原因并回退到语言模型。其他候选仍需指定。旧控制服务需要先更新，导入后请用实际套牌登记。替换卡牌会改变牌表，原绑定随之失效。
+以下记录对应 E415 的历史评估。当前启动器使用 E420，详见[当前模型清单](../README.md#当前支持的套牌)。导入代码与两版训练牌表一致。
 
 ```text
 ### 弃牌术
@@ -25,9 +25,4 @@ AAEBAf0GBM4H1LMCj4ID9qEGDbW5A9XRA9DhA5iSBauSBZXKBteXB4SZB6StB8ayB9a+B9m+B8+/BwAA
 
 两组分别多赢 59 和 81 局。按发牌种子合并同一组内的对手和先后手，用 400 组配对差值的标准误估计，平均提升 2.92 个百分点，近似 95% 区间为 +1.71 至 +4.12 个百分点。六个对手等权的模拟胜率为 64.50% 和 67.42%。此结果不能直接估计真实天梯胜率，镜像也未体现优势。
 
-在项目目录复核时，输出文件名须未被占用。
-
-```powershell
-node scripts/eval-priest-shadow.mjs models/selfplay/warlock-discard-v5.json discard-baseline.json 200 41510001 warlock-discard
-node scripts/eval-priest-shadow.mjs models/selfplay/warlock-discard-0.1.0+E415.json discard-E415.json 200 41510001 warlock-discard
-```
+原对照中的部分权重已退役。当前评估脚本的对手集合已有变化，不能直接复现上表数值。

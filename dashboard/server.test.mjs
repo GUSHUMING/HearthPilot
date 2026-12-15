@@ -196,7 +196,11 @@ test('strategy selection validates the deck and forwards the chosen driver to a 
   const start=(deck,driver)=>fetch(base+'/api/start',{method:'POST',
     headers:{origin:base,'x-lushi-token':overview.token,'content-type':'application/json'},body:JSON.stringify({hours:4,deck,driver})});
   assert.equal(overview.guest.selfplayNetwork,'priest-shadow-0.1.0');
+  assert.deepEqual(overview.guest.decks.map(d=>d.id),['1']);
   assert.equal((await start('2','selfplay')).status,400);
+  assert.equal((await start('2','language')).status,400);
+  assert.equal((await start('random','auto')).status,409);
+  decks[1]={id:'2',profile:'warlock-discard',available:true};
   assert.equal((await start('random','selfplay')).status,400);
   assert.equal((await start('1','other')).status,400);
   assert.equal((await start('1','selfplay')).status,200);
@@ -242,7 +246,7 @@ test('the installed pre-selector guest gets only the matching one-time network r
   const starts=[];
   const guest=async(path,data)=>{
     if(path==='/status')return {isolated:true,ready:true,strategyVersion:2,timedBatches:true,
-      decks:[{id:'1',profile:'priest-shadow',available:true},{id:'2',profile:'warrior-control',available:true}]};
+      decks:[{id:'1',profile:'priest-shadow',available:true},{id:'2',profile:'warrior-pirate',available:true}]};
     if(path==='/history')return {games:[]};
     if(path==='/start'){
       assert.equal(data.driver,undefined);

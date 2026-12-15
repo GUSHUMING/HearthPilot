@@ -232,7 +232,7 @@ function Sync-Networks([string]$SourceRoot=$seed) {
         Install-LushiGuestFile -Source (Join-Path $seed ("decks\$profile\"+$file)) -Destination (Join-Path $pirate $file)
     }
     }
-    foreach ($model in 'priest-shadow-0.2.0','warrior-control-0.2.0','priest-shadow-0.2.0+E421','warrior-control-0.2.0+E424','warrior-pirate-0.1.0+E435','warrior-pirate-rage-0.1.0+E435','warlock-discard-0.1.0+E415','warlock-discard-0.1.0+E420') {
+    foreach ($model in 'priest-shadow-0.2.0+E421','warrior-pirate-0.1.0+E435','warrior-pirate-rage-0.1.0+E435','warlock-discard-0.1.0+E420') {
         $source=Join-Path (Join-Path $seed 'models\selfplay') "$model.json"
         if ($model.Contains('+E') -and -not (Test-Path -LiteralPath $source -PathType Leaf)) { continue }
         $target=Join-Path $destination "$model.json"
@@ -469,7 +469,7 @@ try{
         $report = [ordered]@{FreeGiB=[math]::Round(([IO.DriveInfo]::new('C:\')).AvailableFreeSpace/1GB,1)}
         $report.bootHash=(Get-FileHash -LiteralPath 'C:\Lushi\vm\vmware-boot.ps1').Hash
         $report.serviceHash=(Get-FileHash -LiteralPath 'C:\Lushi\vm\guest-service.mjs').Hash
-        foreach ($folder in 'runtime','decks\priest-shadow','decks\warrior-control','decks\warrior-pirate','decks\warrior-pirate-rage','decks\warlock-discard') {
+        foreach ($folder in 'runtime','decks\priest-shadow','decks\warrior-pirate','decks\warrior-pirate-rage','decks\warlock-discard') {
             $dir = Join-Path 'C:\Lushi' $folder
             $probe = Join-Path $dir ("write-check-$Request.tmp")
             try {
@@ -486,7 +486,7 @@ try{
     }
     if ($requestData.repairStrategies -eq $true) {
         if (-not $vmware -or (Test-Path -LiteralPath 'C:\Lushi\runtime\runner.lock')) { throw '请在 VMware 虚拟机空闲时修复攻略文件。' }
-        foreach ($profile in 'priest-shadow','warrior-control','warrior-pirate','warrior-pirate-rage','warlock-discard') {
+        foreach ($profile in 'priest-shadow','warrior-pirate','warrior-pirate-rage','warlock-discard') {
             $strategy = Join-Path "C:\Lushi\decks\$profile" 'strategy.md'
             foreach ($path in $strategy,($strategy+'.tmp')) {
                 if (Test-Path -LiteralPath $path -PathType Leaf) {
@@ -529,7 +529,7 @@ try{
     if ($requestData.installCandidates) {
         $version=[guid]::Empty
         if (-not $vmware -or -not [guid]::TryParseExact($requestData.installCandidates,'D',[ref]$version) -or (Runner-IsActive)) {
-            throw '请在虚拟机空闲时安装候选网络。'
+            throw '请在虚拟机空闲时安装策略网络。'
         }
         $root=Join-Path $seed "candidates-$version"
         $listeners=@(Get-NetTCPConnection -State Listen -LocalPort 19761 -ErrorAction Stop)
@@ -543,7 +543,7 @@ try{
             $parent.Name -ne 'powershell.exe' -or $parent.CommandLine -notmatch 'vmware-boot\.ps1"?\s+-Start\b') {
             throw '未确认虚拟机控制服务由 VMware 启动任务监管，已保留现有服务。'
         }
-        Report 'installing' '正在校验并安装候选策略。'
+        Report 'installing' '正在校验并安装套牌策略。'
         $networks=Sync-Networks -SourceRoot $root
         foreach ($part in 'dashboard/public/app.css','dashboard/public/app.js','dashboard/public/index.html','vm/guest-service.mjs') {
             Install-LushiGuestFile -Source (Join-Path $root $part) -Destination (Join-Path 'C:\Lushi' $part)
@@ -558,7 +558,7 @@ try{
     if ($requestData.installRandomTrial) {
         $version=[guid]::Empty
         if (-not $vmware -or -not [guid]::TryParseExact($requestData.installRandomTrial,'D',[ref]$version) -or (Runner-IsActive)) {
-            throw '请在 VMware 虚拟机空闲时安装随机策略试用。'
+            throw '请在 VMware 虚拟机空闲时安装随机策略评估。'
         }
         $sourceRoot = Join-Path $seed "trial-$version"
         $installed = @{}
@@ -570,22 +570,22 @@ try{
         if ($null -ne $requestData.priestId) {
             if ([string]$requestData.priestId -notmatch '^[0-9]+$') { throw '暗牧套牌 ID 无效。' }
             $trialArgs=@([string]$requestData.priestId)
-        } else { $parts+='models/selfplay/warrior-control-0.2.0+E389.json' }
+        } else { throw '请指定暗牧套牌 ID。' }
         foreach ($part in $parts) {
-            if (-not (Test-Path -LiteralPath (Join-Path $sourceRoot $part) -PathType Leaf)) { throw "试用文件缺失 $part" }
+            if (-not (Test-Path -LiteralPath (Join-Path $sourceRoot $part) -PathType Leaf)) { throw "评估文件缺失 $part" }
         }
         foreach ($part in $parts) {
             $source = Join-Path $sourceRoot $part
             $target = Join-Path 'C:\Lushi' $part
             Install-LushiGuestFile -Source $source -Destination $target
             $hash = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash
-            if ($hash -ne (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash) { throw "试用文件校验失败 $part" }
+            if ($hash -ne (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash) { throw "评估文件校验失败 $part" }
             $installed[$part] = $hash.ToLowerInvariant()
         }
         Push-Location -LiteralPath 'C:\Lushi'
         try {
             & 'C:\Lushi\node.exe' --check 'runtime/ranked-continuous.mjs'
-            if ($LASTEXITCODE) { throw '试用控制器语法检查失败。' }
+            if ($LASTEXITCODE) { throw '评估控制器语法检查失败。' }
             $env:LUSHI_EXCHANGE=$exchange
             $ids=& 'C:\Lushi\node.exe' '--env-file-if-exists=.env.local' 'vm/check-trial-decks.mjs' @trialArgs
             if ($LASTEXITCODE) {
@@ -608,7 +608,7 @@ try{
                 $installed.verifiedDecks=@([string]$verifiedIds[0],[string]$verifiedIds[1])
             }
         } finally { Pop-Location }
-        Report 'trial_installed' '指定试用策略已验证，未重启虚拟机控制服务。' $installed
+        Report 'trial_installed' '指定评估策略已验证，未重启虚拟机控制服务。' $installed
         exit 0
     }
     if ($requestData.updateBatchSupervisor) {

@@ -38,8 +38,8 @@ Verbose=True
 
 ## 选择决策方式
 
-- 候选策略网络支持暗牧、防战、弃牌术和两套海盗战。正式网络支持暗牧和防战。两者均在本机推理，规则处理兜底。
-- 自动匹配和外部 API 模式需要先在启动器填写一个 OpenAI 兼容 Chat Completions 地址（例如 `https://api.example.org/v1`）、模型 ID 和所需密钥。主机用当前 Windows 账户的 DPAPI 加密保存密钥，变更域名或路径后需要重填。验证会发送测试请求。API 服务商可能按调用收费。
+- 四套牌共用同一套模型选择规则。暗牧使用 E421，弃牌术使用 E420，海盗战与海盗战 2 分别使用各自的 E435。前台离线模式只使用所选策略网络和本地规则。
+- 前台自动匹配和外部 API 模式需要先在启动器填写一个 OpenAI 兼容 Chat Completions 地址（例如 `https://api.example.org/v1`）、模型 ID 和所需密钥。主机用当前 Windows 账户的 DPAPI 加密保存密钥，变更域名或路径后需要重填。验证会发送测试请求。API 服务商可能按调用收费。
 - 命令行测试使用 `.env.example` 中的 `LLM_PROVIDER=openai`、`LLM_BASE_URL`、`LLM_MODEL`、`LLM_API_KEY`。桌面前台版由启动器管理模型，不依赖此文件。虚拟机使用内部中继，主机负责访问同一外部 API。不要把密钥写进虚拟机模板。
 - [返回启动说明](../README.md#主电脑前台版默认)
 

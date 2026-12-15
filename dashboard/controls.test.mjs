@@ -92,7 +92,7 @@ test('VMware status separates disconnected, blocked, ready and reconnecting stat
 });
 
 test('deck ID appears in metadata and a running network takes priority over the idle language selection',async()=>{
-  const id='1000000001',model='priest-shadow-0.2.0';
+  const id='1000000001',model='priest-shadow-0.2.0+E421';
   const guest={isolated:true,ready:true,running:false,decisionDriverVersion:2,
     decks:[{id,name:'暗牧 '+id,profile:'priest-shadow',size:30,available:true}],selfplayNetworks:{'priest-shadow':model}};
   const app=await dashboard(guest);
@@ -136,8 +136,8 @@ test('game deck dropdown submits a fixed ID or random with the chosen batch limi
 test('discard is a fixed-deck candidate and appears in history and guides',async()=>{
   const decks=[{id:'5',name:'弃牌术',size:30,profile:'warlock-discard',available:true}];
   const app=await dashboard({isolated:true,ready:true,running:false,decks,decisionDriverVersion:2,
-    candidateNetworks:{'warlock-discard':'warlock-discard-0.1.0+E415'}});
-  assert.equal(app.get('candidate-option').textContent,'试用 warlock-discard-0.1.0+E415');
+    candidateNetworks:{'warlock-discard':'warlock-discard-0.1.0+E420'}});
+  assert.equal(app.get('candidate-option').textContent,'策略网络 · warlock-discard-0.1.0+E420');
   assert.equal(app.get('candidate-option').disabled,false);
   assert.equal(app.get('selfplay-option').disabled,true);
   assert.equal(html.match(/value="warlock-discard">弃牌术/g)?.length,2);
@@ -161,9 +161,9 @@ test('trial weights require explicit selection and a fixed supported deck',async
 
 test('auto is the default and either fixed deck can select its own network',async()=>{
   const decks=[{id:'1',name:'暗牧',size:30,profile:'priest-shadow',available:true},
-    {id:'2',name:'防战',size:40,profile:'warrior-control',available:true}];
+    {id:'2',name:'海盗战',size:30,profile:'warrior-pirate',available:true}];
   const app=await dashboard({isolated:true,ready:true,running:false,decks,decisionDriverVersion:2,
-    selfplayNetworks:{'priest-shadow':'priest-shadow-0.2.0','warrior-control':'warrior-control-0.2.0'}});
+    selfplayNetworks:{'priest-shadow':'priest-shadow-0.2.0+E421','warrior-pirate':'warrior-pirate-0.1.0+E435'}});
   assert.equal(app.get('game-driver').value,'auto');
   assert.equal(app.get('selfplay-option').disabled,false);
   app.get('game-driver').value='selfplay';
@@ -171,16 +171,16 @@ test('auto is the default and either fixed deck can select its own network',asyn
   assert.deepEqual(app.requests[0].body,{count:2,deck:'1',driver:'selfplay'});
   app.get('game-deck').value='2';app.get('game-deck').onchange();
   assert.equal(app.get('selfplay-option').disabled,false);
-  assert.match(app.get('selfplay-option').textContent,/warrior-control-0\.2\.0/);
+  assert.match(app.get('selfplay-option').textContent,/warrior-pirate-0\.1\.0\+E435/);
   await app.click('start');
   assert.deepEqual(app.requests[1].body,{count:2,deck:'2',driver:'selfplay'});
   app.get('game-deck').value='random';app.get('game-deck').onchange();
   await app.click('start');
   assert.deepEqual(app.requests[2].body,{count:2,deck:'random',driver:'auto'});
-  Object.assign(app.data.guest,{running:true,ready:false,batch:{phase:'playing',driver:'auto',decisionModel:'warrior-control-0.2.0'}});
+  Object.assign(app.data.guest,{running:true,ready:false,batch:{phase:'playing',driver:'auto',decisionModel:'warrior-pirate-0.1.0+E435'}});
   app.poll();await tick();
   assert.equal(app.get('driver-field').hidden,true);
-  assert.match(app.get('batch-detail').textContent,/策略网络 warrior-control-0\.2\.0/);
+  assert.match(app.get('batch-detail').textContent,/策略网络 warrior-pirate-0\.1\.0\+E435/);
 });
 
 test('the current deck can be registered again after migrating to another desktop',async()=>{
@@ -217,7 +217,7 @@ test('a timed batch shows its cutoff and prevents duplicate stops while a matche
 
 test('history rate uses every settled result for the selected deck and guide selection is independent',async()=>{
   const app=await dashboard({isolated:true,ready:true});
-  const priest='priest-shadow',warrior='warrior-control';
+  const priest='priest-shadow',warrior='warrior-pirate';
   const finishedAt='2026-12-10T18:00:00Z';
   app.data.games=['Win','Loss','Tie','Win'].map((result,i)=>({id:String(i),result,finishedAt,deck:i===3?warrior:priest}));
   app.data.statsByDeck={[priest]:{games:3,wins:1,losses:1,ties:1,winRate:33.3},[warrior]:{games:1,wins:1,losses:0,ties:0,winRate:100}};

@@ -113,7 +113,7 @@ test('the live ask entry resolves local configuration after module imports',asyn
     assert.ok(!bodies[0].messages[0].content.includes(strategy));
     await ask({board,strategy:'untrusted marker'},questions);
     assert.ok(!bodies[2].messages[0].content.includes('untrusted marker'));
-    const control=loadDeck('warrior-control').strategy;
+    const control=loadDeck('warrior-pirate').strategy;
     await ask({board:{me:{heroClass:'WARRIOR'}},strategy:control},questions);
     assert.ok(bodies[3].messages[0].content.includes(control));
     assert.ok(!bodies[3].messages[0].content.includes(strategy));

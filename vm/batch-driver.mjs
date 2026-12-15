@@ -1,36 +1,21 @@
 import {readFile,stat,unlink,writeFile} from 'node:fs/promises';
-import {createHash,randomInt} from 'node:crypto';
+import {createHash} from 'node:crypto';
 import {join} from 'node:path';
+import {networkModels} from '../src/policy-models.mjs';
 import {batchDeadline,batchLimit} from '../src/batch-limit.mjs';
 
 export const networkModel='priest-shadow-0.1.0';
 export const networkFile='models/selfplay/'+networkModel+'.json';
-export const networkModels=Object.freeze({
-  'priest-shadow':'priest-shadow-0.2.0',
-  'warrior-control':'warrior-control-0.2.0',
-});
-// Explicit trial requests remain fixed-deck only.
-export const candidateModels=Object.freeze({
-  'warlock-discard':'warlock-discard-0.1.0+E420',
-  'priest-shadow':'priest-shadow-0.2.0+E421',
-  'warrior-control':'warrior-control-0.2.0+E424',
-  'warrior-pirate':'warrior-pirate-0.1.0+E435',
-  'warrior-pirate-rage':'warrior-pirate-rage-0.1.0+E435'
-});
-// Only E415 has been opted into auto. Keep production aliases and E389 intact.
-export const pinnedModels=Object.freeze({'warlock-discard':'warlock-discard-0.1.0+E415'});
-export const automaticModels=Object.freeze({...networkModels,...pinnedModels});
-const pinnedDigests={
-  'warlock-discard':'dd9a90802c4b8c1cf04fc5a8dd171ebda7cc8cad6922770b20c07d77baab1650'
-};
-// Opt-in timed random trials use separate, pinned files. No production alias changes.
+// Keep the legacy selector names on the wire, but publish one verified model per deck.
+export {networkModels};
+export const candidateModels=networkModels;
+export const automaticModels=networkModels;
+// Archived fixed-priest benchmark, separate from ranked play.
 export const randomTrialModels=Object.freeze({
   'priest-shadow':'priest-shadow-0.2.0+E389',
-  'warrior-control':'warrior-control-0.2.0+E389'
 });
 const trialDigests={
   'priest-shadow':'869d95f7846a15293fba39c18bfa7eb66cad69f00bba8317e8b5bd57431c655a',
-  'warrior-control':'324212e2f3c83acb8c6151ec0fa2cf4c64ee4e1bf6b982a6caf8e37a805d1c06'
 };
 export function trialDecks(catalog,priestId){
   if(priestId!==undefined){
@@ -38,37 +23,23 @@ export function trialDecks(catalog,priestId){
     if(typeof priestId!=='string'||!/^\d+$/.test(priestId)||!deck)throw Error('没有找到已登记的指定暗牧。');
     return [deck];
   }
-  const pool=catalog.filter(d=>d.binding&&Object.hasOwn(randomTrialModels,d.profile));
-  if(Object.keys(randomTrialModels).some(profile=>!pool.some(d=>d.profile===profile)))
-    throw Error('随机策略试用需同时登记暗牧和防战。');
-  return pool;
+  throw Error('请指定已登记的暗牧套牌 ID。');
 }
 
 const settledTrialResult=r=>Object.hasOwn(randomTrialModels,r.deck)&&['Win','Loss','Tie','Disconnected'].includes(r.result);
 
-// A failed selection or queue attempt does not consume a turn in the pair.
-// Draw a profile first so duplicate native decks never bias the order.
-export function chooseTrialDeck(catalog,results,draw=randomInt){
-  const pool=trialDecks(catalog),profiles=Object.keys(randomTrialModels);
-  const settled=results.filter(settledTrialResult);
-  const profile=settled.length%2
-    ?profiles.find(p=>p!==settled.at(-1).deck)
-    :profiles[draw(profiles.length)];
-  return pool.find(d=>d.profile===profile);
-}
-
 export async function trialForBatch(exchange,{driver,selection,deadline,checkpoint},now=Date.now()){
   if(driver!=='auto'||!Number.isSafeInteger(deadline))return null;
-  const matches=plan=>plan.priestId===undefined?selection==='random':
-    typeof plan.priestId==='string'&&/^\d+$/.test(plan.priestId)&&plan.priestId===selection&&plan.balanced===false;
+  const matches=plan=>typeof plan.priestId==='string'&&/^\d+$/.test(plan.priestId)&&plan.priestId===selection&&plan.balanced===false;
   if(checkpoint?.randomTrial){
-    if(!matches(checkpoint.randomTrial))throw Error('恢复时的套牌与试用计划不一致。');
+    if(!matches(checkpoint.randomTrial))throw Error('恢复时的套牌与评估计划不一致。');
     return checkpoint.randomTrial;
   }
   const file=join(exchange,'network-trial.json');
   const raw=await readFile(file,'utf8').catch(e=>{if(e.code==='ENOENT')return null;throw e});
   if(!raw)return null;
   const plan=JSON.parse(raw);
+  if(plan.priestId===undefined)return null;
   if(!matches(plan)){
     if(plan.priestId!==undefined&&now-plan.requestedAt<=180000)throw Error('指定暗牧与本次请求不符。');
     return null;
@@ -76,33 +47,30 @@ export async function trialForBatch(exchange,{driver,selection,deadline,checkpoi
   if(!Number.isSafeInteger(plan.requestedAt)||now-plan.requestedAt>180000)return null;
   if(!Number.isSafeInteger(plan.deadline)||Math.abs(deadline-plan.deadline)>35000||
      now<plan.requestedAt-5000||plan.version!=='E389'||!/^[a-f0-9-]{36}$/.test(plan.id))
-    throw Error('本批次与随机策略试用请求不匹配。');
+    throw Error('本批次与随机策略评估请求不匹配。');
   return plan;
 }
 const candidateDigests={
   'warlock-discard':'305b1d2c08a9c3ff2262263a3d15010c78fa9e673dca8b49257bdb5de0f914e3',
   'warrior-pirate-rage':'6aaedc5333474944e9a40f38100159fab5d01600f925df5c8a2bbf16e242d7b9',
   'priest-shadow':'92012d903a3d13a1bd483fe752be08dc5efba46efff5675090366917aada80cd',
-  'warrior-control':'bb5c1d28622bd8d7bd2460d7a5dddceb86975e4e31d0ed09f2c0b6eae2573731',
   'warrior-pirate':'877a709931c9d40322ba038a59737903294b70068bca532f3a544636a6e87d29'
 };
 const candidateLists={
   'warlock-discard':'7ab211ca60e58b7cbc158678cf2d64aa7f2c4978564e79f56e7392e4decd62b0',
   'warrior-pirate-rage':'fbc2768490052b002c2244acd2ebca4471e8eec0c6e4617592a97822f9980cec',
   'priest-shadow':'2b7355c0ccffe4b275a541f42c037f1925f59ad7cb9fd5afb117fc5d34a98b6f',
-  'warrior-control':'fb965467de29bedc58356f77e480c2f415b35b20ca36c0e061f81b96954bc4dd',
   'warrior-pirate':'2d15c730b1294a9ab403dcf55eb2a53b5af58a4dbcfcd040012eab67ab7cb7ac'
 };
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 export function verifyNetwork(profile,model,net,digest,list){
   const trial=Object.hasOwn(randomTrialModels,profile)&&randomTrialModels[profile]===model;
-  const pinned=Object.hasOwn(pinnedModels,profile)&&pinnedModels[profile]===model;
-  if(trial||pinned||Object.hasOwn(candidateModels,profile)&&candidateModels[profile]===model){
+  if(trial||Object.hasOwn(networkModels,profile)&&networkModels[profile]===model){
     if(!list?.cards||candidateLists[profile]!==sha256(JSON.stringify(Object.entries(list.cards).sort())))
-      throw Error('候选网络与训练牌表不符。');
-    if((trial?trialDigests:pinned?pinnedDigests:candidateDigests)[profile]!==digest||net.decks?.[0]!==profile)
-      throw Error('候选权重校验失败，请重新同步。');
-  }else if(!Object.hasOwn(networkModels,profile)||networkModels[profile]!==model||net.decks?.length!==2||!net.decks.every(deck=>deck===profile)){
+      throw Error('策略网络与训练牌表不符。');
+    if((trial?trialDigests:candidateDigests)[profile]!==digest||net.decks?.[0]!==profile)
+      throw Error('策略权重校验失败，请重新同步。');
+  }else{
     throw Error('权重与套牌不符');
   }
 }
@@ -207,7 +175,7 @@ export function trialScore(state){
     (!priestId||r.deck==='priest-shadow'&&r.deckId===priestId&&r.matchedDeckId===priestId)&&
     r.decisionModel===randomTrialModels[r.deck]&&r.decisionModelSha256===trialDigests[r.deck]);
   const at=new Date(state.finishedAt??state.updatedAt).toLocaleString('zh-CN',{timeZone:'Asia/Hong_Kong',hour12:false});
-  const order=priestId?'固定暗牧':state.randomTrial?.balanced===true?'每两局一组，暗牧与防战各一局，顺序随机':'每局随机';
+  const order=priestId?'固定暗牧':state.randomTrial?.balanced===true?'历史双套牌批次':'每局随机';
   function line(name,profile){
     const games=rows.filter(r=>!profile||r.deck===profile);
     const n=games.length,w=games.filter(r=>r.result==='Win').length,t=games.filter(r=>r.result==='Tie').length;
@@ -223,10 +191,10 @@ b,header{color:#8be6c2}thead{font-size:14px;color:#b3c5cf}tbody tr:first-child{f
 <header>狂野天梯　 /　E389　 /　${order}</header><h1>新策略网络胜率</h1>
 <small>香港时间 ${at} 更新 · ${trialStatus(state)}</small>
 <table><thead><tr><th>套牌</th><th>局数</th><th>胜</th><th>负</th><th>平</th><th>胜率</th></tr></thead>
-<tbody>${priestId?line('暗牧','priest-shadow'):line('合计')+line('暗牧','priest-shadow')+line('40 张防战','warrior-control')}</tbody></table>
+<tbody>${line('暗牧','priest-shadow')}</tbody></table>
 ${trialDiagnostics(state)}
 <p>仅统计本批战绩。胜率按胜局除以计入的局数计算，断线计负。结果未知、套牌不符或权重未通过核验的记录不计入，当前排除 ${state.results.length-rows.length} 局。</p>
-<small>${priestId?'暗牧 B':'暗牧 B 与防战 C2'}的第五批续训版 · 规则换牌与斩杀保护 · 语言模型关闭</small></html>`;
+<small>暗牧 E389 · 规则换牌与斩杀保护 · 语言模型关闭</small></html>`;
 }
 
 export async function checkRandomTrial(priestId){

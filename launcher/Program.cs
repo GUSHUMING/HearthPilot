@@ -31,13 +31,13 @@ internal sealed class Launcher : Form
         var start = new Button { Text = "开始对战", AutoSize = true };
         var stop = new Button { Text = "本局结束后停止", AutoSize = true, Enabled = false };
         var status = new Label { Text = "就绪 · 默认只打 1 局", AutoSize = true, ForeColor = Muted, MaximumSize = new Size(510, 0) };
-        var profiles = new[] { "priest-shadow", "warrior-control", "warlock-discard", "warrior-pirate", "warrior-pirate-rage" };
-        var drivers = new[] { "candidate", "selfplay", "auto", "language" };
+        var profiles = new[] { "priest-shadow", "warlock-discard", "warrior-pirate", "warrior-pirate-rage" };
+        var drivers = new[] { "candidate", "auto", "language" };
         desktop.Controls.Add(new Label { Text = "主电脑前台", Font = new Font(Font.FontFamily, 22, FontStyle.Bold), AutoSize = true });
         desktop.Controls.Add(new Label { Text = "先在炉石天梯页选好同一套牌。点击开始后，6 秒内切回炉石。\n对战中请保持游戏在前台，切走窗口会中断操作。",
             ForeColor = Muted, AutoSize = true, MaximumSize = new Size(510, 0), Margin = new Padding(4, 12, 4, 24) });
-        deck.Items.AddRange(new object[] { "暗牧", "40 防战", "弃牌术", "海盗战", "海盗战 2" });
-        driver.Items.AddRange(new object[] { "候选策略网络 · 离线", "正式策略网络 · 离线", "自动匹配 · 可调用外部 API", "外部 API" });
+        deck.Items.AddRange(new object[] { "暗牧 · E421", "弃牌术 · E420", "海盗战 · E435", "海盗战 2 · E435" });
+        driver.Items.AddRange(new object[] { "策略网络 · 离线", "自动匹配 · 可调用外部 API", "外部 API" });
         deck.DropDownStyle = driver.DropDownStyle = ComboBoxStyle.DropDownList;
         deck.SelectedIndex = driver.SelectedIndex = 0;
         var captions = new[] { "游戏内已选套牌", "出牌策略", "对局数" };
@@ -68,10 +68,6 @@ internal sealed class Launcher : Form
         };
         start.Click += async delegate {
             if (worker != null || batch != null) return;
-            if (driver.SelectedIndex == 1 && deck.SelectedIndex > 1) {
-                status.Text = "该套牌暂无正式网络，请选择候选策略网络。";
-                return;
-            }
             token = Guid.NewGuid();
             string arguments = "-ProfileName " + profiles[deck.SelectedIndex] + " -Driver " + drivers[driver.SelectedIndex]
                 + " -Count " + count.Value + " -Request " + token;

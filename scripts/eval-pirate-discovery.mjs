@@ -10,7 +10,7 @@ import {loadNet} from '../src/selfplay-net.mjs';
 import {simVersion} from '../src/sim-version.mjs';
 import {piratePool} from '../src/pirate-warrior.mjs';
 
-const opponents=['priest-shadow-0.2.0+E389','warrior-control-0.2.0+E389',
+const opponents=['priest-shadow-0.2.0+E389',
   'warrior-pirate-0.1.0+E404','warlock-discard-v5','warrior-pirate-rage-0.1.0+E405'];
 const sha=path=>createHash('sha256').update(readFileSync(path)).digest('hex');
 if(isMainThread){

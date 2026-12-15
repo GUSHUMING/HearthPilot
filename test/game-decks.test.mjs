@@ -63,7 +63,8 @@ test('only the exact shadow priest and 40-card warrior are selectable, and only 
   assert.deepEqual(await legacy('warlock-discard','ENOENT')(),await catalog());
   await assert.rejects(legacy('priest-shadow','ENOENT')(),{code:'ENOENT'});
   await assert.rejects(legacy('warrior-pirate','EACCES')(),{code:'EACCES'});
-  const pair=await catalog();assert.deepEqual(pair.map(d=>[d.id,d.profile,d.size]),[['1','priest-shadow',30],['2','warrior-control',40]]);
+  const pair=await catalog();assert.deepEqual(pair.map(d=>[d.id,d.profile,d.size]),[['1','priest-shadow',30]]);
+  assert.throws(()=>chooseGameDeck(pair,'2'));
   assert.throws(()=>chooseGameDeck(pair,'3'));
   const before=await latestDeckLog(root);
   await appendFile(file,packet('Finished Editing Deck:',[['1','改名']])+'\n');

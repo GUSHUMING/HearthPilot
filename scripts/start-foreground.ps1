@@ -1,5 +1,5 @@
 ﻿param(
-    [ValidateSet('priest-shadow','warrior-control','warlock-discard','warrior-pirate','warrior-pirate-rage')]
+    [ValidateSet('priest-shadow','warlock-discard','warrior-pirate','warrior-pirate-rage')]
     [string]$ProfileName='priest-shadow',
     [ValidateSet('candidate','selfplay','auto','language')][string]$Driver='candidate',
     [ValidateRange(1,999)][int]$Count=1,

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {run,waitForInputRetry} from '../src/execute.mjs';
-import {batchMetrics,chooseTrialDeck} from '../vm/batch-driver.mjs';
+import {batchMetrics} from '../vm/batch-driver.mjs';
 import {settleTrackedGame} from '../src/ranked-settlement.mjs';
 
 const steps=[{x:111.3,y:771.1},{x:300.7,y:221.9}],frame={client:{width:1360,height:765}};
@@ -38,11 +38,11 @@ test('VMware never retries partial gestures, mulligan, persistent obstruction or
   }
 });
 
-test('100 simulated receipts keep paired order and reject all duplicate settlements, including delayed loss',async()=>{
-  const pool=['priest-shadow','warrior-control'].map((profile,i)=>({profile,binding:{},id:String(i+1)}));
+test('100 simulated receipts alternate decks and reject all duplicate settlements, including delayed loss',async()=>{
+  const pool=['priest-shadow','warrior-pirate'].map((profile,i)=>({profile,binding:{},id:String(i+1)}));
   const batch={results:[],games:0,randomTrial:{stability:2}};
   for(let i=1;i<=100;i++){
-    const deck=chooseTrialDeck(pool,batch.results,()=>Math.floor(i/2)%2);
+    const deck=pool[i%2];
     if(!(i%2))assert.notEqual(deck.profile,batch.results.at(-1).deck);
     batch.currentDeck=deck;
     batch.trackedGame={source:'Power.log',number:i,deckReceipt:deck.id};

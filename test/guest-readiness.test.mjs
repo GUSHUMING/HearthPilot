@@ -42,25 +42,25 @@ test('VMware without the host relay can run a verified fixed deck using local po
   assert.equal(started.selection,'1');
 });
 
-test('offline auto accepts a fixed discard deck only with verified E415 weights',async()=>{
+test('offline auto accepts a fixed discard deck only with verified E420 weights',async()=>{
   let started,verified=false;
   const {control}=fixture({
     allowNetworkOnly:true,fetchTags:async()=>{throw Error('offline')},
     catalog:async()=>[{id:'42',binding:{},profile:'warlock-discard'}],
     candidateReady:async()=>true,
-    pinnedReady:async profile=>profile==='warlock-discard'&&verified,
+    networkReady:async profile=>profile==='warlock-discard'&&verified,
     runBatch:async request=>{started=request}
   });
   await assert.rejects(control.start(1,undefined,undefined,'42',undefined,'auto'),/固定套牌/);
   verified=true;
   await control.start(1,undefined,undefined,'42',undefined,'auto');
-  assert.equal(started.driver,'auto');
+  assert.equal(started.driver,'selfplay');
   assert.equal(started.networkOnly,true);
   await yieldTurn();
   started=null;
   await control.start(undefined,undefined,undefined,'42',undefined,'auto',undefined,undefined,undefined,
     {selection:'42',driver:'auto',deadline:Date.now()+60000});
-  assert.equal(started.driver,'auto');
+  assert.equal(started.driver,'selfplay');
   assert.equal(started.networkOnly,true);
 });
 
@@ -82,12 +82,12 @@ test('a random batch refreshes each deck prompt in its own profile before runnin
   const saved=[],started=[];
   const finished=Promise.withResolvers();
   const {control}=fixture({
-    catalog:async()=>[{id:'1',profile:'priest-shadow',binding:{}},{id:'2',profile:'warrior-control',binding:{}}],
+    catalog:async()=>[{id:'1',profile:'priest-shadow',binding:{}},{id:'2',profile:'warrior-pirate-rage',binding:{}}],
     saveStrategy:async (guide,profile)=>saved.push([profile,guide]),
     runBatch:async ({selection})=>{started.push(selection);await finished.promise}
   });
-  await control.start(2,'暗牧的爆发顺序',undefined,'random','防战的清场顺序');
-  assert.deepEqual(saved,[['priest-shadow','暗牧的爆发顺序'],['warrior-control','防战的清场顺序']]);
+  await control.start(2,'暗牧的爆发顺序',undefined,'random',undefined,'auto',undefined,'海盗战 2 攻略');
+  assert.deepEqual(saved,[['priest-shadow','暗牧的爆发顺序'],['warrior-pirate-rage','海盗战 2 攻略']]);
   assert.deepEqual(started,['random']);
   assert.equal((await control.status()).batchDeck,'random');
   finished.resolve();
@@ -110,7 +110,7 @@ test('discard guide and fixed candidate stay separate from warrior strategies',a
 test('candidate mode requires its own installed profile and saves the pirate guide separately',async()=>{
   const started=[],saved=[];
   const {control}=fixture({
-    catalog:async()=>[{id:'1',profile:'warrior-pirate',binding:{}},{id:'2',profile:'warrior-control',binding:{}}],
+    catalog:async()=>[{id:'1',profile:'warrior-pirate',binding:{}},{id:'2',profile:'warrior-pirate-rage',binding:{}}],
     candidateReady:async profile=>profile==='warrior-pirate',
     saveStrategy:async (text,profile)=>saved.push([profile,text]),
     runBatch:async ({selection,driver})=>started.push({selection,driver})
@@ -129,8 +129,8 @@ test('network batches require the selected deck’s weights and allow automatic 
   const finished=Promise.withResolvers();
   let available=false;
   const {control}=fixture({
-    catalog:async()=>[{id:'1',profile:'priest-shadow',binding:{}},{id:'2',profile:'warrior-control',binding:{}}],
-    networkReady:async profile=>available&&profile==='warrior-control',
+    catalog:async()=>[{id:'1',profile:'priest-shadow',binding:{}},{id:'2',profile:'warrior-pirate-rage',binding:{}}],
+    networkReady:async profile=>available&&profile==='warrior-pirate-rage',
     runBatch:async ({selection,deadline,driver})=>{started.push({selection,deadline,driver});await finished.promise}
   });
   const start=deck=>control.start(undefined,'guide',4,deck,undefined,'selfplay');

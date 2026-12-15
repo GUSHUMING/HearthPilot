@@ -151,7 +151,6 @@ export function createDashboard({runtime=join(root,'runtime'),sandbox=join(root,
   let busy=false,restoreAbort=null,lastRefresh=null,cachedRemote=[],cachedLoaded=false;
   const batchesDir=join(sandbox,'connection','batches'),guidePath=join(root,'decks','priest-shadow','strategy.md');
   const archivedGuest=makeArchiveReader(batchesDir,{metadataOnly:true});
-  const warriorGuidePath=join(root,'decks','warrior-control','strategy.md');
   const pirateGuidePath=join(root,'decks','warrior-pirate','strategy.md');
   let reviewState=null;
   let gameOperation=null,gameNotice='';
@@ -256,7 +255,7 @@ export function createDashboard({runtime=join(root,'runtime'),sandbox=join(root,
       await access(join(sandbox,'seed','src','sandbox-recovery.mjs')).then(()=>true,()=>false));
     return {configured:true,isolated:true,ready,running,readinessCode,strategyVersion:s.strategyVersion??0,
       modelRelayVersion:Number.isSafeInteger(s.modelRelayVersion)?s.modelRelayVersion:0,
-      ...(Array.isArray(s.decks)?{decks:s.decks}:{}),
+      ...(Array.isArray(s.decks)?{decks:s.decks.filter(d=>d.profile!=='warrior-control'),retiredBinding:s.decks.some(d=>d.available&&d.profile==='warrior-control')}:{}),
       decisionDriverVersion,selfplayNetwork,selfplayNetworks,legacyDriver,
       candidateNetworks:decisionDriverVersion===2?Object.fromEntries(Object.entries(candidateModels)
         .filter(([profile,model])=>s.candidateNetworks?.[profile]===model)):{},
@@ -286,10 +285,10 @@ export function createDashboard({runtime=join(root,'runtime'),sandbox=join(root,
   }
   async function overview(){
     const remote=await connection().catch(()=>null);
-    const [local,guide,g,h,batches,warriorGuide,exported]=await Promise.all([dashboardHistory(),readFile(guidePath,'utf8'),
+    const [local,guide,g,h,batches,exported]=await Promise.all([dashboardHistory(),readFile(guidePath,'utf8'),
       status(remote).catch(()=>({configured:true,isolated:false,ready:false,running:false,reason:guestLabel+'控制服务未响应，请确认环境已启动。',label:guestLabel})),
       guestLocal?{rows:[]}:remoteHistory(remote).catch(()=>({rows:cachedRemote,warning:'沙盒对局记录尚未同步'})),
-      guestLocal?[]:reviewBatches(batchesDir),readFile(warriorGuidePath,'utf8'),guestLocal?[]:archivedGuest()]);
+      guestLocal?[]:reviewBatches(batchesDir),guestLocal?[]:archivedGuest()]);
     if(guestLocal)h.warning=archiveWarning||(archiveScan?'正在加载历史战绩…':'');
     const games=combineGames(h.rows,local,exported.map(row=>({...row,environment:'guest'})));
     const pirateGuide=await readFile(pirateGuidePath,'utf8').catch(error=>{
@@ -298,7 +297,7 @@ export function createDashboard({runtime=join(root,'runtime'),sandbox=join(root,
     });
     const rageGuide=await readFile(join(root,'decks','warrior-pirate-rage','strategy.md'),'utf8').catch(e=>{if(e.code==='ENOENT')return '';throw e});
     const discardGuide=await readFile(join(root,'decks','warlock-discard','strategy.md'),'utf8').catch(e=>{if(e.code==='ENOENT')return '';throw e});
-    const guides={'warlock-discard':discardGuide,'warrior-pirate-rage':rageGuide,'priest-shadow':guide,'warrior-control':warriorGuide,'warrior-pirate':pirateGuide};
+    const guides={'warlock-discard':discardGuide,'warrior-pirate-rage':rageGuide,'priest-shadow':guide,'warrior-pirate':pirateGuide};
     const catalog=new Map((g.decks??[]).map(d=>[d.id,d.profile]));
     for(const row of games)if(!row.deck&&catalog.has(row.deckId))row.deck=catalog.get(row.deckId);
     const statsByDeck=Object.fromEntries([...deckProfiles.keys()].map(profile=>[profile,summarize(games.filter(g=>g.deck===profile))]));
@@ -314,7 +313,7 @@ export function createDashboard({runtime=join(root,'runtime'),sandbox=join(root,
       Object.assign(guestStatus,{ready:false,readinessCode:operation.kind,
         reason:operation.kind==='opening'?'正在打开炉石，请留意战网提示。':'正在重启炉石并返回套牌页。'});
     }
-    return {games,stats:summarize(games),statsByDeck,guide,guides,guest:guestStatus,historyWarning:h.warning??'',modelSelectionVersion:1,modelRelayVersion:MODEL_RELAY_VERSION,battleControlsVersion:20,guestLocal,
+    return {games,stats:summarize(games),statsByDeck,guide,guides,guest:guestStatus,historyWarning:h.warning??'',modelSelectionVersion:1,modelRelayVersion:MODEL_RELAY_VERSION,battleControlsVersion:21,guestLocal,
       ...(vmware?{consoleMirrorVersion:mirrorVersion,gameNotice}:{}),
       model:model?{provider:model.provider,name:model.model,...(model.provider==='openai'?{hasApiKey:!!model.apiKey}:{})}:null,batches,review:reviewState,token};
   }
@@ -406,10 +405,11 @@ export function createDashboard({runtime=join(root,'runtime'),sandbox=join(root,
             const deck=data.deck??(g.decks?g.decks.find(d=>d.available)?.id:'priest-shadow');
             if(g.decks?!g.decks.some(d=>d.available&&(d.id===deck||deck==='random')):deck!=='priest-shadow')
               throw failure(400,'所选套牌当前不可用，请刷新套牌列表。');
+            if(deck==='random'&&g.retiredBinding)throw failure(409,'虚拟机仍登记着已停用的套牌，请更新虚拟机控制服务后再随机对战。');
             if(driver==='candidate'){
               const profile=g.decks?.find(d=>d.id===deck&&d.available)?.profile;
               if(!profile||!Object.hasOwn(g.candidateNetworks,profile))
-                throw failure(409,'请固定选择已安装候选网络的套牌。');
+                throw failure(409,'请固定选择已安装策略网络的套牌。');
             }
             if(driver==='selfplay'){
               const profile=g.decks?.find(d=>d.id===deck)?.profile;
@@ -433,8 +433,6 @@ export function createDashboard({runtime=join(root,'runtime'),sandbox=join(root,
             const strategy=await readFile(guidePath,'utf8');
             if(g.strategyVersion>=1){
               payload.strategy=strategy;
-              if(g.strategyVersion>=2&&(deck==='random'||g.decks?.some(d=>d.id===deck&&d.profile==='warrior-control')))
-                payload.warriorStrategy=await readFile(warriorGuidePath,'utf8');
               if(g.decks?.some(d=>d.profile==='warrior-pirate'&&(deck==='random'||d.id===deck)))
                 payload.pirateStrategy=await readFile(pirateGuidePath,'utf8');
               if(g.decks?.some(d=>d.profile==='warlock-discard'&&(deck==='random'||d.id===deck)))

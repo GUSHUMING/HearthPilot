@@ -15,6 +15,7 @@ import {criteria} from './describe.mjs';
 import {ask} from './jev.mjs';
 import {shadowSurvivalOverride} from './shadow-turn.mjs';
 if(process.env.LUSHI_FOREGROUND!=='1')try{process.loadEnvFile(fileURLToPath(new URL('../.env.local',import.meta.url)))}catch(e){if(e.code!=='ENOENT')throw e}
+if(process.env.JEV_DECK==='warrior-control')throw Error('此套牌已停用，请重新选择套牌。');
 const {version:plannerVersion,prepare,askJev,resolve,rulePick,constrainActions,spendFirst,allowsWeaponContinuation,allowsPlanContinuation}=await loadDecisionEngine();
 console.log(`Decision engine: ${plannerVersion}`);
 const definitions=JSON.parse(await readFile(new URL('../data/cards.enUS.json',import.meta.url),'utf8'));

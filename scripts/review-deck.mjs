@@ -33,7 +33,7 @@ async function runCodex(strategy,evidence,draft) {
       evidence.profile==='warlock-discard'?'重点复核弃牌目标、最高费并列时的随机性、弃牌收益、手牌和场上空位，以及灵魂弹幕是否有确定斩杀。':
       evidence.profile==='warrior-pirate-rage'?'重点复核战斧的灌能、受伤随从增益、二选一法术和过载后的费用。':
       evidence.profile==='warrior-pirate'?'重点复核一费海盗、空降、舰载火炮的触发顺序、冲锋伤害、武器与可见斩杀。':
-      evidence.profile==='warrior-control'?'重点复核对方下一波伤害、护甲、单解与群解的时机、清场后的残留和疲劳。':'重点复核可见斩杀、低费铺场、打脸与交换、暗影直伤及增伤的顺序。',
+      '重点复核可见斩杀、低费铺场、打脸与交换、暗影直伤及增伤的顺序。',
       '每条 instruction 是一条能直接放进对局系统提示词的具体条件与操作，最多 100 字。优先补充指南未覆盖的、有真实选项作依据的细节。',
       '每条 observation 最多 150 字，描述所引决策时实际可见的费用、目标和选择。refs 原样引用一个或多个 G局/T引擎回合/L决策文件行号。',
       '至多三条，证据不足返回空 skills。只讨论列出的候选动作；牌名取自游戏资料库。不把控制器强制选择说成模型的判断失误。',

@@ -37,7 +37,7 @@ test('pirate: catalog recognizes only the trained 30-card list, even when names 
   await writeFile(bindings,JSON.stringify(Object.fromEntries(rows.map(([id,name,code])=>[id,{name,code}]))));
   const decks=await createDeckCatalog(root,bindings)();
   assert.equal(chooseGameDeck(decks,'10').profile,'warrior-pirate');
-  assert.equal(chooseGameDeck(decks,'11').profile,'warrior-control');
+  assert.throws(()=>chooseGameDeck(decks,'11'));
   assert.throws(()=>chooseGameDeck(decks,'12'));
   assert.deepEqual(Object.fromEntries(mainDeck(list.deckCode).cards),
     Object.fromEntries(Object.entries(list.cards).map(([id,n])=>[cards[id].dbfId,n])));
@@ -59,12 +59,12 @@ test('pirate: retained one-drop enables both Brigands but only one Cannon or Eng
   }
 });
 
-test('pirate: every listed keep is a main-deck card, and the Warrior class fallback stays control',t=>{
+test('pirate: every listed keep is a main-deck card, and the Warrior class fallback is pirate',t=>{
   chooseProfile(t);
   const s=opening(['CAP_107','JAIL_384','CFM_637']);
   const {keepOne,keepOneWithOpener,keepAllWithOpener}=deckFor(s).mulligan;
   const names=new Set(Object.keys(list.cards).map(id=>cards[id].name));
   for(const name of [...keepOne,...keepOneWithOpener,...keepAllWithOpener])assert.ok(names.has(name),name);
   delete process.env.JEV_DECK;
-  assert.equal(deckName(s),'warrior-control');
+  assert.equal(deckName(s),'warrior-pirate');
 });

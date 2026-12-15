@@ -5,7 +5,7 @@ import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {candidateModels,automaticModels,pinnedModels,candidateProbe} from '../vm/batch-driver.mjs';
+import {candidateModels,automaticModels,candidateProbe} from '../vm/batch-driver.mjs';
 
 test('network sync archives a dead PID without disturbing live or malformed runner locks',async t=>{
   const source=await readFile('vm/launch-game.ps1','utf8');
@@ -33,11 +33,11 @@ test('network sync archives a dead PID without disturbing live or malformed runn
 test('VMware, sandbox and launcher include the same verified deck candidates',async()=>{
   const ready=candidateProbe();
   for(const profile of Object.keys(candidateModels))assert.ok(await ready(profile),profile);
-  const pinned=candidateProbe('.',pinnedModels);
-  for(const profile of Object.keys(pinnedModels))assert.ok(await pinned(profile),profile);
+  assert.deepEqual(candidateModels,automaticModels);
   for(const file of ['vm/launch-game.ps1','scripts/prepare-sandbox.ps1','scripts/package-launcher.ps1']){
     const source=await readFile(file,'utf8');
-    for(const model of [...Object.values(automaticModels),...Object.values(candidateModels)])
+    assert.doesNotMatch(source,/warrior-control/);
+    for(const model of Object.values(automaticModels))
       assert.ok(source.includes("'"+model+"'"),file+' lacks '+model);
   }
 });

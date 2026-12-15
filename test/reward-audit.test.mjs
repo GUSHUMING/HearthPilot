@@ -7,7 +7,7 @@ import {loadNet} from '../src/selfplay-net.mjs';
 import {candidateModels,networkPath} from '../vm/batch-driver.mjs';
 
 test('reward audit scores only the requested seat and preserves both opening orders',()=>{
-  const decks=['warrior-control','warrior-pirate'];
+  const decks=['priest-shadow','warrior-pirate'];
   const nets=decks.map(d=>loadNet(networkPath(candidateModels[d])));
   assert.throws(()=>audit(nets,0),/invalid games/);
   const {orders}=audit(nets,2,947);

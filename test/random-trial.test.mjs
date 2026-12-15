@@ -4,7 +4,7 @@ import {mkdtemp,writeFile,rm,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createHash,randomUUID} from 'node:crypto';
-import {checkRandomTrial,chooseTrialDeck,randomTrialModels,trialDecks,trialForBatch,trialScore,networkPath} from '../vm/batch-driver.mjs';
+import {checkRandomTrial,randomTrialModels,trialDecks,trialForBatch,trialScore,networkPath} from '../vm/batch-driver.mjs';
 
 test('trial is limited to an explicit auto random request and deadline, retained on supervised recovery',async t=>{
   const dir=await mkdtemp(join(tmpdir(),'trial-'));
@@ -16,28 +16,13 @@ test('trial is limited to an explicit auto random request and deadline, retained
   await writeFile(join(dir,'network-trial.json'),JSON.stringify(request));
   assert.equal(await trialForBatch(dir,{...batch,driver:'language'},now),null);
   assert.equal(await trialForBatch(dir,{...batch,selection:'12'},now),null);
-  assert.deepEqual(await trialForBatch(dir,batch,now+100),request);
-  await assert.rejects(trialForBatch(dir,{...batch,deadline:deadline+120000},now));
-  assert.equal(await trialForBatch(dir,batch,now+190000),null);
-  assert.deepEqual(await trialForBatch(dir,{...batch,checkpoint:{randomTrial:request}},now+190000),request);
-});
-
-test('each trial pair draws a random first profile, then completes the pair after retries and recovery',()=>{
+  assert.equal(await trialForBatch(dir,batch,now+100),null);
+  await assert.rejects(trialForBatch(dir,{...batch,checkpoint:{randomTrial:request}},now+190000));
   const priest={profile:'priest-shadow',binding:{},id:'1'};
-  const warrior={profile:'warrior-control',binding:{},id:'2'};
-  const catalog=[{...warrior,binding:null},warrior,{...warrior,id:'3'},priest,{profile:'warrior-pirate',binding:{}}];
-  const results=[];
-  const noDraw=()=>assert.fail('must not redraw while completing a pair');
-  for(const [first,expected,result] of [[0,priest,'Win'],[1,warrior,'Loss'],[1,warrior,'Disconnected'],[0,priest,'Tie']]){
-    const deck=chooseTrialDeck(catalog,results,n=>{assert.equal(n,2);return first});
-    assert.equal(deck,expected);
-    results.push({deck:deck.profile,result},{deck:deck.profile,result:'Unknown'});
-    const next=deck===priest?warrior:priest;
-    assert.equal(chooseTrialDeck(catalog,results,noDraw),next);
-    assert.equal(chooseTrialDeck(catalog,structuredClone(results),noDraw),next);
-    results.push({deck:next.profile,result:'Win'});
-  }
-  assert.throws(()=>chooseTrialDeck([priest,{...warrior,binding:null}],results,noDraw),/登记/);
+  const retired={profile:'warrior-control',binding:{},id:'2'};
+  assert.throws(()=>trialDecks([priest,retired]),/指定/);
+  assert.throws(()=>trialDecks([priest,retired],'2'),/登记/);
+  assert.deepEqual(trialDecks([priest,retired],'1'),[priest]);
 });
 
 test('trial report labels legacy random batches separately and reports the final time and verified stop reason',()=>{
@@ -50,26 +35,24 @@ test('trial report labels legacy random batches separately and reports the final
   const closed={...state,phase:'stopped',finishedAt:'2026-12-12T03:51:18Z',randomTrial:{balanced:true},
     stopReason:'automatic_recovery_failed',recoveryReason:'menu_unready'};
   const html=trialScore(closed);
-  assert.match(html,/每两局一组，暗牧与防战各一局，顺序随机/);
+  assert.match(html,/历史双套牌批次/);
   assert.match(html,/11:51:18.*批次已结束.*多次自动恢复.*未能确认套牌选择页/);
   assert.doesNotMatch(html,/每局随机|刷新本页/);
   assert.doesNotMatch(trialScore({...closed,stopReason:'<script>',recoveryReason:'<script>'}),/<script>/);
   assert.doesNotMatch(trialScore({...closed,stopReason:'time_limit_reached'}),/未能确认套牌选择页/);
 });
 
-test('trial uses only the two bound decks and counts verified settled games separately',async()=>{
+test('only verified priest outcomes count in the archived benchmark',async()=>{
   await checkRandomTrial();
-  const decks=Object.keys(randomTrialModels).map(profile=>({profile,binding:{}}));
-  assert.deepEqual(trialDecks([...decks,{profile:'warrior-pirate',binding:{}}]),decks);
-  assert.throws(()=>trialDecks([decks[0],{...decks[1],binding:null}]));
+  assert.deepEqual(Object.keys(randomTrialModels),['priest-shadow']);
   const game=async(deck,result)=>{
     const decisionModel=randomTrialModels[deck];
     const decisionModelSha256=createHash('sha256').update(await readFile(networkPath(decisionModel))).digest('hex');
     return {deck,result,decisionModel,decisionModelSha256};
   };
-  const a=await game('priest-shadow','Win'),b=await game('warrior-control','Loss');
+  const a=await game('priest-shadow','Win'),b=await game('priest-shadow','Loss');
   const html=trialScore({results:[a,b,{...a,result:'Unknown'},{...a,decisionModelSha256:'bad'}],updatedAt:Date.now()});
-  assert.match(html,/50\.0%/);assert.match(html,/100\.0%/);assert.match(html,/排除 2 局/);
+  assert.match(html,/50\.0%/);assert.doesNotMatch(html,/防战/);assert.match(html,/排除 2 局/);
 });
 
 test('completion includes unconfirmed and interrupted attempts, distinct from win rate, and requires 100 games',async()=>{

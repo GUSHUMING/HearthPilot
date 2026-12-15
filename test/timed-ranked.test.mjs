@@ -30,7 +30,7 @@ for(const [stage,expectedGames,expectedStop='time_limit_reached'] of [
     const root=await mkdtemp(join(tmpdir(),'lushi-timer-'));
     t.after(()=>rm(root,{recursive:true,force:true}));
     for(const dir of ['runtime','src','data','vm','fixture','decks/fixture'])await mkdir(join(root,dir),{recursive:true});
-    for(const file of ['runtime/ranked-continuous.mjs','src/batch-limit.mjs','src/rename-retry.mjs','src/runner-lock.mjs','src/ranked-settlement.mjs','vm/batch-driver.mjs','vm/batch-supervisor.mjs'])
+    for(const file of ['runtime/ranked-continuous.mjs','src/batch-limit.mjs','src/policy-models.mjs','src/rename-retry.mjs','src/runner-lock.mjs','src/ranked-settlement.mjs','vm/batch-driver.mjs','vm/batch-supervisor.mjs'])
       await copyFile(new URL('../'+file,import.meta.url),join(root,file));
     const files={
       'clock.mjs':"Date.now=()=>globalThis.expired?2000:1000; const real=setTimeout;globalThis.setTimeout=(fn,ms,...args)=>real(fn,ms===20000?0:ms,...args);",
@@ -106,7 +106,7 @@ export async function recoverSandboxClient({afterClientRestart}){
     };
     const discard=stage.endsWith('-discard');
     const driver=stage==='candidate-discard'?'candidate':discard?'auto':'language';
-    const weight='warlock-discard-0.1.0+'+(driver==='candidate'?'E420':'E415');
+    const weight='warlock-discard-0.1.0+E420';
     if(discard){
       files['decks/warlock-discard/strategy.md']='discard strategy';
       for(const dir of ['decks/warlock-discard','models/selfplay'])await mkdir(join(root,dir),{recursive:true});

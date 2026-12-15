@@ -6,7 +6,6 @@ import {randomInt} from 'node:crypto';
 export const gameDeckId=id=>typeof id==='string'&&/^[1-9]\d{0,19}$/.test(id);
 export const deckProfiles=new Map([
   ['priest-shadow',{name:'暗牧',hero:'PRIEST',size:30}],
-  ['warrior-control',{name:'40 张防战',hero:'WARRIOR',size:40}],
   ['warrior-pirate-rage',{name:'海盗战 2',hero:'WARRIOR',size:30}],
   ['warrior-pirate',{name:'海盗战',hero:'WARRIOR',size:30}],
   ['warlock-discard',{name:'弃牌术',hero:'WARLOCK',size:30}],
@@ -104,7 +103,7 @@ export function createDeckCatalog(logRoot,bindingsFile,{readList=readFile}={}){
     const rows=parseDeckCollection(await readFile(newest.file,'utf8'));
     const decks=rows.flatMap(row=>{
       let decoded;try{decoded=mainDeck(row.code)}catch{return []}
-      if(![1,2].includes(decoded.format)||![30,40].includes(decoded.size))return [];
+      if(![1,2].includes(decoded.format)||decoded.size!==30)return [];
       const list=decoded.cards.map(([dbf,n])=>[(data.byDbf.get(dbf)?.id??String(dbf)).replace(/^CORE_/,''),n]);
       const profile=data.profiles.get(data.key(list));
       if(deckProfiles.get(profile)?.size!==decoded.size)return [];

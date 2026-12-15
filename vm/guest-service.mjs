@@ -2,7 +2,7 @@ import http from 'node:http';
 import {execFile,spawn} from 'node:child_process';
 import {promisify} from 'node:util';
 import {randomUUID,timingSafeEqual} from 'node:crypto';
-import {access,chmod,readFile,writeFile,rename,open,stat,unlink} from 'node:fs/promises';
+import {chmod,readFile,writeFile,rename,open,stat,unlink} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {setTimeout as delay} from 'node:timers/promises';
@@ -13,7 +13,7 @@ import {batchProgress,ensureClosedBatchExport,finishInterruptedBatch,lastBatchSu
 import {runSupervisedBatch,superviseRunner} from './batch-supervisor.mjs';
 import {claimTimedResume,requestTimedReboot} from '../src/timed-recovery.mjs';
 import {bindSelectedDeck,createDeckCatalog,gameDeckId} from '../src/game-decks.mjs';
-import {decisionDriver,networkModels,candidateModels,pinnedModels,candidateProbe,networkPath} from './batch-driver.mjs';
+import {decisionDriver,networkModels,candidateModels,candidateProbe} from './batch-driver.mjs';
 
 const exec=promisify(execFile);
 export async function replaceStrategy(file,strategy){
@@ -114,7 +114,7 @@ async function modelCondition(fetchTags,model){
 }
 
 export function createGuestController({model,deck,catalog,previous='',saveStrategy,runBatch,signalStop,runProbe,readProgress,autoRecover=false,networkReady=async()=>false,
-  candidateReady=async()=>false,pinnedReady=async()=>false,readMenu=win.rankedMenu,reconnect=win.reconnectRankedMenu,
+  candidateReady=async()=>false,readMenu=win.rankedMenu,reconnect=win.reconnectRankedMenu,
   fetchTags=()=>fetch('http://127.0.0.1:11434/api/tags',{signal:AbortSignal.timeout(2200)}),
   allowNetworkOnly=false,now=()=>performance.now(),wait=delay}){
   let phase='idle',stopWanted=false,deadline=null,idleCheck=null,pendingMenu=null;
@@ -213,7 +213,7 @@ export function createGuestController({model,deck,catalog,previous='',saveStrate
         batchDeck=selection;batchDriver=driver;
         const until=Math.min(Date.now()+120000,deadline);
         const localPin=driver==='auto'&&selection!=='random'&&catalog&&
-          (await catalog()).some(d=>d.binding&&d.id===selection&&Object.hasOwn(pinnedModels,d.profile));
+          (await catalog()).some(d=>d.binding&&d.id===selection&&Object.hasOwn(networkModels,d.profile));
         const needsRelay=driver==='language'||driver==='auto'&&!localPin;
         while(Date.now()<until&&!stopWanted&&(
           ['game_window','window_capture'].includes(current.readinessCode)||needsRelay&&current.networkOnly||
@@ -237,18 +237,17 @@ export function createGuestController({model,deck,catalog,previous='',saveStrate
       if(current.networkOnly&&driver==='language')throw Error('请先连接主电脑上的语言模型。');
       const profile=all?.find(d=>d.id===selection)?.profile;
       const offlineAuto=current.networkOnly&&driver==='auto';
-      const usePinned=offlineAuto&&Object.hasOwn(pinnedModels,profile);
+      if(profile==='warrior-control')throw Error('套牌已停用。');
       if(driver==='selfplay'||driver==='candidate'||current.networkOnly){
         const [registry,ready]=driver==='candidate'?[candidateModels,candidateReady]:
-          usePinned?[pinnedModels,pinnedReady]:[networkModels,networkReady];
+          [networkModels,networkReady];
         if(!Object.hasOwn(registry,profile)||!await ready(profile))
           throw Error('请选择与已安装策略网络对应的固定套牌。');
       }
       batchDeck=selection;
       // A fixed local model is required when the host model relay is offline.
-      batchDriver=offlineAuto&&!usePinned?'selfplay':driver;
+      batchDriver=offlineAuto?'selfplay':driver;
       if(strategy!==undefined)await saveStrategy(strategy,'priest-shadow');
-      if(warriorStrategy!==undefined)await saveStrategy(warriorStrategy,'warrior-control');
       if(pirateStrategy!==undefined)await saveStrategy(pirateStrategy,'warrior-pirate');
       if(discardStrategy!==undefined)await saveStrategy(discardStrategy,'warlock-discard');
       if(rageStrategy!==undefined)await saveStrategy(rageStrategy,'warrior-pirate-rage');
@@ -403,12 +402,11 @@ async function main(){
   const catalog=createDeckCatalog(process.env.HEARTHSTONE_LOG_ROOT??'C:/Games/Hearthstone/Logs',bindingFile);
   const sandbox=process.env.USERNAME==='WDAGUtilityAccount';
   const managedGuest=sandbox||provider==='vmware';
-  const networkReady=async profile=>managedGuest&&await access(networkPath(networkModels[profile])).then(()=>true,()=>false);
+  const networkReady=managedGuest?candidateProbe():undefined;
   const control=createGuestController({model:process.env.LLM_MODEL,deck:process.env.JEV_DECK,catalog,
     previous,saveStrategy,runBatch,signalStop,runProbe,readProgress,autoRecover:managedGuest,networkReady,
     allowNetworkOnly:provider==='vmware',
-    pinnedReady:managedGuest?candidateProbe('.',pinnedModels):undefined,
-    candidateReady:managedGuest?candidateProbe():undefined});
+    candidateReady:networkReady});
   async function launchGame(request){
     if(control.isBusy())throw Error('沙盒正在执行任务。');
     const seed=sandbox?'C:\\LushiSeed':process.env.LUSHI_SEED;

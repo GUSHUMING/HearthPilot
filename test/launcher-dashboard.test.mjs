@@ -89,7 +89,7 @@ test('applying a model refreshes an idle legacy dashboard without touching a run
     "import http from 'node:http'; import {existsSync} from 'node:fs';",
     "const version=existsSync('update')?5:4;",
     "http.createServer((req,res)=>{",
-    "if(req.url==='/api/overview'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({token:String(process.pid),modelRelayVersion:version,battleControlsVersion:20,guest:{isolated:true,running:existsSync('running')}}));return}",
+    "if(req.url==='/api/overview'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({token:String(process.pid),modelRelayVersion:version,battleControlsVersion:21,guest:{isolated:true,running:existsSync('running')}}));return}",
     "if(req.url==='/shutdown'){res.end();setImmediate(()=>process.exit());return}",
     "res.setHeader('Content-Type','text/plain; charset=utf-8');res.end(req.url==='/app.css'?'body{}':'炉石')",
     "}).listen(Number(process.env.LUSHI_DASHBOARD_PORT),'127.0.0.1');"
@@ -118,7 +118,7 @@ test('applying a model refreshes an idle legacy dashboard without touching a run
   await run('-UpdateModelRelay');
   const after=await overview();
   assert.equal(after.modelRelayVersion,5);
-  assert.equal(after.battleControlsVersion,20);
+  assert.equal(after.battleControlsVersion,21);
   assert.notEqual(after.token,before.token);
 });
 

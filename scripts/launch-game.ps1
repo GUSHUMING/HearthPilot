@@ -101,7 +101,6 @@ try{
        @($wsb.MappedFolders.MappedFolder.SandboxFolder) -notcontains 'C:\HearthstoneSeed' -or
        (-not (Test-Path '.local\sandbox\seed\src\qwen-decision.mjs')) -or
        (-not (Test-Path '.local\sandbox\seed\src\game-decks.mjs')) -or
-       (-not (Test-Path '.local\sandbox\seed\decks\warrior-control\strategy.md')) -or
        (-not (Test-Path '.local\sandbox\seed\vm\launch-game.ps1')) -or
        (-not (Test-Path '.local\sandbox\seed\decks\priest-shadow\mulligan.json')) -or
        (-not (Test-Path '.local\sandbox\seed\vm\batch-driver.mjs')) -or

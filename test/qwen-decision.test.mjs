@@ -47,14 +47,14 @@ test('long thinking is once per turn, within the clock and explicit configured l
 
 test('both decks have card notes, selected only from current visible entities',()=>{
   for(const name of ['priest-shadow','warrior-control']){
-    for(const cardId of Object.keys(require('../decks/'+name+'/list.json').cards))
+    for(const cardId of Object.keys(require((name==='warrior-control'?'../eval/fixtures/':'../decks/')+name+'/list.json').cards))
       assert.ok(visibleCardNotes({me:{hand:[{cardId}]}},{})[cardId],cardId);
   }
   const state={...board,choice:{entities:[{cardId:'BT_117'}],source:{cardId:'BE_012'}},
     me:{...board.me,board:[{cardId:'AV_108'}],deck:[{cardId:'YOD_022'}]},
     opponent:{hand:[{cardId:'EX1_407'}],board:[{cardId:'SW_446',SILENCED:1},{cardId:'BOT_548',DORMANT:1}]}};
   assert.deepEqual(Object.keys(visibleCardNotes(state,questions)),['AV_109','BT_117','BE_012','AV_108']);
-  const cards=Object.keys(require('../decks/warrior-control/list.json').cards).map(cardId=>({cardId}));
+  const cards=Object.keys(require('../eval/fixtures/warrior-control/list.json').cards).map(cardId=>({cardId}));
   assert.equal(Object.keys(visibleCardNotes({me:{hand:cards}},questions)).length,8);
 });
 

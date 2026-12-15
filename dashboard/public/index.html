@@ -29,7 +29,7 @@
     <div id="battle" class="controls">
       <div id="battle-fields" class="battle-fields">
         <label id="deck-field" hidden>套牌<select id="game-deck" aria-label="天梯套牌"></select></label>
-        <label id="driver-field" hidden>策略 <select id="game-driver" aria-label="对战策略"><option id="auto-option" value="auto" selected>自动匹配策略网络</option><option id="selfplay-option" value="selfplay">指定套牌网络</option><option id="candidate-option" value="candidate" disabled>试用候选网络</option><option id="fallback-option" value="language">只用语言模型</option></select></label>
+        <label id="driver-field" hidden>策略 <select id="game-driver" aria-label="对战策略"><option id="auto-option" value="auto" selected>自动匹配策略网络</option><option id="selfplay-option" value="selfplay">指定套牌网络</option><option id="candidate-option" value="candidate" disabled>策略网络</option><option id="fallback-option" value="language">只用语言模型</option></select></label>
         <label id="mode-field">对战方式<select id="batch-mode" aria-label="对局方式"><option value="count">按局数</option><option value="hours">按时长</option></select></label>
         <label id="count-field" class="count">局数<input id="count" aria-label="连续对局数量" type="number" min="1" max="100" step="1" value="2"></label>
         <label id="hours-field" class="count" hidden>小时<input id="hours" aria-label="持续对局小时数" type="number" min="0" step="any" value="2"></label>
@@ -67,12 +67,12 @@
   <section class="panel insight"><div class="panel-head"><h2>对局复盘</h2><i data-icon="chart"></i></div><div id="insights"></div><a class="guide-link" href="#guide">查看套牌攻略 <i data-icon="arrow"></i></a></section></div>
 </section>
 <section id="history" class="view" hidden><div class="panel">
-  <div class="panel-head deck-heading"><h2>套牌胜率</h2><label>套牌 <select id="history-deck" aria-label="战绩套牌"><option value="">全部套牌</option><option value="priest-shadow">暗牧</option><option value="warrior-control">40 张防战</option><option value="warrior-pirate">海盗战</option><option value="warrior-pirate-rage">海盗战 2</option><option value="warlock-discard">弃牌术</option></select></label></div>
+  <div class="panel-head deck-heading"><h2>套牌胜率</h2><label>套牌 <select id="history-deck" aria-label="战绩套牌"><option value="">全部套牌</option><option value="priest-shadow">暗牧</option><option value="warrior-pirate">海盗战</option><option value="warrior-pirate-rage">海盗战 2</option><option value="warlock-discard">弃牌术</option></select></label></div>
   <div class="history-summary" aria-live="polite"><strong id="history-rate">—</strong><span id="history-score"></span></div>
   <div class="panel-head"><h2>已结算对局</h2><select id="filter" aria-label="筛选胜负"><option value="">全部结果</option><option value="Win">胜利</option><option value="Loss">失败</option><option value="Tie">平局</option></select></div>
   <div id="records"></div><p class="footnote">胜率按所选套牌的胜场除以全部已结算场次计算，含平局。胜负筛选只影响下方列表。</p></div></section>
 <section id="guide" class="view" hidden>
-  <article class="panel guide"><div class="panel-head deck-heading"><h2 id="guide-title">实战攻略</h2><label>套牌 <select id="guide-deck" aria-label="攻略套牌"><option value="priest-shadow">暗牧</option><option value="warrior-control">40 张防战</option><option value="warrior-pirate">海盗战</option><option value="warrior-pirate-rage">海盗战 2</option><option value="warlock-discard">弃牌术</option></select></label></div><div id="guide-body"></div></article>
+  <article class="panel guide"><div class="panel-head deck-heading"><h2 id="guide-title">实战攻略</h2><label>套牌 <select id="guide-deck" aria-label="攻略套牌"><option value="priest-shadow">暗牧</option><option value="warrior-pirate">海盗战</option><option value="warrior-pirate-rage">海盗战 2</option><option value="warlock-discard">弃牌术</option></select></label></div><div id="guide-body"></div></article>
   <section class="controls review-controls" aria-labelledby="review-heading">
     <div class="control-text"><h2 id="review-heading"><i data-icon="chart"></i>批次复盘</h2><p id="review-info" role="status">正在读取对战批次…</p><p id="review-feedback" role="status" hidden></p></div>
     <div class="actions"><select id="review-batch" aria-label="选择复盘批次" disabled></select><button id="review-apply" type="button" class="primary" disabled>用 Codex 更新攻略</button></div>

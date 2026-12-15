@@ -110,7 +110,7 @@ test('the deck decides the network; the log names the file; no network means no 
       assert.equal(JSON.parse((await readFile(out,'utf8')).trim()).model,'warlock-zoo-v9');
     });
     await withEnv({JEV_DECK:'warlock-discard',JEV_SHADOW:'1'},async()=>{
-      assert.equal((await record()).model,'warlock-discard-v5');
+      assert.equal((await record()).model,'warlock-discard-0.1.0+E420');
     });
     await withEnv({JEV_DECK:'dh-void',JEV_SHADOW:'1'},async()=>{
       assert.equal(await record(),null);

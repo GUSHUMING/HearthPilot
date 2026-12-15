@@ -21,15 +21,11 @@ import {shadowView,assertEncoded,MODELS} from './selfplay-shadow.mjs';
 import {loadList,cardDb} from './selfplay.mjs';
 import {F881_DECKS,loadExamNets,gradeF881} from './regress-f881.mjs';
 import {GUARD_QUESTIONS,RETIRED} from './net-guards.mjs';
-import {candidateModels} from '../vm/batch-driver.mjs';
 
 const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 export const QUESTIONS=resolve(ROOT,'eval/regress/questions.json');
 export const MODEL_DIR=resolve(ROOT,'models/selfplay');
-// Include both fixed-deck pirate candidates in the exam only.
-export const LIVE_MODELS={...MODELS,'priest-egg-hsr':'priest-egg-0.1.0',
-  'warrior-pirate':candidateModels['warrior-pirate'],
-  'warrior-pirate-rage':candidateModels['warrior-pirate-rage']};
+export const LIVE_MODELS={...MODELS,'priest-egg-hsr':'priest-egg-0.1.0'};
 export const F881_TOLERANCE=0.03;
 const RANK={pass:2,ok:1,fail:0};
 
