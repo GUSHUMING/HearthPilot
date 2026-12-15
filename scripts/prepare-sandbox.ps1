@@ -83,7 +83,7 @@ foreach ($name in @('package.json','data/cards.enUS.json','data/opponent-prior.j
     'scripts/model-check.mjs','vm/guest-service.mjs','vm/check-trial-decks.mjs','vm/model-relay.mjs','vm/batch-evidence.mjs','vm/batch-supervisor.mjs','vm/batch-driver.mjs','vm/legacy-batch-plan.mjs','vm/sandbox-boot.ps1','vm/vmware-boot.ps1','vm/launch-game.ps1','vm/sandbox.env','dashboard/history.mjs',
     'runtime/ranked-continuous.mjs','runtime/health.mjs','runtime/rank.mjs')) { Copy-File $name }
 foreach ($name in 'vm/guest-autostart.ps1','vm/guest-dashboard.mjs','vm/guest-performance.ps1',
-    'dashboard/server.mjs','dashboard/deck-reviews.mjs','dashboard/public/index.html',
+    'dashboard/server.mjs','dashboard/mirror.mjs','dashboard/deck-reviews.mjs','dashboard/public/index.html',
     'dashboard/public/app.css','dashboard/public/app.js','dashboard/public/benedictus.png') { Copy-File $name }
 Copy-File 'vm/restore-guest.ps1'
 Copy-File 'vm/install-guest-file.ps1'

@@ -177,9 +177,9 @@ function Update-GuestService([string]$SupervisorSource) {
     }
     $sourceRoot=if($SupervisorSource){$SupervisorSource}else{$seed}
     $parts=if($SupervisorSource){
-        @('vm\batch-driver.mjs','vm\guest-service.mjs','src\timed-recovery.mjs','vm\batch-supervisor.mjs','runtime\ranked-continuous.mjs','vm\batch-evidence.mjs','src\loop.mjs','src\runner-lifecycle.mjs',
+        @('vm\batch-driver.mjs','src\policy-models.mjs','vm\guest-service.mjs','src\timed-recovery.mjs','vm\batch-supervisor.mjs','runtime\ranked-continuous.mjs','vm\batch-evidence.mjs','src\loop.mjs','src\runner-lifecycle.mjs',
           'src\sandbox-recovery.mjs','src\select-game-deck.mjs','src\game-decks.mjs','src\rename-retry.mjs','src\ranked-workarea.mjs','src\ranked-settlement.mjs','src\win.mjs','src\input-worker.ps1','src\layout.mjs','src\execute.mjs')
-    }else{@('src\model-client.mjs','vm\model-relay.mjs','vm\batch-driver.mjs','vm\guest-service.mjs','src\timed-recovery.mjs','vm\batch-supervisor.mjs')}
+    }else{@('src\model-client.mjs','vm\model-relay.mjs','vm\batch-driver.mjs','src\policy-models.mjs','vm\guest-service.mjs','src\timed-recovery.mjs','vm\batch-supervisor.mjs')}
     foreach ($part in $parts) {
         $source=Join-Path $sourceRoot $part
         $target=Join-Path 'C:\Lushi' $part
@@ -218,7 +218,7 @@ function Sync-Networks([string]$SourceRoot=$seed) {
             if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $lock)) { throw '无法确认对战进程已退出，已暂停更新。' }
         } finally { Pop-Location }
     }
-    foreach ($part in @('vm\batch-driver.mjs','vm\batch-evidence.mjs','scripts\model-check.mjs','runtime\ranked-continuous.mjs','data\cards.enUS.json','src\ranked-workarea.mjs','src\ranked-settlement.mjs','src\win.mjs','src\input-worker.ps1','src\layout.mjs','src\execute.mjs')) {
+    foreach ($part in @('vm\model-relay.mjs','vm\batch-driver.mjs','vm\batch-evidence.mjs','scripts\model-check.mjs','runtime\ranked-continuous.mjs','data\cards.enUS.json','src\ranked-workarea.mjs','src\ranked-settlement.mjs','src\win.mjs','src\input-worker.ps1','src\layout.mjs','src\execute.mjs')) {
         Install-LushiGuestFile -Source (Join-Path $seed $part) -Destination (Join-Path 'C:\Lushi' $part)
     }
     Get-ChildItem -LiteralPath (Join-Path $seed 'src') -Filter '*.mjs' -File | ForEach-Object {
@@ -545,7 +545,7 @@ try{
         }
         Report 'installing' '正在校验并安装套牌策略。'
         $networks=Sync-Networks -SourceRoot $root
-        foreach ($part in 'dashboard/public/app.css','dashboard/public/app.js','dashboard/public/index.html','vm/guest-service.mjs') {
+        foreach ($part in 'dashboard/public/app.css','dashboard/public/app.js','dashboard/public/index.html','vm/guest-autostart.ps1','vm/guest-service.mjs') {
             Install-LushiGuestFile -Source (Join-Path $root $part) -Destination (Join-Path 'C:\Lushi' $part)
         }
         if (Runner-IsActive) { throw '请等待批次结束。' }
@@ -643,7 +643,7 @@ try{
             $runnerRelease=Join-Path $seed "trial-$runnerId"
         }
     }
-    foreach ($part in @('vm\batch-evidence.mjs','vm\batch-supervisor.mjs','vm\legacy-batch-plan.mjs','runtime\ranked-continuous.mjs','src\batch-limit.mjs','src\rename-retry.mjs','src\runner-lock.mjs','src\runner-lifecycle.mjs','src\sandbox-recovery.mjs','src\reconnect.mjs','src\await-game.mjs','src\loop.mjs','src\execute.mjs','src\model-client.mjs','src\ranked-workarea.mjs','src\ranked-settlement.mjs','src\win.mjs','src\input-worker.ps1','src\layout.mjs','vm\batch-driver.mjs')) {
+    foreach ($part in @('vm\batch-evidence.mjs','vm\batch-supervisor.mjs','vm\legacy-batch-plan.mjs','runtime\ranked-continuous.mjs','src\batch-limit.mjs','src\rename-retry.mjs','src\runner-lock.mjs','src\runner-lifecycle.mjs','src\sandbox-recovery.mjs','src\reconnect.mjs','src\await-game.mjs','src\loop.mjs','src\execute.mjs','src\model-client.mjs','vm\model-relay.mjs','src\policy-models.mjs','src\ranked-workarea.mjs','src\ranked-settlement.mjs','src\win.mjs','src\input-worker.ps1','src\layout.mjs','vm\batch-driver.mjs')) {
         $source=Join-Path $seed $part
         if($runnerRelease -and $part -in @('runtime\ranked-continuous.mjs','src\sandbox-recovery.mjs','src\await-game.mjs')){
             $versioned=Join-Path $runnerRelease $part

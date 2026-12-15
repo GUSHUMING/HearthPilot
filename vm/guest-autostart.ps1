@@ -113,10 +113,26 @@ function Open-ControlWindow {
         Start-Process -FilePath $edge -ArgumentList $argsList -WindowStyle Normal
     } else { Start-Process -FilePath $address -WindowStyle Normal }
 }
+function Test-GuestRunner([string]$LockFile) {
+    # A VM can power off before the previous runner releases its PID file.
+    # Leave it intact for settlement recovery. Only a confirmed dead PID is stale.
+    try {
+        if (!(Test-Path -LiteralPath $LockFile -ErrorAction Stop)) { return $false }
+        $owner=0
+        if (![int]::TryParse([IO.File]::ReadAllText($LockFile).Trim(),[ref]$owner) -or $owner -le 0) { return $true }
+        try {
+            $process=[Diagnostics.Process]::GetProcessById($owner)
+            $process.Dispose()
+            return $true
+        } catch [ArgumentException] {
+            return [IO.File]::ReadAllText($LockFile).Trim() -ne [string]$owner
+        }
+    } catch { return $true }
+}
 function Start-SavedBattleNetSession {
     if (Get-Process -Name Hearthstone -ErrorAction SilentlyContinue) { return 'already_open' }
     if (!(Test-Path -LiteralPath $battle -PathType Leaf)) { return 'setup_required' }
-    if (Test-Path -LiteralPath "$root\runtime\runner.lock") { return 'runner_present' }
+    if (Test-GuestRunner "$root\runtime\runner.lock") { return 'runner_present' }
     Start-Process -FilePath $battle -ArgumentList '"--exec=launch WTCG"' -WindowStyle Normal
     return 'launch_requested'
 }
